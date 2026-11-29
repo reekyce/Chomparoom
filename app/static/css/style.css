@@ -1,0 +1,370 @@
+
+/* =========================================
+   GLOBAL THEME VARIABLES
+========================================= */
+
+/* LIGHT MODE */
+:root,
+[data-theme="light"],
+[data-bs-theme="light"] {
+    color-scheme: light;
+
+    --body-bg: #f5f6fa;
+    --surface-bg: #ffffff;
+    --surface-secondary: #f8fafc;
+
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+
+    --border-color: #e2e8f0;
+    --input-bg: #ffffff;
+
+    --primary-color: #800020;
+    --primary-hover: #66001a;
+
+    --table-header-bg: #f8fafc;
+    --table-hover-bg: #f1f5f9;
+
+    --shadow-color: rgba(0, 0, 0, 0.06);
+}
+
+/* DARK MODE */
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+
+    --body-bg: #111827;
+    --surface-bg: #1f2937;
+    --surface-secondary: #273449;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+
+    --border-color: #374151;
+    --input-bg: #273449;
+
+    --primary-color: #a83250;
+    --primary-hover: #c04462;
+
+    --table-header-bg: #273449;
+    --table-hover-bg: #334155;
+
+    --shadow-color: rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================
+   GLOBAL BODY
+========================================= */
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    background-color: var(--body-bg);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-layout,
+.main-content,
+.page-content {
+    background-color: var(--body-bg);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+
+/* =========================================
+   TEXT
+========================================= */
+
+h1, h2, h3, h4, h5, h6,
+p, label, span, small {
+    color: inherit;
+}
+
+.text-dark {
+    color: var(--text-primary) !important;
+}
+
+.text-muted,
+.text-secondary {
+    color: var(--text-secondary) !important;
+}
+
+
+/* =========================================
+   CARDS AND CONTAINERS
+========================================= */
+
+.card,
+.modal-content,
+.dropdown-menu,
+.list-group,
+.popover,
+.toast {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.card {
+    box-shadow: 0 2px 10px var(--shadow-color);
+}
+
+.card-header,
+.card-footer {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   TABLES
+========================================= */
+
+.table {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    margin-bottom: 0;
+}
+
+.table thead th {
+    background-color: var(--table-header-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.table tbody td,
+.table tbody th {
+    background-color: var(--surface-bg);
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+.table-hover tbody tr:hover > * {
+    background-color: var(--table-hover-bg);
+    color: var(--text-primary);
+}
+
+.table > :not(caption) > * > * {
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   FORMS AND INPUTS
+========================================= */
+
+.form-control,
+.form-select,
+textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.form-control:focus,
+.form-select:focus,
+textarea:focus,
+input:focus {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(128, 0, 32, 0.12);
+}
+
+.form-control::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-label {
+    color: var(--text-primary);
+}
+
+.form-check-label {
+    color: var(--text-secondary);
+}
+
+[data-theme="dark"] .form-select,
+[data-bs-theme="dark"] .form-select {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .form-select option,
+[data-bs-theme="dark"] .form-select option {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.btn-outline-secondary {
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .btn-outline-secondary,
+[data-bs-theme="dark"] .btn-outline-secondary {
+    color: var(--text-secondary);
+    border-color: var(--border-color);
+}
+
+[data-theme="dark"] .btn-light,
+[data-bs-theme="dark"] .btn-light {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   MODALS
+========================================= */
+
+.modal-content {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--border-color);
+}
+
+.modal-title {
+    color: var(--text-primary);
+}
+
+
+/* =========================================
+   DROPDOWN
+========================================= */
+
+.dropdown-menu {
+    background-color: var(--surface-bg);
+    border-color: var(--border-color);
+}
+
+.dropdown-item {
+    color: var(--text-primary);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+}
+
+.dropdown-divider {
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   LIST GROUP
+========================================= */
+
+.list-group-item {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   BORDERS AND BACKGROUNDS
+========================================= */
+
+.border,
+.border-top,
+.border-bottom,
+.border-start,
+.border-end {
+    border-color: var(--border-color) !important;
+}
+
+.bg-white {
+    background-color: var(--surface-bg) !important;
+}
+
+.bg-light {
+    background-color: var(--surface-secondary) !important;
+}
+
+
+/* =========================================
+   ALERTS
+========================================= */
+
+.alert {
+    border-radius: 8px;
+}
+
+[data-theme="dark"] .alert,
+[data-bs-theme="dark"] .alert {
+    color: var(--text-primary);
+}
+
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+[data-theme="dark"] ::-webkit-scrollbar,
+[data-bs-theme="dark"] ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track,
+[data-bs-theme="dark"] ::-webkit-scrollbar-track {
+    background: var(--body-bg);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb,
+[data-bs-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   TRANSITIONS
+========================================= */
+
+.card,
+.modal-content,
+.dropdown-menu,
+.form-control,
+.form-select,
+.table,
+.list-group-item {
+    transition: background-color 0.25s ease,
+                color 0.25s ease,
+                border-color 0.25s ease;
+}

@@ -1,0 +1,77 @@
+
+import os
+from flask import Flask, redirect, url_for
+
+from config import Config
+from app.extensions import db, login_manager, migrate, csrf
+
+
+def create_app():
+    app = Flask(__name__, instance_relative_config=True)
+
+    app.config.from_object(Config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    # Initialize extensions
+    db.init_app(app)
+    login_manager.init_app(app)
+    migrate.init_app(app, db)
+    csrf.init_app(app)
+
+    @app.context_processor
+    def inject_navbar_notifications():
+        from flask_login import current_user
+        if not current_user.is_authenticated:
+            return {"navbar_notifications": [], "navbar_unread_count": 0}
+        from app.models.notification import Notification
+        unread_count = Notification.query.filter_by(
+            user_id=current_user.user_id, is_read=False
+        ).count()
+        latest_notifications = (
+            Notification.query
+            .filter_by(user_id=current_user.user_id)
+            .order_by(Notification.created_at.desc())
+            .limit(5)
+            .all()
+        )
+        return {
+            "navbar_notifications": latest_notifications,
+            "navbar_unread_count": unread_count,
+        }
+
+    login_manager.login_view = "auth.login"
+
+    # Import models
+    from app import models
+
+    # Import blueprints
+    from app.routes.user_routes import users_bp
+    from app.routes.auth_routes import auth_bp
+    from app.routes.dashboard_routes import dashboard_bp
+    from app.routes.permission_routes import permission_bp
+    from app.routes.room_routes import room_bp
+    from app.routes.tenant_routes import tenant_bp
+    from app.routes.booking_routes import booking_bp
+    from app.routes.utility_routes import utility_bp
+    from app.routes.payment_routes import payment_bp
+    from app.routes.notifications_routes import notification_bp
+
+    # Register blueprints
+    app.register_blueprint(users_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(permission_bp)
+    app.register_blueprint(room_bp)
+    app.register_blueprint(tenant_bp)
+    app.register_blueprint(booking_bp)
+    app.register_blueprint(utility_bp)
+    app.register_blueprint(payment_bp)
+    app.register_blueprint(notification_bp)
+
+    # Homepage
+    @app.route("/")
+    def home():
+        return redirect(url_for("auth.login"))
+
+    return app

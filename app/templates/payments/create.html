@@ -1,0 +1,584 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Invoice | Room Rental{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Create Invoice</h2>
+            <p class="text-muted mb-0">Create a new tenant invoice.</p>
+        </div>
+
+        <a href="{{ url_for('payments.list_payments') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" id="invoiceForm">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-lg-8">
+
+                <!-- Booking Information -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-person-lines-fill me-2"></i>
+                            Booking Information
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <label class="form-label fw-semibold">
+                            Select Booking
+                        </label>
+
+                        <select name="booking_id"
+                                id="bookingSelect"
+                                class="form-select"
+                                required>
+
+                            <option value="">Choose booking...</option>
+
+                            {% for booking in bookings %}
+                                <option value="{{ booking.booking_id }}"
+                                        data-total="{{ booking.total_amount }}">
+                                    {{ booking.booking_code }}
+                                    | {{ booking.tenant.full_name }}
+                                    | Room {{ booking.room.room_number }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="row mt-3">
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    Billing Period Start
+                                </label>
+
+                                <input type="date"
+                                       name="period_start"
+                                       class="form-control">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">
+                                    Billing Period End
+                                </label>
+
+                                <input type="date"
+                                       name="period_end"
+                                       class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Due Date
+                                </label>
+
+                                <input type="date"
+                                       name="due_date"
+                                       class="form-control">
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Room Rent -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-house me-2"></i>
+                            Room Rent
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <label class="form-label">
+                            Booking Total Amount ($)
+                        </label>
+
+                        <input type="text"
+                               id="roomRent"
+                               class="form-control bg-light"
+                               value="0.00"
+                               readonly>
+
+                        <small class="text-muted">
+                            Automatically loaded from Booking Management.
+                        </small>
+
+                    </div>
+                </div>
+
+                <!-- Water -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-droplet me-2 text-primary"></i>
+                            Water Consumption
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Previous Reading (m³)
+                                </label>
+
+                                <input type="number"
+                                       name="water_previous"
+                                       id="waterPrevious"
+                                       class="form-control"
+                                       min="0"
+                                       step="0.001"
+                                       value="0"
+                                       required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Current Reading (m³)
+                                </label>
+
+                                <input type="number"
+                                       name="water_current"
+                                       id="waterCurrent"
+                                       class="form-control"
+                                       min="0"
+                                       step="0.001"
+                                       value="0"
+                                       required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Price per m³ ($)
+                                </label>
+
+                                <input type="text"
+                                       id="waterRate"
+                                       class="form-control bg-light"
+                                       value="{{ water_rate }}"
+                                       readonly>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <span class="text-muted">
+                                Water Usage:
+                            </span>
+
+                            <strong id="waterUsageDisplay">
+                                0.000 m³
+                            </strong>
+
+                            <span class="mx-2">|</span>
+
+                            <span class="text-muted">
+                                Charge:
+                            </span>
+
+                            <strong id="waterChargeDisplay">
+                                $0.00
+                            </strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Electricity -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-lightning-charge me-2 text-warning"></i>
+                            Electricity Consumption
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Previous Reading (kWh)
+                                </label>
+
+                                <input type="number"
+                                       name="electricity_previous"
+                                       id="electricityPrevious"
+                                       class="form-control"
+                                       min="0"
+                                       step="0.01"
+                                       value="0"
+                                       required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Current Reading (kWh)
+                                </label>
+
+                                <input type="number"
+                                       name="electricity_current"
+                                       id="electricityCurrent"
+                                       class="form-control"
+                                       min="0"
+                                       step="0.01"
+                                       value="0"
+                                       required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    Price per kWh ($)
+                                </label>
+
+                                <input type="text"
+                                       id="electricityRate"
+                                       class="form-control bg-light"
+                                       value="{{ electricity_rate }}"
+                                       readonly>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <span class="text-muted">
+                                Electricity Usage:
+                            </span>
+
+                            <strong id="electricityUsageDisplay">
+                                0.00 kWh
+                            </strong>
+
+                            <span class="mx-2">|</span>
+
+                            <span class="text-muted">
+                                Charge:
+                            </span>
+
+                            <strong id="electricityChargeDisplay">
+                                $0.00
+                            </strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Garbage -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-trash me-2"></i>
+                            Garbage Fee
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <label class="form-label">
+                            Garbage Fee ($)
+                        </label>
+
+                        <input type="text"
+                               id="garbageRate"
+                               class="form-control bg-light"
+                               value="{{ garbage_rate }}"
+                               readonly>
+
+                        <small class="text-muted">
+                            Automatically loaded from Utility Management.
+                        </small>
+
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-body">
+
+                        <label class="form-label fw-semibold">
+                            Notes
+                        </label>
+
+                        <textarea name="notes"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Additional invoice information..."></textarea>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm sticky-top"
+                     style="top: 20px;">
+
+                    <div class="card-header bg-white py-3">
+                        <h5 class="fw-bold mb-0">
+                            Invoice Summary
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Room Rent</span>
+                            <strong id="rentSummary">$0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Water</span>
+                            <strong id="waterSummary">$0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Electricity</span>
+                            <strong id="electricitySummary">$0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Garbage</span>
+                            <strong id="garbageSummary">$0.00</strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Total Amount</span>
+
+                            <h3 class="fw-bold text-primary mb-0"
+                                id="totalSummary">
+                                $0.00
+                            </h3>
+                        </div>
+
+                        <div class="alert alert-warning mt-3 mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            New invoices start with
+                            <strong>Not Paid</strong> status.
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 mt-4">
+                            <i class="bi bi-receipt me-2"></i>
+                            Create Invoice
+                        </button>
+
+                        <a href="{{ url_for('payments.list_payments') }}"
+                           class="btn btn-light w-100 mt-2">
+                            Cancel
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const bookingSelect = document.getElementById("bookingSelect");
+
+    const fields = [
+        "waterPrevious",
+        "waterCurrent",
+        "electricityPrevious",
+        "electricityCurrent"
+    ];
+
+    function number(id) {
+        return parseFloat(
+            document.getElementById(id).value
+        ) || 0;
+    }
+
+    function money(value) {
+        return "$" + value.toFixed(2);
+    }
+
+    function calculateInvoice() {
+
+        const rent = number("roomRent");
+
+        const waterPrevious = number("waterPrevious");
+        const waterCurrent = number("waterCurrent");
+        const waterRate = number("waterRate");
+
+        const electricityPrevious = number("electricityPrevious");
+        const electricityCurrent = number("electricityCurrent");
+        const electricityRate = number("electricityRate");
+
+        const garbage = number("garbageRate");
+
+        const waterUsage = Math.max(
+            0,
+            waterCurrent - waterPrevious
+        );
+
+        const electricityUsage = Math.max(
+            0,
+            electricityCurrent - electricityPrevious
+        );
+
+        const waterCharge = waterUsage * waterRate;
+
+        const electricityCharge =
+            electricityUsage * electricityRate;
+
+        const total =
+            rent +
+            waterCharge +
+            electricityCharge +
+            garbage;
+
+        document.getElementById("waterUsageDisplay").textContent =
+            waterUsage.toFixed(3) + " m³";
+
+        document.getElementById("electricityUsageDisplay").textContent =
+            electricityUsage.toFixed(2) + " kWh";
+
+        document.getElementById("waterChargeDisplay").textContent =
+            money(waterCharge);
+
+        document.getElementById("electricityChargeDisplay").textContent =
+            money(electricityCharge);
+
+        document.getElementById("rentSummary").textContent =
+            money(rent);
+
+        document.getElementById("waterSummary").textContent =
+            money(waterCharge);
+
+        document.getElementById("electricitySummary").textContent =
+            money(electricityCharge);
+
+        document.getElementById("garbageSummary").textContent =
+            money(garbage);
+
+        document.getElementById("totalSummary").textContent =
+            money(total);
+    }
+
+    // Load booking total amount
+    bookingSelect.addEventListener("change", function () {
+
+        const selected = this.options[this.selectedIndex];
+
+        const totalAmount = parseFloat(
+            selected.dataset.total
+        ) || 0;
+
+        document.getElementById("roomRent").value =
+            totalAmount.toFixed(2);
+
+        calculateInvoice();
+    });
+
+    // Recalculate when meter readings change
+    fields.forEach(function (id) {
+
+        document.getElementById(id).addEventListener(
+            "input",
+            calculateInvoice
+        );
+
+    });
+
+    // Validate meter readings before submission
+    document.getElementById("invoiceForm").addEventListener(
+        "submit",
+        function (event) {
+
+            if (!bookingSelect.value) {
+                event.preventDefault();
+                alert("Please select a booking.");
+                return;
+            }
+
+            if (
+                number("waterCurrent") <
+                number("waterPrevious")
+            ) {
+                event.preventDefault();
+                alert(
+                    "Current water reading cannot be lower than previous reading."
+                );
+                return;
+            }
+
+            if (
+                number("electricityCurrent") <
+                number("electricityPrevious")
+            ) {
+                event.preventDefault();
+                alert(
+                    "Current electricity reading cannot be lower than previous reading."
+                );
+                return;
+            }
+
+        }
+    );
+
+    calculateInvoice();
+
+});
+</script>
+
+{% endblock %}

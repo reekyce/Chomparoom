@@ -1,0 +1,182 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Add New Tenant</h3>
+            <p class="text-muted mb-0">Register a new rental tenant.</p>
+        </div>
+
+        <a href="{{ url_for('tenants.list_tenants') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Tenants
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-person-plus me-2 text-primary"></i>
+                Tenant Information
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="POST"
+                  action="{{ url_for('tenants.add_tenant') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tenant Code *
+                        </label>
+                        <input type="text"
+                               name="tenant_code"
+                               class="form-control"
+                               placeholder="Example: T001"
+                               value="{{ request.form.get('tenant_code', '') }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Full Name *
+                        </label>
+                        <input type="text"
+                               name="full_name"
+                               class="form-control"
+                               placeholder="Enter full name"
+                               value="{{ request.form.get('full_name', '') }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Gender *
+                        </label>
+                        <select name="gender" class="form-select" required>
+                            <option value="">Select Gender</option>
+                            {% for gender in ['Male', 'Female', 'Other'] %}
+                                <option value="{{ gender }}"
+                                    {% if request.form.get('gender') == gender %}selected{% endif %}>
+                                    {{ gender }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Date of Birth
+                        </label>
+                        <input type="date"
+                               name="date_of_birth"
+                               class="form-control"
+                               max="{{ now_date if now_date is defined else '' }}"
+                               value="{{ request.form.get('date_of_birth', '') }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Phone Number *
+                        </label>
+                        <input type="tel"
+                               name="phone"
+                               class="form-control"
+                               placeholder="Enter phone number"
+                               value="{{ request.form.get('phone', '') }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Email
+                        </label>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               placeholder="example@email.com"
+                               value="{{ request.form.get('email', '') }}">
+                    </div>
+
+                    <!-- ID Card Number -->
+                    <div class="col-md-6">
+                        <label for="id_card_number" class="form-label fw-semibold">
+                            ID Card Number
+                        </label>
+
+                        <input type="text"
+                            name="id_card_number"
+                            id="id_card_number"
+                            class="form-control"
+                            placeholder="Enter ID card number"
+                            value="{{ request.form.get('id_card_number', '') }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tenant Status *
+                        </label>
+                        <select name="status" class="form-select" required>
+                            <option value="Active"
+                                {% if request.form.get('status', 'Active') == 'Active' %}selected{% endif %}>
+                                Active
+                            </option>
+                            <option value="Inactive"
+                                {% if request.form.get('status') == 'Inactive' %}selected{% endif %}>
+                                Inactive
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Address
+                        </label>
+                        <textarea name="address"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Enter tenant address">{{ request.form.get('address', '') }}</textarea>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('tenants.list_tenants') }}"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary">
+                        Clear
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        <i class="bi bi-check-lg me-2"></i>
+                        Save Tenant
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,157 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Booking</h2>
+            <p class="text-muted mb-0">
+                Update {{ booking.booking_code }}
+            </p>
+        </div>
+
+        <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Details
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Booking Information</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Booking Code
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ booking.booking_code }}"
+                               disabled>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Booking Status *
+                        </label>
+
+                        <select name="booking_status"
+                                class="form-select"
+                                required>
+
+                            {% for status in booking_statuses %}
+                                <option value="{{ status }}"
+                                    {% if request.form.get('booking_status', booking.booking_status) == status %}selected{% endif %}>
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Tenant *
+                        </label>
+
+                        <select name="tenant_id" class="form-select" required>
+
+                            {% for tenant in tenants %}
+                                <option value="{{ tenant.tenant_id }}"
+                                    {% if request.form.get('tenant_id', booking.tenant_id|string) == tenant.tenant_id|string %}selected{% endif %}>
+                                    {{ tenant.tenant_code }} - {{ tenant.full_name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Room *
+                        </label>
+
+                        <select name="room_id" class="form-select" required>
+
+                            {% for room in rooms %}
+                                <option value="{{ room.room_id }}"
+                                    {% if request.form.get('room_id', booking.room_id|string) == room.room_id|string %}selected{% endif %}>
+                                    {{ room.room_number }} - {{ room.room_name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Start Date *
+                        </label>
+
+                        <input type="date"
+                               name="start_date"
+                               class="form-control"
+                               value="{{ request.form.get('start_date', booking.start_date.strftime('%Y-%m-%d')) }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            End Date *
+                        </label>
+
+                        <input type="date"
+                               name="end_date"
+                               class="form-control"
+                               value="{{ request.form.get('move_out_date', booking.move_out_date.strftime('%Y-%m-%d') if booking.move_out_date else '') }}"
+                               required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Notes
+                        </label>
+
+                        <textarea name="notes"
+                                  class="form-control"
+                                  rows="4">{{ request.form.get('notes', booking.notes or '') }}</textarea>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Update Booking
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

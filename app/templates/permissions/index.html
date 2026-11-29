@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}Permission Management{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h2>Permission Management</h2>
+        <p class="text-muted">
+            Assign permissions to Operator accounts.
+        </p>
+    </div>
+
+    {% if not operators %}
+        <div class="alert alert-info">
+            No Operator accounts found. Create an Operator account first.
+        </div>
+    {% endif %}
+
+    {% if not permissions %}
+        <div class="alert alert-warning">
+            No permissions have been created yet.
+        </div>
+    {% endif %}
+
+    {% for operator in operators %}
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">{{ operator.full_name }}</h5>
+            <small class="text-muted">
+                Username: {{ operator.username }}
+            </small>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('permissions.index') }}"
+                  id="permissionForm_{{ operator.user_id }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden"
+                       name="user_id"
+                       value="{{ operator.user_id }}">
+
+                <div class="row g-3">
+
+                    {% for permission in permissions %}
+
+                    <div class="col-md-6 col-lg-4">
+
+                        <div class="form-check border rounded p-3">
+
+                            <input
+                                class="form-check-input ms-0 me-2"
+                                type="checkbox"
+                                name="permission_ids"
+                                value="{{ permission.permission_id }}"
+                                id="permission_{{ operator.user_id }}_{{ permission.permission_id }}"
+                                {% if permission.permission_id in operator.permission_assignments|map(attribute='permission_id')|list %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <label
+                                class="form-check-label"
+                                for="permission_{{ operator.user_id }}_{{ permission.permission_id }}">
+
+                                <strong>
+                                    {{ permission.permission_name }}
+                                </strong>
+
+                                {% if permission.description %}
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ permission.description }}
+                                    </small>
+                                {% endif %}
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% if permissions %}
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        Save Permissions
+                    </button>
+                </div>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+
+
+
+.room-floor-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 15px;
+}
+
+.room-card {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s ease;
+    min-height: 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    font-family: inherit;
+}
+
+.room-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 16px rgba(0, 0, 0, .12);
+}
+
+.room-card.available {
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.room-card.occupied {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+.room-card.maintenance {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+}
+
+.room-number {
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.room-price {
+    font-size: .9rem;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.room-status {
+    font-size: .78rem;
+    margin-top: 5px;
+}
+
+.room-floor-section {
+    margin-bottom: 30px;
+}
+
+.room-empty {
+    padding: 45px 15px;
+    text-align: center;
+}
+
+.modal-section-title {
+    font-weight: 700;
+    font-size: .9rem;
+    margin-bottom: 15px;
+}
+
+.room-modal-label {
+    font-size: .85rem;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+.room-modal-value {
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 576px) {
+    .room-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .room-card {
+        min-height: 120px;
+        padding: 12px 8px;
+    }
+}

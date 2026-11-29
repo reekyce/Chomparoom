@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Invoice - {{ payment.invoice_number }}</title>
+
+    <!-- Khmer and English fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #243b64;
+            --border: #dce1e8;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            color: #1e293b;
+            font-family: 'Inter', 'Battambang', sans-serif;
+        }
+
+        .toolbar {
+            max-width: 850px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar select,
+        .toolbar button,
+        .toolbar a {
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            background: white;
+            font-size: 14px;
+            text-decoration: none;
+            color: #1e293b;
+        }
+
+        .toolbar button {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .invoice {
+            max-width: 850px;
+            min-height: 1100px;
+            margin: auto;
+            padding: 45px;
+            background: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 25px;
+        }
+
+        .company-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .invoice-title {
+            text-align: right;
+        }
+
+        .invoice-title h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 30px;
+        }
+
+        .invoice-info {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .info-box {
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 7px 0;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .total-section {
+            width: 55%;
+            margin: 25px 0 0 auto;
+        }
+
+        .grand-total {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            font-size: 19px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .payment-status {
+            margin-top: 20px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .status-paid {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .status-unpaid {
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        .footer {
+            margin-top: 80px;
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            text-align: center;
+        }
+
+        .signature {
+            width: 200px;
+            padding-top: 45px;
+            border-bottom: 1px solid #64748b;
+        }
+
+        .thank-you {
+            margin-top: 65px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .lang-km {
+            font-family: 'Battambang', sans-serif;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+
+            body {
+                padding: 0;
+                background: white;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .invoice {
+                max-width: none;
+                min-height: 0;
+                padding: 0;
+            }
+
+            .info-box,
+            .grand-total,
+            .payment-status,
+            th {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .invoice {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+            }
+
+            .invoice-title {
+                text-align: left;
+            }
+
+            .invoice-info {
+                grid-template-columns: 1fr;
+            }
+
+            .total-section {
+                width: 100%;
+            }
+
+            table {
+                min-width: 550px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="toolbar">
+
+    <a href="{{ url_for('payments.list_payments') }}">
+        ← Back to Invoice Records
+    </a>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+
+        <select id="language" onchange="changeLanguage()">
+            <option value="both">Khmer + English</option>
+            <option value="km">Khmer</option>
+            <option value="en">English</option>
+        </select>
+
+        <button onclick="window.print()">
+            Print / Save PDF
+        </button>
+
+    </div>
+</div>
+
+<div class="invoice" id="invoice">
+
+    <!-- Company Header -->
+    <div class="header">
+
+        <div>
+            <div class="company-name">
+                ROOM RENTAL
+            </div>
+
+            <div class="lang-km">
+                សេវាកម្មជួលបន្ទប់
+            </div>
+
+            <p>Address: Your Business Address</p>
+            <p>Phone: Your Phone Number</p>
+        </div>
+
+        <div class="invoice-title">
+
+            <h1>
+                <span class="text-km">វិក្កយបត្រ</span>
+                <span class="text-en">INVOICE</span>
+            </h1>
+
+            <strong>{{ payment.invoice_number }}</strong>
+
+            <p>
+                <span class="text-km">កាលបរិច្ឆេទ៖</span>
+                <span class="text-en">Date:</span>
+                {{ payment.invoice_date.strftime('%d/%m/%Y') }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Tenant Information -->
+    <div class="invoice-info">
+
+        <div class="info-box">
+
+            <div class="section-title">
+                <span class="text-km">ព័ត៌មានអ្នកជួល</span>
+                <span class="text-en">Tenant Information</span>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">ឈ្មោះ៖</span>
+                    <span class="text-en">Name:</span>
+                </span>
+
+                <strong>{{ payment.booking.tenant.full_name }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">លេខទូរស័ព្ទ៖</span>
+                    <span class="text-en">Phone:</span>
+                </span>
+
+                <strong>{{ payment.booking.tenant.phone }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">លេខបន្ទប់៖</span>
+                    <span class="text-en">Room:</span>
+                </span>
+
+                <strong>{{ payment.booking.room.room_number }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>Booking:</span>
+                <strong>{{ payment.booking.booking_code }}</strong>
+            </div>
+
+        </div>
+
+        <div class="info-box">
+
+            <div class="section-title">
+                <span class="text-km">ព័ត៌មានការបង់ប្រាក់</span>
+                <span class="text-en">Payment Information</span>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">ថ្ងៃផុតកំណត់៖</span>
+                    <span class="text-en">Due Date:</span>
+                </span>
+
+                <strong>
+                    {% if payment.due_date %}
+                        {{ payment.due_date.strftime('%d/%m/%Y') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">វិធីបង់ប្រាក់៖</span>
+                    <span class="text-en">Method:</span>
+                </span>
+
+                <strong>{{ payment.payment_method or '-' }}</strong>
+            </div>
+
+            <div class="info-row">
+                <span>
+                    <span class="text-km">ថ្ងៃបង់ប្រាក់៖</span>
+                    <span class="text-en">Payment Date:</span>
+                </span>
+
+                <strong>
+                    {% if payment.payment_date %}
+                        {{ payment.payment_date.strftime('%d/%m/%Y') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Billing Period -->
+    {% if payment.period_start or payment.period_end %}
+    <div class="info-box" style="margin-top:20px;">
+
+        <strong>
+            <span class="text-km">រយៈពេលគិតប្រាក់៖</span>
+            <span class="text-en">Billing Period:</span>
+        </strong>
+
+        {% if payment.period_start %}
+            {{ payment.period_start.strftime('%d/%m/%Y') }}
+        {% else %}
+            -
+        {% endif %}
+
+        to
+
+        {% if payment.period_end %}
+            {{ payment.period_end.strftime('%d/%m/%Y') }}
+        {% else %}
+            -
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+    <!-- Invoice Charges -->
+    <table>
+
+        <thead>
+            <tr>
+                <th>
+                    <span class="text-km">បរិយាយ</span>
+                    <span class="text-en">Description</span>
+                </th>
+
+                <th class="amount">
+                    <span class="text-km">ចំនួន</span>
+                    <span class="text-en">Quantity</span>
+                </th>
+
+                <th class="amount">
+                    <span class="text-km">តម្លៃ</span>
+                    <span class="text-en">Rate</span>
+                </th>
+
+                <th class="amount">
+                    <span class="text-km">សរុប</span>
+                    <span class="text-en">Amount</span>
+                </th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <!-- Room Rent -->
+            <tr>
+                <td>
+                    <span class="text-km">ថ្លៃជួលបន្ទប់</span>
+                    <span class="text-en">Room Rent</span>
+                </td>
+
+                <td class="amount">
+                    {% if payment.period_start and payment.period_end %}
+                        {{ payment.period_start.strftime('%d/%m/%Y') }}
+                        - {{ payment.period_end.strftime('%d/%m/%Y') }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.room_rent) }}
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.room_rent) }}
+                </td>
+            </tr>
+
+            <!-- Water -->
+            <tr>
+                <td>
+                    <span class="text-km">ថ្លៃទឹក</span>
+                    <span class="text-en">Water</span>
+
+                    <br>
+
+                    <small>
+                        Previous: {{ payment.water_previous }} m³
+                        | Current: {{ payment.water_current }} m³
+                    </small>
+                </td>
+
+                <td class="amount">
+                    {{ payment.water_usage }} m³
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.water_rate) }}
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.water_charge) }}
+                </td>
+            </tr>
+
+            <!-- Electricity -->
+            <tr>
+                <td>
+                    <span class="text-km">ថ្លៃអគ្គិសនី</span>
+                    <span class="text-en">Electricity</span>
+
+                    <br>
+
+                    <small>
+                        Previous: {{ payment.electricity_previous }} kWh
+                        | Current: {{ payment.electricity_current }} kWh
+                    </small>
+                </td>
+
+                <td class="amount">
+                    {{ payment.electricity_usage }} kWh
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.electricity_rate) }}
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.electricity_charge) }}
+                </td>
+            </tr>
+
+            <!-- Garbage -->
+            <tr>
+                <td>
+                    <span class="text-km">ថ្លៃសំរាម</span>
+                    <span class="text-en">Garbage</span>
+                </td>
+
+                <td class="amount">1 Month</td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.garbage_rate) }}
+                </td>
+
+                <td class="amount">
+                    ${{ "%.2f"|format(payment.garbage_charge) }}
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <!-- Total -->
+    <div class="total-section">
+
+        <div class="grand-total">
+
+            <span>
+                <span class="text-km">សរុបរួម</span>
+                <span class="text-en">Grand Total</span>
+            </span>
+
+            <span>
+                ${{ "%.2f"|format(payment.total_amount) }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Payment Status -->
+    <div class="payment-status">
+
+        <strong>
+            <span class="text-km">ស្ថានភាពបង់ប្រាក់៖</span>
+            <span class="text-en">Payment Status:</span>
+        </strong>
+
+        {% if payment.payment_status == 'Paid' %}
+            <span class="status-paid">PAID</span>
+        {% else %}
+            <span class="status-unpaid">NOT PAID</span>
+        {% endif %}
+
+    </div>
+
+    <!-- Notes -->
+    {% if payment.notes %}
+    <div class="info-box" style="margin-top:20px;">
+        <strong>Notes:</strong>
+        <p style="margin:8px 0 0;">{{ payment.notes }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Signatures -->
+    <div class="footer">
+
+        <div>
+            <div class="signature"></div>
+            <p>
+                <span class="text-km">ហត្ថលេខាអ្នកជួល</span>
+                <span class="text-en">Tenant Signature</span>
+            </p>
+        </div>
+
+        <div>
+            <div class="signature"></div>
+            <p>
+                <span class="text-km">ហត្ថលេខាអ្នកទទួលប្រាក់</span>
+                <span class="text-en">Authorized Signature</span>
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="thank-you">
+
+        <div class="text-km">
+            សូមអរគុណដែលបានប្រើប្រាស់សេវាកម្មរបស់យើង។
+        </div>
+
+        <div class="text-en">
+            Thank you for choosing our service.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function changeLanguage() {
+        const language = document.getElementById("language").value;
+
+        document.querySelectorAll(".text-km").forEach(element => {
+            element.hidden = language === "en";
+        });
+
+        document.querySelectorAll(".text-en").forEach(element => {
+            element.hidden = language === "km";
+        });
+    }
+
+    changeLanguage();
+</script>
+
+</body>
+</html>

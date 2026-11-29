@@ -1,0 +1,308 @@
+
+{% extends "base.html" %}
+
+{% block title %}Operator Dashboard | Room Rental{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Operator Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome back, {{ current_user.full_name }}.
+                Here is your room rental overview.
+            </p>
+        </div>
+    </div>
+
+    <!-- Operator Overview -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Rooms -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat">
+                <div class="stat-icon">
+                    <i class="bi bi-door-open"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Rooms</span>
+                    <h3 class="stat-value">
+                        {{ stats.total_rooms }}
+                    </h3>
+                    <small class="text-muted">My rooms</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Rooms -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat">
+                <div class="stat-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Available Rooms</span>
+                    <h3 class="stat-value">
+                        {{ stats.available_rooms }}
+                    </h3>
+                    <small class="text-muted">My available rooms</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupied Rooms -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat">
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Occupied Rooms</span>
+                    <h3 class="stat-value">
+                        {{ stats.occupied_rooms }}
+                    </h3>
+                    <small class="text-muted">My occupied rooms</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Today's Check-ins & Check-outs -->
+    <div class="row g-3 mb-4">
+
+        <!-- Today's Check-ins -->
+        <div class="col-12 col-lg-6">
+            <div class="card operator-dashboard-card h-100">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0 fw-bold">Today's Check-ins</h5>
+                        <small class="text-muted">Guests arriving today</small>
+                    </div>
+                    <div class="operator-card-icon text-success">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    {% if today_checkins %}
+                        {% for booking in today_checkins %}
+                            <div class="operator-record-item">
+                                <div class="operator-record-info">
+                                    <strong>{{ booking.customer_name }}</strong>
+                                    <div class="text-muted small">
+                                        Room {{ booking.room_number }}
+                                    </div>
+                                </div>
+
+                                <span class="badge bg-success-subtle text-success">
+                                    {{ booking.move_in_date.strftime('%d %b %Y') if booking.move_in_date else '-' }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="operator-empty-state">
+                            <i class="bi bi-calendar-check"></i>
+                            <p>No check-ins scheduled for today.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Today's Check-outs -->
+        <div class="col-12 col-lg-6">
+            <div class="card operator-dashboard-card h-100">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0 fw-bold">Today's Check-outs</h5>
+                        <small class="text-muted">Guests leaving today</small>
+                    </div>
+                    <div class="operator-card-icon text-warning">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    {% if today_checkouts %}
+                        {% for booking in today_checkouts %}
+                            <div class="operator-record-item">
+                                <div class="operator-record-info">
+                                    <strong>{{ booking.customer_name }}</strong>
+                                    <div class="text-muted small">
+                                        Room {{ booking.room_number }}
+                                    </div>
+                                </div>
+
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    {{ booking.move_out_date.strftime('%d %b %Y') if booking.move_out_date else '-' }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="operator-empty-state">
+                            <i class="bi bi-calendar-x"></i>
+                            <p>No check-outs scheduled for today.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="card operator-dashboard-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold">Recent Bookings</h5>
+                <small class="text-muted">My latest room bookings</small>
+            </div>
+
+            <div class="operator-card-icon text-primary">
+                <i class="bi bi-calendar-check"></i>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {% if recent_bookings %}
+
+                {% for booking in recent_bookings %}
+                    <div class="operator-record-item">
+
+                        <div class="operator-record-info">
+                            <strong class="d-block text-break">
+                                {{ booking.customer_name }}
+                            </strong>
+
+                            <div class="text-muted small text-break">
+                                {{ booking.booking_code }}
+                                <span class="mx-1">•</span>
+                                Room {{ booking.room_number }}
+                            </div>
+
+                            <div class="text-muted small mt-1">
+                                Check-in:
+                                {{ booking.check_in.strftime('%d %b %Y') if booking.check_in else '-' }}
+                            </div>
+                        </div>
+
+                        <div class="operator-record-status">
+                            {% if booking.status == 'Completed' %}
+                                <span class="badge bg-success-subtle text-success">
+                                    {{ booking.status }}
+                                </span>
+                            {% elif booking.status == 'Pending' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    {{ booking.status }}
+                                </span>
+                            {% elif booking.status == 'Cancelled' %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    {{ booking.status }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    {{ booking.status }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="operator-empty-state">
+                    <i class="bi bi-calendar-x"></i>
+                    <p>No recent bookings.</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card operator-dashboard-card">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold">Recent Payments</h5>
+                <small class="text-muted">My latest invoices and payments</small>
+            </div>
+
+            <div class="operator-card-icon text-success">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {% if recent_payments %}
+
+                {% for payment in recent_payments %}
+                    <div class="operator-record-item">
+
+                        <div class="operator-record-info">
+                            <strong class="d-block text-break">
+                                {{ payment.customer_name }}
+                            </strong>
+
+                            <div class="text-muted small text-break">
+                                {{ payment.invoice_number }}
+                            </div>
+
+                            <div class="text-muted small mt-1">
+                                {{ payment.payment_date.strftime('%d %b %Y') if payment.payment_date else '-' }}
+                            </div>
+                        </div>
+
+                        <div class="operator-record-status text-end">
+
+                            <strong class="d-block mb-1">
+                                ${{ "%.2f"|format(payment.amount|float) }}
+                            </strong>
+
+                            {% if payment.status == 'Paid' %}
+                                <span class="badge bg-success-subtle text-success">
+                                    {{ payment.status }}
+                                </span>
+                            {% elif payment.status == 'Partially Paid' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    {{ payment.status }}
+                                </span>
+                            {% elif payment.status in ['Not Paid', 'Unpaid'] %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    {{ payment.status }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    {{ payment.status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <div class="operator-empty-state">
+                    <i class="bi bi-wallet"></i>
+                    <p>No recent payments.</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

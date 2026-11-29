@@ -1,0 +1,326 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Room Details</h3>
+            <p class="text-muted mb-0">
+                View complete information about this rental room.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('rooms.list_rooms') }}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Rooms
+            </a>
+
+            <a href="{{ url_for('rooms.edit_room', room_id=room.room_id) }}"
+               class="btn btn-primary">
+                <i class="bi bi-pencil-square me-2"></i>Edit Room
+            </a>
+        </div>
+    </div>
+
+    <!-- Room Overview -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="rounded-3 bg-primary-subtle text-primary p-3">
+                            <i class="bi bi-door-open fs-2"></i>
+                        </div>
+
+                        <div>
+                            <h4 class="fw-bold mb-1">
+                                {{ room.room_name }}
+                            </h4>
+
+                            <p class="text-muted mb-0">
+                                Room Number: {{ room.room_number }}
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    {% if room.status == 'Available' %}
+                        <span class="badge bg-success-subtle text-success px-3 py-2">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Available
+                        </span>
+
+                    {% elif room.status == 'Occupied' %}
+                        <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                            <i class="bi bi-person-fill me-1"></i>
+                            Occupied
+                        </span>
+
+                    {% else %}
+                        <span class="badge bg-warning-subtle text-warning px-3 py-2">
+                            <i class="bi bi-tools me-1"></i>
+                            Maintenance
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Room Information -->
+    <div class="row g-4">
+
+        <!-- Main Information -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-info-circle me-2 text-primary"></i>
+                        General Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Room Number</small>
+                            <h6 class="fw-semibold mt-1">
+                                {{ room.room_number }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Room Name</small>
+                            <h6 class="fw-semibold mt-1">
+                                {{ room.room_name }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Floor</small>
+                            <h6 class="fw-semibold mt-1">
+                                Floor {{ room.floor }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Capacity</small>
+                            <h6 class="fw-semibold mt-1">
+                                <i class="bi bi-people me-1 text-muted"></i>
+                                {{ room.capacity }} Person(s)
+                            </h6>
+                        </div>
+
+                        <div class="col-12">
+                            <hr>
+                            <small class="text-muted">Description</small>
+
+                            <p class="mt-2 mb-0">
+                                {{ room.description or 'No description provided.' }}
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Rent Information -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-cash-stack me-2 text-success"></i>
+                        Rental Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <small class="text-muted">Monthly Rent</small>
+
+                    <h2 class="fw-bold text-success my-2">
+                        ${{ "{:,.2f}".format(room.monthly_rent) }}
+                    </h2>
+
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-calendar-month me-1"></i>
+                        Per month
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- Record Information -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>
+                        Record Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="mb-3">
+                        <small class="text-muted">Room ID</small>
+                        <div class="fw-semibold">
+                            #{{ room.room_id }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Created At</small>
+                        <div class="fw-semibold">
+                            {% if room.created_at %}
+                                {{ room.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <small class="text-muted">Last Updated</small>
+                        <div class="fw-semibold">
+                            {% if room.updated_at %}
+                                {{ room.updated_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Meter Readings -->
+    <div class="card border-0 shadow-sm mt-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>
+                Current Meter Readings
+            </h5>
+            <small class="text-muted">
+                Latest water and electricity meter values for this room.
+            </small>
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <!-- Water Meter -->
+                <div class="col-md-6">
+
+                    <div class="border rounded-3 p-4 h-100">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-3 bg-info-subtle text-info p-3">
+                                <i class="bi bi-droplet-fill fs-3"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1">Water Meter</h6>
+                                <small class="text-muted">
+                                    Water consumption reading
+                                </small>
+                            </div>
+                        </div>
+
+                        <h2 class="fw-bold text-info mb-1">
+                            {{ "{:,.2f}".format(room.water_meter_reading) }}
+                        </h2>
+
+                        <span class="text-muted">m³</span>
+
+                    </div>
+
+                </div>
+
+                <!-- Electricity Meter -->
+                <div class="col-md-6">
+
+                    <div class="border rounded-3 p-4 h-100">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="rounded-3 bg-warning-subtle text-warning p-3">
+                                <i class="bi bi-lightning-charge-fill fs-3"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-bold mb-1">Electricity Meter</h6>
+                                <small class="text-muted">
+                                    Electricity consumption reading
+                                </small>
+                            </div>
+                        </div>
+
+                        <h2 class="fw-bold text-warning mb-1">
+                            {{ "{:,.2f}".format(room.electricity_meter_reading) }}
+                        </h2>
+
+                        <span class="text-muted">kWh</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-info border-0 mt-4 mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                These values represent the current meter readings. They are not
+                monthly consumption totals. Monthly consumption will be calculated
+                using meter-reading history.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="d-flex justify-content-end gap-2 mt-4">
+
+        <a href="{{ url_for('rooms.list_rooms') }}"
+           class="btn btn-light border">
+            Back to Room List
+        </a>
+
+        <a href="{{ url_for('rooms.edit_room', room_id=room.room_id) }}"
+           class="btn btn-primary">
+            <i class="bi bi-pencil me-2"></i>Edit Room
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,672 @@
+
+{% extends "base.html" %}
+
+{% block page_heading %}Room Management{% endblock %}
+{% block page_description %}View, organize and manage your rental rooms.{% endblock %}
+
+{% block page_heading_actions %}
+<a href="{{ url_for('rooms.add_room') }}" class="btn btn-primary btn-sm px-3">
+    <i class="bi bi-plus-lg me-1"></i> Add Room
+</a>
+{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/list.css') }}">
+
+<div class="container-fluid py-4">
+
+    <!-- STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">បន្ទប់សរុប</div>
+                    <h3 class="fw-bold mb-0">{{ total_rooms }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">បន្ទប់ទំនេរ</div>
+                    <h3 class="fw-bold text-success mb-0">
+                        {{ available_rooms }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">បន្ទប់មានអ្នកជួល</div>
+                    <h3 class="fw-bold text-danger mb-0">
+                        {{ occupied_rooms }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">បន្ទប់កំពុងថែទាំ</div>
+                    <h3 class="fw-bold text-warning mb-0">
+                        {{ maintenance_rooms }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold mb-3">ស្វែងរកបន្ទប់</h5>
+
+            <form method="GET"
+                  action="{{ url_for('rooms.list_rooms') }}"
+                  class="row g-3">
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold">
+                        លេខបន្ទប់
+                    </label>
+
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           placeholder="ស្វែងរកលេខបន្ទប់"
+                           value="{{ search }}">
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold">
+                        ជាន់
+                    </label>
+
+                    <select name="floor" class="form-select">
+                        <option value="">គ្រប់ជាន់</option>
+
+                        {% for floor in floors %}
+                        <option value="{{ floor }}"
+                            {% if selected_floor|string == floor|string %}
+                                selected
+                            {% endif %}>
+                            ជាន់ទី {{ floor }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold">
+                        តម្លៃអប្បបរមា
+                    </label>
+
+                    <input type="number"
+                           name="min_rent"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           placeholder="តម្លៃទាបបំផុត"
+                           value="{{ min_rent }}">
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <label class="form-label small fw-semibold">
+                        តម្លៃអតិបរមា
+                    </label>
+
+                    <input type="number"
+                           name="max_rent"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           placeholder="តម្លៃខ្ពស់បំផុត"
+                           value="{{ max_rent }}">
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label small fw-semibold">
+                        ស្ថានភាពបន្ទប់
+                    </label>
+
+                    <select name="status" class="form-select">
+                        <option value="">គ្រប់ស្ថានភាព</option>
+
+                        <option value="Available"
+                            {% if selected_status == 'Available' %}selected{% endif %}>
+                            ទំនេរ
+                        </option>
+
+                        <option value="Occupied"
+                            {% if selected_status == 'Occupied' %}selected{% endif %}>
+                            មានអ្នកជួល
+                        </option>
+
+                        <option value="Maintenance"
+                            {% if selected_status == 'Maintenance' %}selected{% endif %}>
+                            កំពុងថែទាំ
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3 col-md-6 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i>
+                        ស្វែងរក
+                    </button>
+                </div>
+
+                <div class="col-lg-3 col-md-6 d-flex align-items-end">
+                    <a href="{{ url_for('rooms.list_rooms') }}"
+                       class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        សម្អាត
+                    </a>
+                </div>
+
+            </form>
+
+            <!-- LEGEND -->
+            <div class="d-flex flex-wrap gap-3 mt-4 small">
+
+                <span>
+                    <span class="badge bg-success">&nbsp;</span>
+                    ទំនេរ
+                </span>
+
+                <span>
+                    <span class="badge bg-danger">&nbsp;</span>
+                    មានអ្នកជួល
+                </span>
+
+                <span>
+                    <span class="badge bg-warning">&nbsp;</span>
+                    កំពុងថែទាំ
+                </span>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ROOM GRID -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+            <h5 class="fw-bold mb-0">បញ្ជីបន្ទប់តាមជាន់</h5>
+        </div>
+
+        <div class="card-body">
+
+            {% for floor_group in rooms|groupby('floor') %}
+
+                <div class="room-floor-section">
+
+                    <h6 class="room-floor-title">
+                        <i class="bi bi-building me-2"></i>
+                        ជាន់ទី {{ floor_group.grouper }}
+
+                        <span class="text-muted fw-normal small">
+                            ({{ floor_group.list|length }} បន្ទប់)
+                        </span>
+                    </h6>
+
+                    <div class="room-grid">
+
+                        {% for room in floor_group.list %}
+
+                            {% set availability = room_availability[room.room_id] %}
+
+                            {% if availability == 'Available' %}
+                                {% set status_class = 'available' %}
+                                {% set status_text = 'ទំនេរ' %}
+                                {% set status_icon = 'bi-check-circle' %}
+
+                            {% elif availability == 'Occupied' %}
+                                {% set status_class = 'occupied' %}
+                                {% set status_text = 'មានអ្នកជួល' %}
+                                {% set status_icon = 'bi-person-fill' %}
+
+                            {% else %}
+                                {% set status_class = 'maintenance' %}
+                                {% set status_text = 'កំពុងថែទាំ' %}
+                                {% set status_icon = 'bi-tools' %}
+                            {% endif %}
+
+                            <button type="button"
+                                    class="room-card {{ status_class }}"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#viewRoomModal"
+
+                                    data-room-id="{{ room.room_id }}"
+                                    data-room-number="{{ room.room_number }}"
+                                    data-room-name="{{ room.room_name }}"
+                                    data-floor="{{ room.floor }}"
+                                    data-capacity="{{ room.capacity }}"
+                                    data-rent="{{ room.monthly_rent }}"
+                                    data-water="{{ room.water_meter_reading }}"
+                                    data-electricity="{{ room.electricity_meter_reading }}"
+                                    data-status="{{ availability }}"
+                                    data-description="{{ room.description or '' }}"
+
+                                    data-booking-create-url="{{ url_for('bookings.add_booking', room_id=room.room_id) }}"
+                                    data-booking-detail-url="{{ url_for('bookings.booking_detail', booking_id=room.active_booking.booking_id) if room.active_booking else '' }}">
+
+                                <div class="room-number">
+                                    {{ room.room_number }}
+                                </div>
+
+                                <div class="room-price">
+                                    ${{ "{:,.2f}".format(room.monthly_rent) }}/ខែ
+                                </div>
+
+                                <div class="room-status">
+                                    <i class="bi {{ status_icon }} me-1"></i>
+                                    {{ status_text }}
+                                </div>
+
+                            </button>
+
+                        {% endfor %}
+
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="room-empty">
+
+                    <i class="bi bi-door-closed fs-1 text-muted"></i>
+
+                    <h5 class="mt-3">មិនមានបន្ទប់ទេ</h5>
+
+                    <p class="text-muted">
+                        មិនមានបន្ទប់ដែលត្រូវនឹងលក្ខខណ្ឌស្វែងរករបស់អ្នកទេ។
+                    </p>
+
+                    <a href="{{ url_for('rooms.list_rooms') }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        សម្អាតការស្វែងរក
+                    </a>
+
+                    <a href="{{ url_for('rooms.add_room') }}"
+                       class="btn btn-primary btn-sm">
+                        បន្ថែមបន្ទប់ថ្មី
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="card-footer bg-white border-0 text-muted small">
+            បង្ហាញ {{ rooms|length }} បន្ទប់។
+            បន្ទប់សរុបដែលអ្នកអាចចូលប្រើបាន៖ {{ total_rooms }}។
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ==================================================
+     VIEW ROOM MODAL
+================================================== -->
+
+<div class="modal fade" id="viewRoomModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header">
+
+                <div>
+                    <h5 class="modal-title fw-bold">
+                        ព័ត៌មានបន្ទប់
+                    </h5>
+
+                    <small class="text-muted" id="viewRoomNumber">
+                        Room
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="row">
+
+                    <div class="col-6">
+                        <div class="room-modal-label">លេខបន្ទប់</div>
+                        <div class="room-modal-value" id="viewNumber"></div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="room-modal-label">ជាន់</div>
+                        <div class="room-modal-value" id="viewFloor"></div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="room-modal-label">តម្លៃជួលប្រចាំខែ</div>
+                        <div class="room-modal-value" id="viewRent"></div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="room-modal-label">ចំនួនមនុស្សអតិបរមា</div>
+                        <div class="room-modal-value" id="viewCapacity"></div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="room-modal-label">លេខទឹកបច្ចុប្បន្ន</div>
+                        <div class="room-modal-value" id="viewWater"></div>
+                    </div>
+
+                    <div class="col-6">
+                        <div class="room-modal-label">លេខភ្លើងបច្ចុប្បន្ន</div>
+                        <div class="room-modal-value" id="viewElectricity"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="room-modal-label">ស្ថានភាពបន្ទប់</div>
+                        <div class="room-modal-value" id="viewStatus"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="room-modal-label">ការពិពណ៌នា</div>
+                        <div class="room-modal-value" id="viewDescription"></div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer d-flex flex-wrap justify-content-between">
+
+                <form id="deleteRoomForm" method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="btn btn-outline-danger"
+                            onclick="return confirm('តើអ្នកប្រាកដថាចង់លុបបន្ទប់នេះមែនទេ?')">
+
+                        <i class="bi bi-trash me-1"></i>
+                        លុបបន្ទប់
+
+                    </button>
+
+                </form>
+
+                <div class="d-flex gap-2">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        បោះបង់
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            id="openEditRoom">
+
+                        <i class="bi bi-pencil me-1"></i>
+                        កែប្រែ
+
+                    </button>
+
+                    <a href="#"
+                       class="btn btn-primary"
+                       id="bookingAction"
+                       style="display: none;">
+
+                        <i class="bi bi-calendar-plus me-1"
+                           id="bookingActionIcon"></i>
+
+                        <span id="bookingActionText">កក់បន្ទប់</span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================================================
+     EDIT ROOM MODAL
+================================================== -->
+
+<div class="modal fade" id="editRoomModal" tabindex="-1">
+
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+        <div class="modal-content border-0 shadow">
+
+            <form id="editRoomForm" method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title fw-bold">
+                        កែប្រែព័ត៌មានបន្ទប់
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">លេខបន្ទប់</label>
+
+                            <input type="text"
+                                   name="room_number"
+                                   id="editRoomNumber"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ឈ្មោះបន្ទប់</label>
+
+                            <input type="text"
+                                   name="room_name"
+                                   id="editRoomName"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ជាន់</label>
+
+                            <input type="number"
+                                   name="floor"
+                                   id="editFloor"
+                                   class="form-control"
+                                   min="0"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">តម្លៃជួលប្រចាំខែ</label>
+
+                            <input type="number"
+                                   name="monthly_rent"
+                                   id="editRent"
+                                   class="form-control"
+                                   min="0.01"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ចំនួនមនុស្សអតិបរមា</label>
+
+                            <input type="number"
+                                   name="capacity"
+                                   id="editCapacity"
+                                   class="form-control"
+                                   min="1"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">ស្ថានភាពបន្ទប់</label>
+
+                            <select name="status"
+                                    id="editStatus"
+                                    class="form-select"
+                                    required>
+
+                                <option value="Available">ទំនេរ</option>
+                                <option value="Occupied">មានអ្នកជួល</option>
+                                <option value="Maintenance">កំពុងថែទាំ</option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                លេខទឹកបច្ចុប្បន្ន
+                            </label>
+
+                            <input type="number"
+                                   name="water_meter_reading"
+                                   id="editWater"
+                                   class="form-control"
+                                   min="0"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">
+                                លេខភ្លើងបច្ចុប្បន្ន
+                            </label>
+
+                            <input type="number"
+                                   name="electricity_meter_reading"
+                                   id="editElectricity"
+                                   class="form-control"
+                                   min="0"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">ការពិពណ៌នា</label>
+
+                            <textarea name="description"
+                                      id="editDescription"
+                                      class="form-control"
+                                      rows="3"></textarea>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        បោះបង់
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        រក្សាទុក
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ==================================================
+     MODAL JAVASCRIPT
+================================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const roomModal = document.getElementById("viewRoomModal");
+
+    const bookingAction = document.getElementById("bookingAction");
+    const bookingActionText = document.getElementById("bookingActionText");
+    const bookingActionIcon = document.getElementById("bookingActionIcon");
+
+    roomModal.addEventListener("show.bs.modal", function (event) {
+
+        const roomCard = event.relatedTarget;
+
+        const status = roomCard.dataset.status;
+        const createUrl = roomCard.dataset.bookingCreateUrl;
+        const detailUrl = roomCard.dataset.bookingDetailUrl;
+
+        // Hide booking action by default
+        bookingAction.style.display = "none";
+        bookingAction.removeAttribute("href");
+
+        if (status === "Available") {
+
+            bookingAction.href = createUrl;
+            bookingAction.className = "btn btn-primary";
+            bookingActionText.textContent = "កក់បន្ទប់";
+            bookingActionIcon.className = "bi bi-calendar-plus me-1";
+
+            bookingAction.style.display = "inline-block";
+
+        } else if (status === "Occupied" && detailUrl) {
+
+            bookingAction.href = detailUrl;
+            bookingAction.className = "btn btn-danger";
+            bookingActionText.textContent = "ព័ត៌មានការកក់";
+            bookingActionIcon.className = "bi bi-info-circle me-1";
+
+            bookingAction.style.display = "inline-block";
+
+        }
+
+    });
+
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/list.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,248 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Edit Invoice | Room Rental{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Edit Invoice</h2>
+            <p class="text-muted mb-0">
+                Update invoice information and payment status.
+            </p>
+        </div>
+
+        <a href="{{ url_for('payments.list_payments') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <!-- Invoice Information -->
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-receipt me-2 text-primary"></i>
+                Invoice Information
+            </h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <label class="form-label">Invoice Number</label>
+                    <input type="text"
+                           class="form-control"
+                           value="{{ payment.invoice_number }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Tenant</label>
+                    <input type="text"
+                           class="form-control"
+                           value="{{ payment.booking.tenant.full_name }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Room</label>
+                    <input type="text"
+                           class="form-control"
+                           value="{{ payment.booking.room.room_number }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Invoice Date</label>
+                    <input type="text"
+                           class="form-control"
+                           value="{{ payment.invoice_date.strftime('%d %b %Y') if payment.invoice_date else '' }}"
+                           readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Total Amount</label>
+                    <input type="text"
+                           class="form-control fw-bold"
+                           value="${{ '%.2f'|format(payment.total_amount) }}"
+                           readonly>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <!-- Editable Information -->
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-pencil-square me-2 text-primary"></i>
+                Billing Information
+            </h5>
+
+            <form method="POST">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+
+                    <!-- Billing Period Start -->
+                    <div class="col-md-4">
+                        <label class="form-label">Billing Period Start</label>
+                        <input type="date"
+                               name="period_start"
+                               class="form-control"
+                               value="{{ payment.period_start.strftime('%Y-%m-%d') if payment.period_start else '' }}">
+                    </div>
+
+                    <!-- Billing Period End -->
+                    <div class="col-md-4">
+                        <label class="form-label">Billing Period End</label>
+                        <input type="date"
+                               name="period_end"
+                               class="form-control"
+                               value="{{ payment.period_end.strftime('%Y-%m-%d') if payment.period_end else '' }}">
+                    </div>
+
+                    <!-- Due Date -->
+                    <div class="col-md-4">
+                        <label class="form-label">Due Date</label>
+                        <input type="date"
+                               name="due_date"
+                               class="form-control"
+                               value="{{ payment.due_date.strftime('%Y-%m-%d') if payment.due_date else '' }}">
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="col-md-4">
+                        <label class="form-label">Payment Status</label>
+
+                        <select name="payment_status"
+                                id="paymentStatus"
+                                class="form-select"
+                                required>
+
+                            <option value="Not Paid"
+                                {% if payment.payment_status == 'Not Paid' %}selected{% endif %}>
+                                Not Paid
+                            </option>
+
+                            <option value="Paid"
+                                {% if payment.payment_status == 'Paid' %}selected{% endif %}>
+                                Paid
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="col-md-4">
+                        <label class="form-label">Payment Method</label>
+
+                        <select name="payment_method"
+                                class="form-select">
+
+                            <option value="">Select Payment Method</option>
+
+                            <option value="Cash"
+                                {% if payment.payment_method == 'Cash' %}selected{% endif %}>
+                                Cash
+                            </option>
+
+                            <option value="Bank Transfer"
+                                {% if payment.payment_method == 'Bank Transfer' %}selected{% endif %}>
+                                Bank Transfer
+                            </option>
+
+                            <option value="QR Payment"
+                                {% if payment.payment_method == 'QR Payment' %}selected{% endif %}>
+                                QR Payment
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- Payment Date -->
+                    <div class="col-md-4">
+                        <label class="form-label">Payment Date</label>
+
+                        <input type="datetime-local"
+                               name="payment_date"
+                               id="paymentDate"
+                               class="form-control"
+                               value="{{ payment.payment_date.strftime('%Y-%m-%dT%H:%M') if payment.payment_date else '' }}">
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+
+                        <textarea name="notes"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Enter invoice notes...">{{ payment.notes or '' }}</textarea>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="{{ url_for('payments.list_payments') }}"
+                       class="btn btn-light border px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        <i class="bi bi-save me-2"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const paymentStatus = document.getElementById("paymentStatus");
+    const paymentDate = document.getElementById("paymentDate");
+
+    function updatePaymentDate() {
+        if (paymentStatus.value === "Paid") {
+            paymentDate.required = true;
+        } else {
+            paymentDate.required = false;
+            paymentDate.value = "";
+        }
+    }
+
+    paymentStatus.addEventListener("change", updatePaymentDate);
+
+    updatePaymentDate();
+</script>
+
+{% endblock %}
+```

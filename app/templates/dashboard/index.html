@@ -1,0 +1,329 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Room Rental{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+{% block page_description %}Welcome back. Here is an overview of your rental business.{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4 dashboard-container">
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header mb-4">
+
+        <div class="visually-hidden">
+            <h3 class="fw-bold mb-1">Dashboard</h3>
+            <p class="text-muted">Welcome to your Room Rental Management System.</p>
+        </div>
+
+        <!-- Admin Operator Filter -->
+        {% if current_user.role|lower == 'admin' %}
+        <div class="operator-filter-wrapper">
+            <form method="GET"
+                action="{{ url_for('dashboard.index') }}"
+                class="operator-filter-form">
+
+                <label for="operator_id" class="form-label">
+                    Filter by Operator
+                </label>
+
+                <select name="operator_id"
+                        id="operator_id"
+                        class="form-select"
+                        onchange="this.form.submit()">
+
+                    <option value="all"
+                        {% if selected_operator == 'all' %}selected{% endif %}>
+                        All Operators
+                    </option>
+
+                    {% for operator in operators %}
+                    <option value="{{ operator.user_id }}"
+                        {% if selected_operator|string == operator.user_id|string %}selected{% endif %}>
+                        {{ operator.full_name }}
+                    </option>   
+                    {% endfor %}
+
+                </select>
+            </form>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Rooms -->
+        <div class="col-6 col-xl-3">
+            <div class="card dashboard-stat shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1">Total Rooms</p>
+                        <h3 class="stat-value">{{ stats.total_rooms }}</h3>
+                    </div>
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-buildings"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Rooms -->
+        <div class="col-6 col-xl-3">
+            <div class="card dashboard-stat shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1">Available</p>
+                        <h3 class="stat-value">{{ stats.available_rooms }}</h3>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-door-open"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupied Rooms -->
+        <div class="col-6 col-xl-3">
+            <div class="card dashboard-stat shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1">Occupied</p>
+                        <h3 class="stat-value">{{ stats.occupied_rooms }}</h3>
+                    </div>
+                    <div class="stat-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-house-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Revenue -->
+        <div class="col-6 col-xl-3">
+            <div class="card dashboard-stat shadow-sm p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted stat-label mb-1">Monthly Revenue</p>
+                        <h3 class="stat-value">
+                            ${{ "%.2f"|format(stats.monthly_revenue) }}
+                        </h3>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="card dashboard-section shadow-sm mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Recent Bookings</h5>
+            <i class="bi bi-calendar-check text-primary fs-5"></i>
+        </div>
+
+        <div class="card-body">
+
+            {% if recent_bookings %}
+
+            <!-- Desktop Table -->
+            <div class="table-responsive desktop-table">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Room</th>
+                            <th>Check In</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>#{{ booking.booking_id }}</td>
+                            <td>{{ booking.customer_name }}</td>
+                            <td>{{ booking.room_number }}</td>
+                            <td>{{ booking.check_in }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="mobile-records">
+
+                {% for booking in recent_bookings %}
+                <div class="recent-item">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="recent-icon bg-primary-subtle text-primary">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold">
+                                Room {{ booking.room_number }}
+                            </div>
+
+                            <small class="text-muted">
+                                {{ booking.customer_name }}
+                            </small>
+
+                            <div>
+                                <small class="text-muted">
+                                    {{ booking.check_in }}
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="text-end">
+                        <small class="badge bg-secondary">
+                            {{ booking.status }}
+                        </small>
+                        <div class="text-muted small mt-1">
+                            #{{ booking.booking_id }}
+                        </div>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-4">
+                <i class="bi bi-calendar-x fs-1 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No bookings available yet.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="card dashboard-section shadow-sm">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Recent Payments</h5>
+            <i class="bi bi-wallet2 text-success fs-5"></i>
+        </div>
+
+        <div class="card-body">
+
+            {% if recent_payments %}
+
+            <!-- Desktop Table -->
+            <div class="table-responsive desktop-table">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Payment ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Payment Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for payment in recent_payments %}
+                        <tr>
+                            <td>#{{ payment.payment_id }}</td>
+                            <td>{{ payment.customer_name }}</td>
+                            <td class="fw-semibold">
+                                ${{ "%.2f"|format(payment.amount|float) }}
+                            </td>
+                            <td>{{ payment.payment_date }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ payment.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="mobile-records">
+
+                {% for payment in recent_payments %}
+                <div class="recent-item">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="recent-icon bg-success-subtle text-success">
+                            <i class="bi bi-cash-coin"></i>
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold">
+                                {{ payment.customer_name }}
+                            </div>
+
+                            <small class="text-muted">
+                                Payment #{{ payment.payment_id }}
+                            </small>
+
+                            <div>
+                                <small class="text-muted">
+                                    {{ payment.payment_date }}
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="text-end">
+                        <div class="fw-bold">
+                            ${{ "%.2f"|format(payment.amount|float) }}
+                        </div>
+
+                        <small class="badge bg-secondary">
+                            {{ payment.status }}
+                        </small>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="text-center py-4">
+                <i class="bi bi-wallet2 fs-1 text-muted"></i>
+                <p class="text-muted mt-2 mb-0">
+                    No payments available yet.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

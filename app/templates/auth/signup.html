@@ -1,0 +1,234 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign Up | Room Rental{% endblock %}
+
+{% block auth_content %}
+
+<div class="auth-wrapper signup-wrapper">
+
+    <div class="auth-card">
+
+        <!-- Brand -->
+        <div class="auth-brand">
+            <div class="brand-icon">
+                <i class="bi bi-buildings"></i>
+            </div>
+            <h2>Room Rental</h2>
+            <p>Management System</p>
+        </div>
+
+        <!-- Heading -->
+        <div class="auth-heading">
+            <h3>Create Account</h3>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Signup Form -->
+        <form method="POST" action="{{ url_for('auth.signup') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <!-- Full Name -->
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person-badge"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control"
+                        placeholder="Enter your full name"
+                        value="{{ request.form.get('full_name', '') }}"
+                        maxlength="150"
+                        required
+                        autocomplete="name"
+                    >
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </span>
+
+                    <input
+                        type="text"
+                        name="username"
+                        class="form-control"
+                        placeholder="Choose a username"
+                        value="{{ request.form.get('username', '') }}"
+                        maxlength="80"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-envelope"></i>
+                    </span>
+
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="Enter your email"
+                        value="{{ request.form.get('email', '') }}"
+                        maxlength="120"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </span>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="signupPassword"
+                        class="form-control"
+                        placeholder="Create a password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        onclick="toggleSignupPassword('signupPassword', this)"
+                    >
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+
+                <small class="text-muted">
+                    Minimum 8 characters.
+                </small>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-4">
+                <label class="form-label">Confirm Password</label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-shield-lock"></i>
+                    </span>
+
+                    <input
+                        type="password"
+                        name="confirm_password"
+                        id="confirmPassword"
+                        class="form-control"
+                        placeholder="Confirm your password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        onclick="toggleSignupPassword('confirmPassword', this)"
+                    >
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+
+                <small id="passwordMessage" class="text-danger"></small>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary w-100 auth-btn">
+                Create Account
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="auth-footer">
+            <p>
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign In</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function toggleSignupPassword(inputId, button) {
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector("i");
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("bi-eye", "bi-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.replace("bi-eye-slash", "bi-eye");
+        }
+    }
+
+    const signupForm = document.querySelector(".auth-card form");
+    const password = document.getElementById("signupPassword");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const passwordMessage = document.getElementById("passwordMessage");
+
+    signupForm.addEventListener("submit", function(event) {
+        if (password.value !== confirmPassword.value) {
+            event.preventDefault();
+            passwordMessage.textContent = "Passwords do not match.";
+            confirmPassword.focus();
+        }
+    });
+
+    confirmPassword.addEventListener("input", function() {
+        passwordMessage.textContent =
+            password.value !== confirmPassword.value
+                ? "Passwords do not match."
+                : "";
+    });
+</script>
+
+{% endblock %}

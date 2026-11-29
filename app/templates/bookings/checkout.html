@@ -1,0 +1,110 @@
+ 
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="mb-1">Room Checkout</h3>
+            <p class="text-muted mb-0">Record the tenant's final meter readings.</p>
+        </div>
+        <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
+           class="btn btn-outline-secondary">
+            Back to Booking
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Booking Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Booking Code:</strong> {{ booking.booking_code }}</p>
+                    <p><strong>Tenant:</strong>
+                        {{ booking.tenant.first_name }} {{ booking.tenant.last_name }}
+                    </p>
+                    <p><strong>Room:</strong> {{ booking.room.room_number }}</p>
+                    <p><strong>Move-in Date:</strong>
+                        {{ booking.move_in_date.strftime('%d %b %Y') }}
+                    </p>
+                    <hr>
+                    <h6>Initial Meter Readings</h6>
+                    <p><strong>Water:</strong> {{ booking.move_in_water_reading }}</p>
+                    <p><strong>Electricity:</strong> {{ booking.move_in_electricity_reading }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Checkout Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST"
+                          action="{{ url_for('bookings.checkout', booking_id=booking.booking_id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="move_out_date" class="form-label">Actual Checkout Date</label>
+                            <input type="date"
+                                   class="form-control"
+                                   id="move_out_date"
+                                   name="move_out_date"
+                                   min="{{ booking.move_in_date.isoformat() }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="final_water_reading" class="form-label">
+                                Final Water Meter Reading
+                            </label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="final_water_reading"
+                                   name="final_water_reading"
+                                   min="{{ booking.move_in_water_reading }}"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="final_electricity_reading" class="form-label">
+                                Final Electricity Meter Reading
+                            </label>
+                            <input type="number"
+                                   class="form-control"
+                                   id="final_electricity_reading"
+                                   name="final_electricity_reading"
+                                   min="{{ booking.move_in_electricity_reading }}"
+                                   step="0.01"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Checkout Notes</label>
+                            <textarea class="form-control"
+                                      id="notes"
+                                      name="notes"
+                                      rows="3"
+                                      placeholder="Optional notes..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            Please check the final meter readings carefully.
+                            Checkout will complete the booking and mark the room as Available.
+                        </div>
+
+                        <button type="submit" class="btn btn-danger">
+                            Confirm Checkout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

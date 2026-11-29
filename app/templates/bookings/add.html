@@ -1,0 +1,301 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <div>
+            <h4 class="mb-1 fw-bold">កក់បន្ទប់ (Add Booking)</h4>
+            <p class="text-muted small mb-0">
+                បំពេញព័ត៌មានបន្ទប់ និងព័ត៌មានអ្នកជួល
+            </p>
+        </div>
+
+        <a href="{{ url_for('rooms.list_rooms') }}"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>
+            ត្រឡប់ទៅគ្រប់គ្រងបន្ទប់
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4">
+
+            <form method="POST"
+                  action="{{ url_for('bookings.add_booking') }}">
+
+                {% if csrf_token is defined %}
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+                {% endif %}
+
+                <div class="row g-3">
+
+                    <!-- ROOM INFORMATION -->
+                    <div class="col-12">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-door-open me-2"></i>
+                            ព័ត៌មានបន្ទប់ (Room Information)
+                        </h6>
+                    </div>
+
+                    <!-- ROOM NUMBER -->
+                    <div class="col-md-6">
+                        <label for="room_id" class="form-label fw-semibold">
+                            លេខបន្ទប់ (Room Number)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select"
+                                id="room_id"
+                                name="room_id"
+                                required>
+
+                            <option value="">ជ្រើសរើសបន្ទប់...</option>
+
+                            {% if selected_room %}
+                                <option value="{{ selected_room.room_id }}"
+                                        data-rent="{{ selected_room.monthly_rent }}"
+                                        data-floor="{{ selected_room.floor }}"
+                                        selected>
+                                    {{ selected_room.room_number }}
+                                    - ${{ "{:,.2f}".format(selected_room.monthly_rent) }}/ខែ
+                                </option>
+                            {% endif %}
+
+                            {% for room in rooms or [] %}
+
+                                {% if not selected_room or room.room_id != selected_room.room_id %}
+
+                                <option value="{{ room.room_id }}"
+                                        data-rent="{{ room.monthly_rent }}"
+                                        data-floor="{{ room.floor }}">
+
+                                    {{ room.room_number }}
+                                    - ${{ "{:,.2f}".format(room.monthly_rent) }}/ខែ
+
+                                </option>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <!-- MONTHLY RENT -->
+                    <div class="col-md-6">
+                        <label for="monthly_rent_preview"
+                               class="form-label fw-semibold">
+                            តម្លៃជួលប្រចាំខែ (Monthly Rent)
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="monthly_rent_preview"
+                               value="{% if selected_room %}${{ '{:,.2f}'.format(selected_room.monthly_rent) }}{% endif %}"
+                               placeholder="ជ្រើសរើសបន្ទប់ដើម្បីមើលតម្លៃ"
+                               readonly>
+                    </div>
+
+                    <!-- ROOM SUMMARY -->
+                    <div class="col-12"
+                         id="room_summary"
+                         {% if not selected_room %}hidden{% endif %}>
+
+                        <div class="alert alert-light border mb-0">
+                            <div class="row g-3">
+
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">
+                                        លេខបន្ទប់ (Room)
+                                    </small>
+                                    <strong id="summary_room">
+                                        {{ selected_room.room_number if selected_room else '' }}
+                                    </strong>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">
+                                        ជាន់ (Floor)
+                                    </small>
+                                    <strong id="summary_floor">
+                                        {{ selected_room.floor if selected_room else '' }}
+                                    </strong>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <small class="text-muted d-block">
+                                        តម្លៃជួល (Monthly Rent)
+                                    </small>
+                                    <strong id="summary_rent">
+                                        {% if selected_room %}
+                                            ${{ "{:,.2f}".format(selected_room.monthly_rent) }}
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-2">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-person me-2"></i>
+                            ព័ត៌មានអ្នកជួល (Tenant Information)
+                        </h6>
+                    </div>
+
+                    <!-- FULL NAME -->
+                    <div class="col-md-6">
+                        <label for="full_name" class="form-label fw-semibold">
+                            ឈ្មោះពេញអ្នកជួល (Full Name)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="full_name"
+                               name="full_name"
+                               maxlength="150"
+                               placeholder="បញ្ចូលឈ្មោះពេញ"
+                               required>
+                    </div>
+
+                    <!-- GENDER -->
+                    <div class="col-md-6">
+                        <label for="gender" class="form-label fw-semibold">
+                            ភេទ (Gender)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select class="form-select"
+                                id="gender"
+                                name="gender"
+                                required>
+
+                            <option value="">ជ្រើសរើសភេទ...</option>
+                            <option value="Male">ប្រុស (Male)</option>
+                            <option value="Female">ស្រី (Female)</option>
+                            <option value="Other">ផ្សេងៗ (Other)</option>
+
+                        </select>
+                    </div>
+
+                    <!-- ID CARD -->
+                    <div class="col-md-6">
+                        <label for="id_card_number"
+                               class="form-label fw-semibold">
+                            លេខអត្តសញ្ញាណប័ណ្ណ (ID Card Number)
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="id_card_number"
+                               name="id_card_number"
+                               maxlength="150"
+                               placeholder="បញ្ចូលលេខអត្តសញ្ញាណប័ណ្ណ (មិនបាច់បំពេញក៏បាន)">
+                    </div>
+
+                    <!-- PHONE -->
+                    <div class="col-md-6">
+                        <label for="phone" class="form-label fw-semibold">
+                            លេខទូរស័ព្ទ (Phone Number)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="tel"
+                               class="form-control"
+                               id="phone"
+                               name="phone"
+                               maxlength="30"
+                               placeholder="ឧ. 012 345 678"
+                               required>
+                    </div>
+
+                    <div class="col-12">
+                        <hr class="my-2">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            ព័ត៌មានការកក់ (Booking Information)
+                        </h6>
+                    </div>
+
+                    <!-- CHECK-IN DATE -->
+                    <div class="col-md-6">
+                        <label for="move_in_date"
+                               class="form-label fw-semibold">
+                            ថ្ងៃចូលស្នាក់នៅ (Check-in Date)
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               id="move_in_date"
+                               name="move_in_date"
+                               required>
+                    </div>
+
+                    <!-- DEPOSIT -->
+                    <div class="col-md-6">
+                        <label for="deposit_amount"
+                               class="form-label fw-semibold">
+                            ប្រាក់កក់ (Deposit Amount)
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="deposit_amount"
+                                   name="deposit_amount"
+                                   min="0"
+                                   step="0.01"
+                                   value="0"
+                                   placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- NOTES -->
+                    <div class="col-12">
+                        <label for="notes" class="form-label fw-semibold">
+                            កំណត់ចំណាំ (Notes)
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="notes"
+                                  name="notes"
+                                  rows="3"
+                                  placeholder="កំណត់ចំណាំបន្ថែម..."></textarea>
+                    </div>
+
+                </div>
+
+                <!-- FORM BUTTONS -->
+                <div class="mt-4 d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>
+                        បញ្ជាក់ការកក់ (Confirm Booking)
+                    </button>
+
+                    <a href="{{ url_for('rooms.list_rooms') }}"
+                       class="btn btn-light border">
+                        បោះបង់ (Cancel)
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,404 @@
+
+/* ========================================
+   KHMER FONT
+======================================== */
+
+@font-face {
+    font-family: 'Khmer OS Battambang';
+    src: url('/static/fonts/KhmerOSBattambang.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: 'Khmer OS Battambang', sans-serif;
+}
+
+
+/* ========================================
+   THEME VARIABLES
+======================================== */
+
+:root,
+[data-theme="light"] {
+    --sidebar-bg: #ffffff;
+    --sidebar-text: #252525;
+    --sidebar-muted: #888888;
+    --sidebar-border: #e5e7eb;
+    --sidebar-heading: #999999;
+    --sidebar-link: #555555;
+    --sidebar-hover-bg: #f8f0f2;
+    --sidebar-active-bg: #f8e9ed;
+    --sidebar-active-text: #800020;
+    --sidebar-icon: #777777;
+    --sidebar-logout-hover: #fff0f0;
+    --sidebar-overlay: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="dark"] {
+    --sidebar-bg: #1f2937;
+    --sidebar-text: #f1f5f9;
+    --sidebar-muted: #94a3b8;
+    --sidebar-border: #374151;
+    --sidebar-heading: #94a3b8;
+    --sidebar-link: #cbd5e1;
+    --sidebar-hover-bg: #334155;
+    --sidebar-active-bg: #4b2635;
+    --sidebar-active-text: #f4a6ba;
+    --sidebar-icon: #94a3b8;
+    --sidebar-logout-hover: #442b35;
+    --sidebar-overlay: rgba(0, 0, 0, 0.65);
+}
+
+
+/* ========================================
+   MAIN APPLICATION LAYOUT
+======================================== */
+
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background: var(--body-bg, #f8fafc);
+    color: var(--text-primary, #252525);
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+
+/* ========================================
+   DESKTOP SIDEBAR
+======================================== */
+
+.sidebar-wrapper {
+    width: 260px;
+    min-width: 260px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    transition: background 0.25s ease;
+}
+
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 15px;
+    overflow-y: auto;
+    border-right: 1px solid var(--sidebar-border);
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+
+/* ========================================
+   SIDEBAR BRAND
+======================================== */
+
+.sidebar-brand {
+    padding: 10px 12px 25px;
+    border-bottom: 1px solid var(--sidebar-border);
+}
+
+.sidebar-brand h4 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--sidebar-text);
+}
+
+.sidebar-brand small {
+    color: var(--sidebar-muted);
+}
+
+
+/* ========================================
+   USER INFORMATION
+======================================== */
+
+.sidebar-user {
+    padding: 20px 12px;
+    border-bottom: 1px solid var(--sidebar-border);
+}
+
+.sidebar-user h6 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sidebar-text);
+}
+
+
+/* ========================================
+   SIDEBAR MENU
+======================================== */
+
+.sidebar-menu {
+    flex: 1;
+    padding-top: 15px;
+}
+
+.sidebar-heading {
+    color: var(--sidebar-heading);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 20px 12px 8px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--sidebar-link);
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.sidebar-link:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--sidebar-active-text);
+}
+
+.sidebar-link.active {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    font-weight: 600;
+}
+
+.sidebar-link i {
+    font-size: 18px;
+    color: var(--sidebar-icon);
+    transition: color 0.25s ease;
+}
+
+.sidebar-link:hover i,
+.sidebar-link.active i {
+    color: var(--sidebar-active-text);
+}
+
+
+/* ========================================
+   LOGOUT
+======================================== */
+
+.sidebar-footer {
+    border-top: 1px solid var(--sidebar-border);
+    padding-top: 15px;
+}
+
+.sidebar-logout {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    color: #dc3545;
+    text-align: left;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.25s ease;
+}
+
+.sidebar-logout:hover {
+    background: var(--sidebar-logout-hover);
+}
+
+
+/* ========================================
+   MAIN CONTENT
+======================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 30px;
+    overflow-x: auto;
+    background: var(--body-bg, #f8fafc);
+    color: var(--text-primary, #252525);
+}
+
+
+/* ========================================
+   DESKTOP DASHBOARD NAVBAR
+======================================== */
+
+.desktop-header {
+    background: var(--surface-bg, #ffffff) !important;
+    color: var(--text-primary, #252525) !important;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+
+/* ========================================
+   MOBILE NAVBAR
+======================================== */
+
+.mobile-navbar {
+    display: none;
+    width: 100%;
+    height: 65px;
+    padding: 0 20px;
+    background: var(--surface-bg, #ffffff) !important;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    align-items: center;
+    justify-content: space-between;
+}
+
+.mobile-brand {
+    color: var(--text-primary, #252525) !important;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mobile-menu-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-primary, #252525) !important;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   DESKTOP RESPONSIVE
+======================================== */
+
+@media (min-width: 769px) {
+    .sidebar-wrapper {
+        display: block !important;
+        position: relative;
+        transform: none;
+        visibility: visible;
+    }
+
+    .sidebar-wrapper.collapse {
+        display: block !important;
+    }
+
+    .mobile-navbar,
+    .sidebar-overlay {
+        display: none !important;
+    }
+}
+
+
+/* ========================================
+   MOBILE LEFT SLIDE SIDEBAR
+======================================== */
+
+@media (max-width: 768px) {
+
+    .app-layout {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    .mobile-navbar {
+        display: flex !important;
+        position: sticky;
+        top: 0;
+        z-index: 1050;
+    }
+
+    .sidebar-wrapper {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+
+        width: min(300px, 85vw) !important;
+        min-width: 0 !important;
+        height: 100dvh;
+
+        z-index: 1100;
+        background: var(--sidebar-bg) !important;
+
+        transform: translateX(-100%);
+        visibility: hidden;
+
+        transition:
+            transform 0.3s ease,
+            visibility 0.3s ease;
+
+        overflow: hidden;
+    }
+
+    .sidebar-wrapper.is-open {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        max-height: none;
+        padding: 20px 15px;
+        background: var(--sidebar-bg) !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 1090;
+
+        background: var(--sidebar-overlay);
+
+        opacity: 0;
+        visibility: hidden;
+
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s ease;
+    }
+
+    .sidebar-overlay.is-visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    body.sidebar-open {
+        overflow: hidden;
+    }
+
+    .main-content {
+        width: 100%;
+        min-width: 0;
+        padding: 20px 15px;
+    }
+}
+
+
+/* ========================================
+   THEME TRANSITIONS
+======================================== */
+
+.sidebar,
+.sidebar-wrapper,
+.sidebar-link,
+.sidebar-brand,
+.sidebar-user,
+.sidebar-footer,
+.desktop-header,
+.mobile-navbar,
+.main-content {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
