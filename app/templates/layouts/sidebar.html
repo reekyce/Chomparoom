@@ -4,14 +4,13 @@
     <!-- BRAND -->
     <div class="sidebar-brand">
         <h4 data-i18n="sidebar.brand">Room Rental</h4>
-        <small data-i18n="sidebar.subtitle">Management System</small>
     </div>
 
     <nav class="sidebar-menu">
 
         <!-- DASHBOARD -->
         <a href="{{ url_for('dashboard.index') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
             <i class="bi bi-speedometer2"></i>
             <span data-i18n="sidebar.dashboard">ផ្ទាំងគ្រប់គ្រង</span>
         </a>
@@ -22,38 +21,44 @@
             ការគ្រប់គ្រង
         </div>
 
+        <!-- ROOMS -->
         <a href="{{ url_for('rooms.list_rooms') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint in ['rooms.list_rooms', 'rooms.add_room', 'rooms.edit_room', 'rooms.room_details'] %}active{% endif %}">
             <i class="bi bi-door-open"></i>
             <span data-i18n="sidebar.rooms">ការគ្រប់គ្រងបន្ទប់</span>
         </a>
 
+        <!-- TENANTS -->
         <a href="{{ url_for('tenants.list_tenants') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint in ['tenants.list_tenants', 'tenants.add_tenant', 'tenants.edit_tenant', 'tenants.tenant_details'] %}active{% endif %}">
             <i class="bi bi-people"></i>
             <span data-i18n="sidebar.tenants">ការគ្រប់គ្រងអ្នកជួលបន្ទប់</span>
         </a>
 
+        <!-- BOOKINGS -->
         <a href="{{ url_for('bookings.list_bookings') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint in ['bookings.list_bookings', 'bookings.add_booking', 'bookings.edit_booking', 'bookings.booking_details'] %}active{% endif %}">
             <i class="bi bi-calendar-check"></i>
             <span data-i18n="sidebar.bookings">ការគ្រប់គ្រងការកក់បន្ទប់</span>
         </a>
 
+        <!-- PAYMENTS -->
         <a href="{{ url_for('payments.list_payments') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint in ['payments.list_payments', 'payments.add_payment', 'payments.edit_payment', 'payments.payment_details'] %}active{% endif %}">
             <i class="bi bi-credit-card"></i>
             <span data-i18n="sidebar.payments">ការគ្រប់គ្រងការទូទាត់</span>
         </a>
 
+        <!-- UTILITIES -->
         <a href="{{ url_for('utilities.utility_management') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint in ['utilities.utility_management'] %}active{% endif %}">
             <i class="bi bi-lightning"></i>
             <span data-i18n="sidebar.utilities">ការគ្រប់គ្រងសេវាកម្ម</span>
         </a>
 
+        <!-- NOTIFICATIONS -->
         <a href="{{ url_for('notification.index') }}"
-           class="sidebar-link">
+           class="sidebar-link {% if request.endpoint == 'notification.index' %}active{% endif %}">
             <i class="bi bi-bell"></i>
             <span data-i18n="sidebar.notifications">ការជូនដំណឹង</span>
         </a>
@@ -66,20 +71,23 @@
                 Administration
             </div>
 
+            <!-- USERS -->
             <a href="{{ url_for('users.list_users') }}"
-               class="sidebar-link">
+               class="sidebar-link {% if request.endpoint in ['users.list_users', 'users.add_user', 'users.edit_user', 'users.user_details'] %}active{% endif %}">
                 <i class="bi bi-person-gear"></i>
                 <span data-i18n="sidebar.users">ការគ្រប់គ្រងអ្នកប្រើប្រាស់</span>
             </a>
 
+            <!-- PERMISSIONS -->
             <a href="{{ url_for('permissions.index') }}"
-               class="sidebar-link">
+               class="sidebar-link {% if request.endpoint == 'permissions.index' %}active{% endif %}">
                 <i class="bi bi-shield-lock"></i>
                 <span data-i18n="sidebar.permissions">ការគ្រប់គ្រងការអនុញ្ញាត</span>
             </a>
 
+            <!-- SETTINGS -->
             <a href="#"
-               class="sidebar-link">
+               class="sidebar-link {% if request.endpoint == 'settings.index' %}active{% endif %}">
                 <i class="bi bi-gear"></i>
                 <span data-i18n="sidebar.settings">System Settings</span>
             </a>

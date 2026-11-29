@@ -484,3 +484,40 @@ body {
         transition: none !important;
     }
 }
+
+
+/* =====================================
+   SIDEBAR ACTIVE MENU
+===================================== */
+
+.sidebar-link {
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Active menu */
+.sidebar-link.active {
+    background: #8B5E3C !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(139, 94, 60, 0.30);
+    font-weight: 600;
+}
+
+/* Active icon */
+.sidebar-link.active i {
+    color: #ffffff !important;
+}
+
+/* Hover on inactive menu */
+.sidebar-link:not(.active):hover {
+    background: rgba(139, 94, 60, 0.12);
+    color: #8B5E3C !important;
+    border-radius: 10px;
+}
+
+/* Hover icon */
+.sidebar-link:not(.active):hover i {
+    color: #8B5E3C;
+}

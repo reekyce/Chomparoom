@@ -66,25 +66,26 @@
     </div>
 
     <!-- SEARCH AND FILTER -->
+
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
 
             <form method="GET"
-                  action="{{ url_for('bookings.list_bookings') }}"
-                  class="row g-3">
+                action="{{ url_for('bookings.list_bookings') }}"
+                class="booking-filter-row">
 
-                <!-- SEARCH -->
-                <div class="col-md-6">
+                <!-- SEARCH BOOKING -->
+                <div class="booking-filter-item booking-search">
                     <label class="form-label">Search Booking</label>
                     <input type="text"
-                           name="search"
-                           class="form-control"
-                           placeholder="Booking code, tenant or room..."
-                           value="{{ search }}">
+                        name="search"
+                        class="form-control"
+                        placeholder="Booking code, tenant or room..."
+                        value="{{ search }}">
                 </div>
 
-                <!-- STATUS -->
-                <div class="col-md-6">
+                <!-- BOOKING STATUS -->
+                <div class="booking-filter-item booking-status">
                     <label class="form-label">Booking Status</label>
                     <select name="status" class="form-select">
                         <option value="">All Statuses</option>
@@ -99,64 +100,71 @@
                 </div>
 
                 <!-- FROM DATE -->
-                <div class="col-md-5">
+                <div class="booking-filter-item booking-date">
                     <label class="form-label">From Date</label>
                     <input type="date"
-                           name="from_date"
-                           class="form-control"
-                           value="{{ from_date }}">
+                        name="from_date"
+                        class="form-control"
+                        value="{{ from_date }}">
                 </div>
 
                 <!-- TO DATE -->
-                <div class="col-md-5">
+                <div class="booking-filter-item booking-date">
                     <label class="form-label">To Date</label>
                     <input type="date"
-                           name="to_date"
-                           class="form-control"
-                           value="{{ to_date }}">
+                        name="to_date"
+                        class="form-control"
+                        value="{{ to_date }}">
                 </div>
 
-                <!-- BUTTONS -->
-                <div class="col-md-2 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary w-100">
+                <!-- SEARCH BUTTON -->
+                <div class="booking-filter-action">
+                    <label class="form-label invisible">Search</label>
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-search"></i> Search
                     </button>
-
-                    <a href="{{ url_for('bookings.list_bookings') }}"
-                       class="btn btn-outline-secondary"
-                       title="Reset Filters">
-                        <i class="bi bi-arrow-counterclockwise"></i>
-                    </a>
                 </div>
 
+                <!-- CLEAR BUTTON -->
+                <div class="booking-filter-action">
+                    <label class="form-label invisible">Clear</label>
+                    <a href="{{ url_for('bookings.list_bookings') }}"
+                    class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Clear
+                    </a>
+                </div>
             </form>
 
-            <!-- EXPORT EXCEL -->
-            <div class="d-flex justify-content-end mt-3">
-                <a href="{{ url_for(
-                    'bookings.export_bookings',
-                    search=search,
-                    status=selected_status,
-                    from_date=from_date,
-                    to_date=to_date
-                ) }}"
-                   class="btn btn-success">
-                    <i class="bi bi-file-earmark-excel"></i>
-                    Export Excel
-                </a>
-            </div>
-
-            <small class="text-muted d-block mt-2">
+            <small class="text-muted d-block mt-3">
                 Date filters apply to the booking start date.
             </small>
 
         </div>
     </div>
 
+
     <!-- BOOKING TABLE -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">Booking Records</h5>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="fw-bold mb-0">Booking Records</h5>
+
+                <!-- EXPORT EXCEL -->
+                <div class="booking-filter-action">
+                    <label class="form-label invisible">Export</label>
+                    <a href="{{ url_for(
+                        'bookings.export_bookings',
+                        search=search,
+                        status=selected_status,
+                        from_date=from_date,
+                        to_date=to_date
+                    ) }}"
+                    class="btn btn-success">
+                        <i class="bi bi-file-earmark-excel"></i>
+                        Export Excel
+                    </a>
+                </div>
+            </div>
         </div>
 
         <div class="card-body p-0">

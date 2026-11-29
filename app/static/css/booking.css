@@ -1,0 +1,72 @@
+
+/* =====================================
+   BOOKING FILTER ONE ROW
+===================================== */
+
+.booking-filter-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: 100%;
+}
+
+.booking-filter-item {
+    min-width: 0;
+}
+
+.booking-search {
+    flex: 2;
+}
+
+.booking-status {
+    flex: 1.2;
+}
+
+.booking-date {
+    flex: 1;
+}
+
+.booking-filter-item .form-label,
+.booking-filter-action .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+}
+
+.booking-filter-item .form-control,
+.booking-filter-item .form-select {
+    height: 40px;
+    font-size: 13px;
+    min-width: 0;
+}
+
+.booking-filter-action {
+    flex-shrink: 0;
+}
+
+.booking-filter-action .btn {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 0 12px;
+}
+
+/* Smaller screens */
+@media (max-width: 1200px) {
+    .booking-filter-row {
+        flex-wrap: wrap;
+    }
+
+    .booking-search,
+    .booking-status,
+    .booking-date {
+        flex: 1 1 180px;
+    }
+}
