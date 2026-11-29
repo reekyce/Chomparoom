@@ -1,0 +1,61 @@
+
+{
+    "sidebar": {
+        "brand": "Room Rental",
+        "subtitle": "Management System",
+        "dashboard": "Dashboard",
+        "management": "Management",
+        "rooms": "Room Management",
+        "tenants": "Tenant Management",
+        "bookings": "Booking Management",
+        "payments": "Payment Management",
+        "utilities": "Utility Management",
+        "notifications": "Notifications",
+        "administration": "Administration",
+        "users": "User Management",
+        "permissions": "Permission Management",
+        "settings": "System Settings",
+        "logout": "Logout"
+    },
+    "navbar": {
+        "search": "Search rooms, tenants, bookings...",
+        "add_room": "Add room",
+        "notifications": "Notifications",
+        "unread": "unread",
+        "view_all": "View all",
+        "all_caught_up": "You are all caught up.",
+        "notification_center": "Open notification center",
+        "sign_out": "Sign out"
+    },
+
+        "rooms": {
+        "title": "Room Management",
+        "subtitle": "Manage and monitor all rental rooms",
+        "add_room": "Add Room",
+        "search": "Search room number or name...",
+        "all_status": "All Status",
+        "available": "Available",
+        "occupied": "Occupied",
+        "maintenance": "Maintenance",
+        "all_floors": "All Floors",
+        "min_price": "Minimum Rent",
+        "max_price": "Maximum Rent",
+        "filter": "Filter",
+        "clear": "Clear",
+        "card_view": "Card View",
+        "list_view": "List View",
+        "room_number": "Room Number",
+        "room_name": "Room Name",
+        "floor": "Floor",
+        "monthly_rent": "Monthly Rent",
+        "capacity": "Capacity",
+        "tenant": "Tenant",
+        "actions": "Actions",
+        "no_rooms": "No rooms found",
+        "edit": "Edit",
+        "delete": "Delete",
+        "details": "View Details",
+        "person": "person",
+        "people": "people"
+    }
+}

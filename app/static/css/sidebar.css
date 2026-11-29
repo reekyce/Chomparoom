@@ -1,27 +1,10 @@
 
 /* ========================================
-   KHMER FONT
-======================================== */
-
-@font-face {
-    font-family: 'Khmer OS Battambang';
-    src: url('/static/fonts/KhmerOSBattambang.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
-body {
-    font-family: 'Khmer OS Battambang', sans-serif;
-}
-
-
-/* ========================================
-   THEME VARIABLES
+   SIDEBAR THEME VARIABLES
 ======================================== */
 
 :root,
-[data-theme="light"] {
+:root[data-theme="light"] {
     --sidebar-bg: #ffffff;
     --sidebar-text: #252525;
     --sidebar-muted: #888888;
@@ -36,7 +19,7 @@ body {
     --sidebar-overlay: rgba(0, 0, 0, 0.45);
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
     --sidebar-bg: #1f2937;
     --sidebar-text: #f1f5f9;
     --sidebar-muted: #94a3b8;
@@ -56,13 +39,21 @@ body {
    MAIN APPLICATION LAYOUT
 ======================================== */
 
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    overflow-x: hidden;
+}
+
 .app-layout {
     display: flex;
     min-height: 100vh;
     width: 100%;
-    background: var(--body-bg, #f8fafc);
+    background-color: var(--body-bg, #f8fafc);
     color: var(--text-primary, #252525);
-    transition: background 0.25s ease, color 0.25s ease;
 }
 
 
@@ -73,9 +64,8 @@ body {
 .sidebar-wrapper {
     width: 260px;
     min-width: 260px;
-    flex-shrink: 0;
-    background: var(--sidebar-bg);
-    transition: background 0.25s ease;
+    flex: 0 0 260px;
+    background-color: var(--sidebar-bg);
 }
 
 .sidebar {
@@ -84,14 +74,21 @@ body {
     height: 100vh;
     position: sticky;
     top: 0;
-    background: var(--sidebar-bg);
-    color: var(--sidebar-text);
+
     display: flex;
     flex-direction: column;
+
     padding: 20px 15px;
     overflow-y: auto;
+
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
     border-right: 1px solid var(--sidebar-border);
-    transition: background 0.25s ease, color 0.25s ease;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
 }
 
 
@@ -138,7 +135,7 @@ body {
 ======================================== */
 
 .sidebar-menu {
-    flex: 1;
+    flex: 1 0 auto;
     padding-top: 15px;
 }
 
@@ -154,30 +151,37 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
+
     color: var(--sidebar-link);
     text-decoration: none;
+
     padding: 12px;
     margin-bottom: 5px;
+
     border-radius: 8px;
     font-size: 14px;
-    transition: background-color 0.25s ease, color 0.25s ease;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .sidebar-link:hover {
-    background: var(--sidebar-hover-bg);
+    background-color: var(--sidebar-hover-bg);
     color: var(--sidebar-active-text);
 }
 
 .sidebar-link.active {
-    background: var(--sidebar-active-bg);
+    background-color: var(--sidebar-active-bg);
     color: var(--sidebar-active-text);
     font-weight: 600;
 }
 
 .sidebar-link i {
+    flex-shrink: 0;
     font-size: 18px;
     color: var(--sidebar-icon);
-    transition: color 0.25s ease;
+    transition: color 0.2s ease;
 }
 
 .sidebar-link:hover i,
@@ -191,6 +195,7 @@ body {
 ======================================== */
 
 .sidebar-footer {
+    flex-shrink: 0;
     border-top: 1px solid var(--sidebar-border);
     padding-top: 15px;
 }
@@ -198,18 +203,22 @@ body {
 .sidebar-logout {
     width: 100%;
     padding: 12px;
+
     background: transparent;
     border: none;
+
     color: #dc3545;
     text-align: left;
+
     border-radius: 8px;
     cursor: pointer;
     font-size: 14px;
-    transition: background-color 0.25s ease;
+
+    transition: background-color 0.2s ease;
 }
 
 .sidebar-logout:hover {
-    background: var(--sidebar-logout-hover);
+    background-color: var(--sidebar-logout-hover);
 }
 
 
@@ -218,22 +227,28 @@ body {
 ======================================== */
 
 .main-content {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     padding: 30px;
+
     overflow-x: auto;
-    background: var(--body-bg, #f8fafc);
+
+    background-color: var(--body-bg, #f8fafc);
     color: var(--text-primary, #252525);
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
 }
 
 
 /* ========================================
-   DESKTOP DASHBOARD NAVBAR
+   DESKTOP HEADER
 ======================================== */
 
 .desktop-header {
-    background: var(--surface-bg, #ffffff) !important;
-    color: var(--text-primary, #252525) !important;
+    background-color: var(--surface-bg, #ffffff);
+    color: var(--text-primary, #252525);
     border-bottom: 1px solid var(--border-color, #e5e7eb);
 }
 
@@ -247,14 +262,16 @@ body {
     width: 100%;
     height: 65px;
     padding: 0 20px;
-    background: var(--surface-bg, #ffffff) !important;
+
+    background-color: var(--surface-bg, #ffffff);
     border-bottom: 1px solid var(--border-color, #e5e7eb);
+
     align-items: center;
     justify-content: space-between;
 }
 
 .mobile-brand {
-    color: var(--text-primary, #252525) !important;
+    color: var(--text-primary, #252525);
     font-size: 20px;
     font-weight: 700;
     text-decoration: none;
@@ -263,30 +280,54 @@ body {
 .mobile-menu-btn {
     background: transparent;
     border: none;
-    color: var(--text-primary, #252525) !important;
+    color: var(--text-primary, #252525);
     font-size: 25px;
     cursor: pointer;
 }
 
 
 /* ========================================
-   DESKTOP RESPONSIVE
+   DESKTOP SIDEBAR
 ======================================== */
 
 @media (min-width: 769px) {
+
     .sidebar-wrapper {
-        display: block !important;
+        display: block;
         position: relative;
+        width: 260px;
+        min-width: 260px;
+        flex: 0 0 260px;
         transform: none;
         visibility: visible;
     }
 
     .sidebar-wrapper.collapse {
-        display: block !important;
+        display: block;
     }
 
-    .mobile-navbar,
-    .sidebar-overlay {
+    /* Always show full sidebar on desktop */
+    .sidebar,
+    .sidebar-wrapper {
+        width: 260px;
+        min-width: 260px;
+    }
+
+    .sidebar-brand h4,
+    .sidebar-brand small,
+    .sidebar-user,
+    .sidebar-heading,
+    .sidebar-link span,
+    .sidebar-logout span {
+        display: initial;
+    }
+
+    .sidebar-link {
+        justify-content: flex-start;
+    }
+
+    .sidebar-overlay,
+    .mobile-navbar {
         display: none !important;
     }
 }
@@ -309,6 +350,7 @@ body {
         position: sticky;
         top: 0;
         z-index: 1050;
+        flex-shrink: 0;
     }
 
     .sidebar-wrapper {
@@ -319,10 +361,13 @@ body {
 
         width: min(300px, 85vw) !important;
         min-width: 0 !important;
+        flex: none !important;
+
+        height: 100vh;
         height: 100dvh;
 
         z-index: 1100;
-        background: var(--sidebar-bg) !important;
+        background-color: var(--sidebar-bg);
 
         transform: translateX(-100%);
         visibility: hidden;
@@ -341,12 +386,16 @@ body {
 
     .sidebar {
         position: relative;
+
         width: 100%;
         min-width: 0;
+
         height: 100%;
         max-height: none;
+
         padding: 20px 15px;
-        background: var(--sidebar-bg) !important;
+
+        background-color: var(--sidebar-bg);
         overflow-y: auto;
         overscroll-behavior: contain;
     }
@@ -355,9 +404,9 @@ body {
         display: block;
         position: fixed;
         inset: 0;
-        z-index: 1090;
 
-        background: var(--sidebar-overlay);
+        z-index: 1090;
+        background-color: var(--sidebar-overlay);
 
         opacity: 0;
         visibility: hidden;
@@ -376,10 +425,29 @@ body {
         overflow: hidden;
     }
 
+    .sidebar-brand h4,
+    .sidebar-brand small,
+    .sidebar-user,
+    .sidebar-heading,
+    .sidebar-link span,
+    .sidebar-logout span {
+        display: initial;
+    }
+
+    .sidebar-link {
+        justify-content: flex-start;
+        padding: 12px;
+    }
+
+    .sidebar-logout {
+        text-align: left;
+    }
+
     .main-content {
         width: 100%;
         min-width: 0;
         padding: 20px 15px;
+        overflow-x: auto;
     }
 }
 
@@ -401,4 +469,18 @@ body {
         background-color 0.25s ease,
         color 0.25s ease,
         border-color 0.25s ease;
+}
+
+
+/* ========================================
+   REDUCE MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar-wrapper,
+    .sidebar-link,
+    .main-content {
+        transition: none !important;
+    }
 }

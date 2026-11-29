@@ -1,17 +1,50 @@
 
+/* ========================================
+   LANGUAGE FONTS
+======================================== */
+
+/* Khmer OS Battambang */
+@font-face {
+    font-family: "Khmer OS Battambang";
+    src: url("/static/fonts/KhmerOSBattambang.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* English font */
+html[lang="en"] body {
+    font-family: Arial, sans-serif;
+}
+
+/* Khmer font */
+html[lang="km"] body {
+    font-family: "Khmer OS Battambang", sans-serif;
+}
+
+/* Make form controls use the selected language font */
+html[lang="km"] button,
+html[lang="km"] input,
+html[lang="km"] select,
+html[lang="km"] textarea {
+    font-family: "Khmer OS Battambang", sans-serif;
+}
+
+
+
 /* =========================================
    GLOBAL THEME VARIABLES
 ========================================= */
 
 /* LIGHT MODE */
 :root,
-[data-theme="light"],
-[data-bs-theme="light"] {
+:root[data-theme="light"] {
     color-scheme: light;
 
     --body-bg: #f5f6fa;
     --surface-bg: #ffffff;
     --surface-secondary: #f8fafc;
+    --surface-hover: #f1f5f9;
 
     --text-primary: #1e293b;
     --text-secondary: #64748b;
@@ -27,16 +60,19 @@
     --table-hover-bg: #f1f5f9;
 
     --shadow-color: rgba(0, 0, 0, 0.06);
+
+    --scrollbar-track: #f1f5f9;
+    --scrollbar-thumb: #cbd5e1;
 }
 
 /* DARK MODE */
-[data-theme="dark"],
-[data-bs-theme="dark"] {
+:root[data-theme="dark"] {
     color-scheme: dark;
 
     --body-bg: #111827;
     --surface-bg: #1f2937;
     --surface-secondary: #273449;
+    --surface-hover: #334155;
 
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
@@ -52,6 +88,9 @@
     --table-hover-bg: #334155;
 
     --shadow-color: rgba(0, 0, 0, 0.25);
+
+    --scrollbar-track: #111827;
+    --scrollbar-thumb: #475569;
 }
 
 
@@ -64,10 +103,16 @@ body {
     min-height: 100%;
 }
 
+html {
+    background-color: var(--body-bg);
+}
+
 body {
     background-color: var(--body-bg);
     color: var(--text-primary);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
 }
 
 .app-layout,
@@ -75,7 +120,9 @@ body {
 .page-content {
     background-color: var(--body-bg);
     color: var(--text-primary);
-    transition: background-color 0.25s ease, color 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
 }
 
 
@@ -83,8 +130,20 @@ body {
    TEXT
 ========================================= */
 
-h1, h2, h3, h4, h5, h6,
-p, label, span, small {
+body {
+    color: var(--text-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+label,
+span,
+small {
     color: inherit;
 }
 
@@ -95,6 +154,14 @@ p, label, span, small {
 .text-muted,
 .text-secondary {
     color: var(--text-secondary) !important;
+}
+
+.text-body {
+    color: var(--text-primary) !important;
+}
+
+.text-black {
+    color: var(--text-primary) !important;
 }
 
 
@@ -122,6 +189,10 @@ p, label, span, small {
     background-color: var(--surface-secondary);
     color: var(--text-primary);
     border-color: var(--border-color);
+}
+
+.card-body {
+    color: var(--text-primary);
 }
 
 
@@ -157,6 +228,17 @@ p, label, span, small {
     border-color: var(--border-color);
 }
 
+.table-light {
+    --bs-table-bg: var(--table-header-bg);
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: var(--border-color);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-bg-type: var(--surface-secondary);
+    --bs-table-color-type: var(--text-primary);
+}
+
 
 /* =========================================
    FORMS AND INPUTS
@@ -184,6 +266,7 @@ input:focus {
 .form-control::placeholder,
 textarea::placeholder {
     color: var(--text-muted);
+    opacity: 1;
 }
 
 .form-label {
@@ -194,16 +277,28 @@ textarea::placeholder {
     color: var(--text-secondary);
 }
 
-[data-theme="dark"] .form-select,
-[data-bs-theme="dark"] .form-select {
+.form-check-input {
     background-color: var(--input-bg);
+    border-color: var(--border-color);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.form-select option {
+    background-color: var(--surface-bg);
     color: var(--text-primary);
 }
 
-[data-theme="dark"] .form-select option,
-[data-bs-theme="dark"] .form-select option {
-    background-color: var(--surface-bg);
-    color: var(--text-primary);
+input:disabled,
+textarea:disabled,
+select:disabled,
+.form-control:disabled,
+.form-select:disabled {
+    background-color: var(--surface-secondary);
+    color: var(--text-muted);
 }
 
 
@@ -214,12 +309,15 @@ textarea::placeholder {
 .btn-primary {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
+    color: #ffffff;
 }
 
 .btn-primary:hover,
-.btn-primary:focus {
+.btn-primary:focus,
+.btn-primary:active {
     background-color: var(--primary-hover);
     border-color: var(--primary-hover);
+    color: #ffffff;
 }
 
 .btn-outline-secondary {
@@ -227,15 +325,20 @@ textarea::placeholder {
     border-color: var(--border-color);
 }
 
-[data-theme="dark"] .btn-outline-secondary,
-[data-bs-theme="dark"] .btn-outline-secondary {
-    color: var(--text-secondary);
+.btn-outline-secondary:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-primary);
     border-color: var(--border-color);
 }
 
-[data-theme="dark"] .btn-light,
-[data-bs-theme="dark"] .btn-light {
+.btn-light {
     background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.btn-light:hover {
+    background-color: var(--surface-hover);
     color: var(--text-primary);
     border-color: var(--border-color);
 }
@@ -260,14 +363,23 @@ textarea::placeholder {
     color: var(--text-primary);
 }
 
+.modal-body {
+    color: var(--text-primary);
+}
+
+.modal-backdrop.show {
+    opacity: 0.6;
+}
+
 
 /* =========================================
-   DROPDOWN
+   DROPDOWNS
 ========================================= */
 
 .dropdown-menu {
     background-color: var(--surface-bg);
     border-color: var(--border-color);
+    box-shadow: 0 4px 12px var(--shadow-color);
 }
 
 .dropdown-item {
@@ -276,7 +388,7 @@ textarea::placeholder {
 
 .dropdown-item:hover,
 .dropdown-item:focus {
-    background-color: var(--surface-secondary);
+    background-color: var(--surface-hover);
     color: var(--text-primary);
 }
 
@@ -310,10 +422,12 @@ textarea::placeholder {
 
 .bg-white {
     background-color: var(--surface-bg) !important;
+    color: var(--text-primary) !important;
 }
 
 .bg-light {
     background-color: var(--surface-secondary) !important;
+    color: var(--text-primary) !important;
 }
 
 
@@ -325,9 +439,71 @@ textarea::placeholder {
     border-radius: 8px;
 }
 
-[data-theme="dark"] .alert,
-[data-bs-theme="dark"] .alert {
+.alert-light {
+    background-color: var(--surface-secondary);
     color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+
+/* =========================================
+   TOASTS
+========================================= */
+
+.toast-header {
+    background-color: var(--surface-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.toast-body {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+}
+
+
+/* =========================================
+   BREADCRUMBS
+========================================= */
+
+.breadcrumb {
+    color: var(--text-secondary);
+}
+
+.breadcrumb-item a {
+    color: var(--primary-color);
+}
+
+.breadcrumb-item.active {
+    color: var(--text-secondary);
+}
+
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.page-link {
+    background-color: var(--surface-bg);
+    color: var(--primary-color);
+    border-color: var(--border-color);
+}
+
+.page-link:hover {
+    background-color: var(--surface-hover);
+    color: var(--primary-hover);
+    border-color: var(--border-color);
+}
+
+.page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.page-item.disabled .page-link {
+    background-color: var(--surface-secondary);
+    color: var(--text-muted);
 }
 
 
@@ -335,20 +511,22 @@ textarea::placeholder {
    SCROLLBAR
 ========================================= */
 
-[data-theme="dark"] ::-webkit-scrollbar,
-[data-bs-theme="dark"] ::-webkit-scrollbar {
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-track,
-[data-bs-theme="dark"] ::-webkit-scrollbar-track {
-    background: var(--body-bg);
+::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
 }
 
-[data-theme="dark"] ::-webkit-scrollbar-thumb,
-[data-bs-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: #475569;
+::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
     border-radius: 10px;
 }
 
@@ -357,14 +535,44 @@ textarea::placeholder {
    TRANSITIONS
 ========================================= */
 
+body,
+.app-layout,
+.main-content,
+.page-content,
 .card,
+.card-header,
+.card-footer,
 .modal-content,
+.modal-header,
+.modal-footer,
 .dropdown-menu,
+.dropdown-item,
 .form-control,
 .form-select,
 .table,
-.list-group-item {
-    transition: background-color 0.25s ease,
-                color 0.25s ease,
-                border-color 0.25s ease;
+.table td,
+.table th,
+.list-group-item,
+.btn,
+.toast,
+.alert {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+
+/* =========================================
+   REDUCE MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

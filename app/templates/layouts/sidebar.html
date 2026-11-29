@@ -1,93 +1,110 @@
-<aside class="sidebar">
-    <div class="sidebar-brand">
-        <h4>Room Rental</h4>
-        <small>Management System</small>
-    </div>
 
-    <div class="sidebar-user">
-        <h6>{{ current_user.full_name }}</h6>
-        <span class="badge bg-primary">
-            {{ current_user.role }}
-        </span>
+<aside class="sidebar">
+
+    <!-- BRAND -->
+    <div class="sidebar-brand">
+        <h4 data-i18n="sidebar.brand">Room Rental</h4>
+        <small data-i18n="sidebar.subtitle">Management System</small>
     </div>
 
     <nav class="sidebar-menu">
 
-        <!-- Dashboard: Admin and Operator -->
+        <!-- DASHBOARD -->
         <a href="{{ url_for('dashboard.index') }}"
            class="sidebar-link">
             <i class="bi bi-speedometer2"></i>
-            <span>ផ្ទាំងគ្រប់គ្រង</span>
+            <span data-i18n="sidebar.dashboard">ផ្ទាំងគ្រប់គ្រង</span>
         </a>
 
-        <!-- Daily Operations: Both Roles -->
-        <div class="sidebar-heading">ការគ្រប់គ្រង</div>
+        <!-- DAILY OPERATIONS -->
+        <div class="sidebar-heading"
+             data-i18n="sidebar.management">
+            ការគ្រប់គ្រង
+        </div>
 
-        <a href="{{ url_for('rooms.list_rooms') }}" class="sidebar-link">
+        <a href="{{ url_for('rooms.list_rooms') }}"
+           class="sidebar-link">
             <i class="bi bi-door-open"></i>
-            <span>ការគ្រប់គ្រងបន្ទប់</span>
+            <span data-i18n="sidebar.rooms">ការគ្រប់គ្រងបន្ទប់</span>
         </a>
 
-        <a href="{{ url_for('tenants.list_tenants') }}" class="sidebar-link">
+        <a href="{{ url_for('tenants.list_tenants') }}"
+           class="sidebar-link">
             <i class="bi bi-people"></i>
-            <span>ការគ្រប់គ្រងអ្នកជួលបន្ទប់</span>
+            <span data-i18n="sidebar.tenants">ការគ្រប់គ្រងអ្នកជួលបន្ទប់</span>
         </a>
 
-        <a href="{{ url_for('bookings.list_bookings') }}" class="sidebar-link">
+        <a href="{{ url_for('bookings.list_bookings') }}"
+           class="sidebar-link">
             <i class="bi bi-calendar-check"></i>
-            <span>ការគ្រប់គ្រងការកក់បន្ទប់</span>
+            <span data-i18n="sidebar.bookings">ការគ្រប់គ្រងការកក់បន្ទប់</span>
         </a>
 
-        <a href="{{ url_for('payments.list_payments') }}" class="sidebar-link">
+        <a href="{{ url_for('payments.list_payments') }}"
+           class="sidebar-link">
             <i class="bi bi-credit-card"></i>
-            <span>ការគ្រប់គ្រងការទូទាត់</span>
+            <span data-i18n="sidebar.payments">ការគ្រប់គ្រងការទូទាត់</span>
         </a>
 
-        <a href="{{ url_for('utilities.utility_management') }}" class="sidebar-link">
+        <a href="{{ url_for('utilities.utility_management') }}"
+           class="sidebar-link">
             <i class="bi bi-lightning"></i>
-            <span>ការគ្រប់គ្រងសេវាកម្ម</span>
+            <span data-i18n="sidebar.utilities">ការគ្រប់គ្រងសេវាកម្ម</span>
         </a>
 
-        <a href="{{ url_for('notification.index') }}" class="sidebar-link">
+        <a href="{{ url_for('notification.index') }}"
+           class="sidebar-link">
             <i class="bi bi-bell"></i>
-            <span>ការជូនដំណឹង</span>
+            <span data-i18n="sidebar.notifications">ការជូនដំណឹង</span>
         </a>
 
-        <!-- Admin Only -->
+        <!-- ADMIN ONLY -->
         {% if current_user.is_admin() %}
 
-            <div class="sidebar-heading">Administration</div>
+            <div class="sidebar-heading"
+                 data-i18n="sidebar.administration">
+                Administration
+            </div>
 
-            <a href="{{ url_for('users.list_users') }}" class="sidebar-link">
+            <a href="{{ url_for('users.list_users') }}"
+               class="sidebar-link">
                 <i class="bi bi-person-gear"></i>
-                <span>ការគ្រប់គ្រងអ្នកប្រើប្រាស់</span>
-             </a>
-
-            <a href="{{ url_for('permissions.index') }}" class="sidebar-link">
-                <i class="bi bi-shield-lock"></i>
-                <span>ការគ្រប់គ្រងការអនុញ្ញាត</span>
+                <span data-i18n="sidebar.users">ការគ្រប់គ្រងអ្នកប្រើប្រាស់</span>
             </a>
 
-            <a href="#" class="sidebar-link">
+            <a href="{{ url_for('permissions.index') }}"
+               class="sidebar-link">
+                <i class="bi bi-shield-lock"></i>
+                <span data-i18n="sidebar.permissions">ការគ្រប់គ្រងការអនុញ្ញាត</span>
+            </a>
+
+            <a href="#"
+               class="sidebar-link">
                 <i class="bi bi-gear"></i>
-                <span>System Settings</span>
+                <span data-i18n="sidebar.settings">System Settings</span>
             </a>
 
         {% endif %}
 
     </nav>
 
+    <!-- LOGOUT -->
     <div class="sidebar-footer">
+
         <form method="POST"
               action="{{ url_for('auth.logout') }}">
+
             <input type="hidden"
                    name="csrf_token"
                    value="{{ csrf_token() }}">
 
             <button type="submit" class="sidebar-logout">
                 <i class="bi bi-box-arrow-right"></i>
-                Logout
+                <span data-i18n="sidebar.logout">Logout</span>
             </button>
+
         </form>
+
     </div>
+
 </aside>

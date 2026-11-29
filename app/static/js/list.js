@@ -1,18 +1,14 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ==============================
-    // MODAL ELEMENTS
-    // ==============================
+    /* =====================================
+       MODAL ELEMENTS
+    ===================================== */
 
     const viewModalElement = document.getElementById("viewRoomModal");
     const editModalElement = document.getElementById("editRoomModal");
 
-    if (
-        !viewModalElement ||
-        !editModalElement ||
-        typeof bootstrap === "undefined"
-    ) {
+    if (!viewModalElement || !editModalElement || typeof bootstrap === "undefined") {
         console.error("Room modal elements or Bootstrap JS are missing.");
         return;
     }
@@ -20,21 +16,63 @@ document.addEventListener("DOMContentLoaded", function () {
     const viewModal = bootstrap.Modal.getOrCreateInstance(viewModalElement);
     const editModal = bootstrap.Modal.getOrCreateInstance(editModalElement);
 
-    // ==============================
-    // FORM AND BUTTON ELEMENTS
-    // ==============================
+    /* =====================================
+       FORM AND BUTTON ELEMENTS
+    ===================================== */
 
     const deleteRoomForm = document.getElementById("deleteRoomForm");
     const editRoomForm = document.getElementById("editRoomForm");
 
     const openEditButton = document.getElementById("openEditRoom");
-    const openBookingButton = document.getElementById("openBooking");
+
+    // Correct button ID from rooms/list.html
+    const bookingButton = document.getElementById("bookingAction");
 
     let selectedRoom = null;
 
-    // ==============================
-    // HELPER FUNCTIONS
-    // ==============================
+    /* =====================================
+       LANGUAGE
+    ===================================== */
+
+    function getLanguage() {
+        return document.documentElement.lang === "km" ? "km" : "en";
+    }
+
+    const translations = {
+        en: {
+            floor: "Floor",
+            capacity: "people",
+            noDescription: "No description available",
+            available: "Available",
+            occupied: "Occupied",
+            maintenance: "Maintenance",
+            bookRoom: "Book Room",
+            bookingInformation: "Booking Information",
+            selectRoom: "Please select a room first.",
+            cannotBook: "This room cannot be booked."
+        },
+
+        km: {
+            floor: "ជាន់ទី",
+            capacity: "នាក់",
+            noDescription: "មិនមានការពិពណ៌នា",
+            available: "ទំនេរ",
+            occupied: "មានអ្នកជួល",
+            maintenance: "កំពុងជួសជុល",
+            bookRoom: "កក់បន្ទប់",
+            bookingInformation: "ព័ត៌មានការកក់",
+            selectRoom: "សូមជ្រើសរើសបន្ទប់ជាមុនសិន។",
+            cannotBook: "បន្ទប់នេះមិនអាចកក់បានទេ។"
+        }
+    };
+
+    function t(key) {
+        return translations[getLanguage()][key] || key;
+    }
+
+    /* =====================================
+       HELPER FUNCTIONS
+    ===================================== */
 
     function getElement(id) {
         return document.getElementById(id);
@@ -65,15 +103,19 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    const statusLabels = {
-        Available: "ទំនេរ",
-        Occupied: "មានអ្នកជួល",
-        Maintenance: "កំពុងថែទាំ"
-    };
+    function getStatusLabel(status) {
+        const labels = {
+            Available: "available",
+            Occupied: "occupied",
+            Maintenance: "maintenance"
+        };
 
-    // ==============================
-    // SWITCH MODAL
-    // ==============================
+        return t(labels[status] || "available");
+    }
+
+    /* =====================================
+       SWITCH MODAL
+    ===================================== */
 
     function switchModal(currentModalElement, nextModal) {
 
@@ -91,9 +133,55 @@ document.addEventListener("DOMContentLoaded", function () {
         currentModal.hide();
     }
 
-    // ==============================
-    // OPEN VIEW ROOM MODAL
-    // ==============================
+    /* =====================================
+       BOOKING BUTTON
+    ===================================== */
+
+    function updateBookingButton(room) {
+
+        if (!bookingButton) return;
+
+        const bookingText = document.getElementById("bookingActionText");
+        const bookingIcon = document.getElementById("bookingActionIcon");
+
+        bookingButton.style.display = "none";
+        bookingButton.removeAttribute("href");
+
+        if (room.status === "Available") {
+
+            bookingButton.href = room.bookingCreateUrl;
+            bookingButton.className = "btn btn-primary";
+
+            if (bookingText) {
+                bookingText.textContent = t("bookRoom");
+            }
+
+            if (bookingIcon) {
+                bookingIcon.className = "bi bi-calendar-plus me-1";
+            }
+
+            bookingButton.style.display = "inline-block";
+
+        } else if (room.status === "Occupied" && room.bookingDetailUrl) {
+
+            bookingButton.href = room.bookingDetailUrl;
+            bookingButton.className = "btn btn-danger";
+
+            if (bookingText) {
+                bookingText.textContent = t("bookingInformation");
+            }
+
+            if (bookingIcon) {
+                bookingIcon.className = "bi bi-info-circle me-1";
+            }
+
+            bookingButton.style.display = "inline-block";
+        }
+    }
+
+    /* =====================================
+       OPEN VIEW ROOM MODAL
+    ===================================== */
 
     viewModalElement.addEventListener("show.bs.modal", function (event) {
 
@@ -113,53 +201,60 @@ document.addEventListener("DOMContentLoaded", function () {
             water: button.dataset.water,
             electricity: button.dataset.electricity,
             status: button.dataset.status,
-            description: button.dataset.description
+            description: button.dataset.description,
+            bookingCreateUrl: button.dataset.bookingCreateUrl,
+            bookingDetailUrl: button.dataset.bookingDetailUrl
         };
 
-        // Display room information
+        // Room information
         setText("viewRoomNumber", selectedRoom.number);
         setText("viewNumber", selectedRoom.number);
-        setText("viewFloor", "ជាន់ទី " + selectedRoom.floor);
+
+        setText(
+            "viewFloor",
+            t("floor") + " " + selectedRoom.floor
+        );
+
         setText("viewRent", money(selectedRoom.rent));
-        setText("viewCapacity", selectedRoom.capacity + " នាក់");
+
+        setText(
+            "viewCapacity",
+            selectedRoom.capacity + " " + t("capacity")
+        );
+
         setText("viewWater", selectedRoom.water + " m³");
         setText("viewElectricity", selectedRoom.electricity + " kWh");
 
         setText(
             "viewStatus",
-            statusLabels[selectedRoom.status] || selectedRoom.status
+            getStatusLabel(selectedRoom.status)
         );
 
         setText(
             "viewDescription",
-            selectedRoom.description || "មិនមានការពិពណ៌នា"
+            selectedRoom.description || t("noDescription")
         );
 
-        // Set delete form URL
+        // Delete URL
         if (deleteRoomForm) {
             deleteRoomForm.action =
                 "/rooms/delete/" + encodeURIComponent(selectedRoom.id);
         }
 
-        // Enable booking only for available rooms
-        if (openBookingButton) {
-            openBookingButton.disabled =
-                selectedRoom.status !== "Available";
-        }
+        // Update booking action
+        updateBookingButton(selectedRoom);
 
     });
 
-    // ==============================
-    // OPEN EDIT ROOM MODAL
-    // ==============================
+    /* =====================================
+       OPEN EDIT ROOM MODAL
+    ===================================== */
 
     if (openEditButton) {
 
         openEditButton.addEventListener("click", function () {
 
-            if (!selectedRoom) {
-                return;
-            }
+            if (!selectedRoom) return;
 
             if (editRoomForm) {
                 editRoomForm.action =
@@ -179,36 +274,37 @@ document.addEventListener("DOMContentLoaded", function () {
             switchModal(viewModalElement, editModal);
 
         });
-
     }
 
-    // ==============================
-    // GO TO ADD BOOKING PAGE
-    // ==============================
+    /* =====================================
+       LANGUAGE CHANGE
+    ===================================== */
 
-    if (openBookingButton) {
+    document.addEventListener("room-rental:language-changed", function () {
 
-        openBookingButton.addEventListener("click", function () {
+        if (!selectedRoom) return;
 
-            if (!selectedRoom) {
-                alert("សូមជ្រើសរើសបន្ទប់ជាមុនសិន។");
-                return;
-            }
+        setText(
+            "viewFloor",
+            t("floor") + " " + selectedRoom.floor
+        );
 
-            if (selectedRoom.status !== "Available") {
-                alert("បន្ទប់នេះមិនអាចកក់បានទេ។");
-                return;
-            }
+        setText(
+            "viewCapacity",
+            selectedRoom.capacity + " " + t("capacity")
+        );
 
-            // Navigate to booking page with selected room ID
-            const bookingUrl =
-                "/bookings/add?room_id=" +
-                encodeURIComponent(selectedRoom.id);
+        setText(
+            "viewStatus",
+            getStatusLabel(selectedRoom.status)
+        );
 
-            window.location.href = bookingUrl;
+        setText(
+            "viewDescription",
+            selectedRoom.description || t("noDescription")
+        );
 
-        });
-
-    }
+        updateBookingButton(selectedRoom);
+    });
 
 });

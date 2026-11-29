@@ -1,41 +1,71 @@
 
+/* =====================================
+   EARLY THEME INITIALIZATION
+   Prevent dark/light theme flashing
+===================================== */
+
+(function () {
+    const root = document.documentElement;
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme =
+            localStorage.getItem("room-rental-theme") ||
+            localStorage.getItem("roomRentalTheme") ||
+            "light";
+    } catch (error) {
+        console.warn("Unable to read theme preference:", error);
+    }
+
+    const theme = savedTheme === "dark" ? "dark" : "light";
+
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-bs-theme", theme);
+})();
+
+
 document.addEventListener("DOMContentLoaded", () => {
+
     const root = document.documentElement;
 
     const themeButton = document.getElementById("themeToggle");
     const themeIcon = document.getElementById("themeToggleIcon");
     const languageLabel = document.getElementById("currentLanguageLabel");
 
+    let currentTranslations = {};
+    let languageRequestId = 0;
+
+
     /* =====================================
        THEME MANAGEMENT
     ===================================== */
 
-    function applyTheme(theme) {
+    function applyTheme(theme, notify = true) {
+
         const selected = theme === "dark" ? "dark" : "light";
 
-        // Apply theme to custom CSS and Bootstrap
         root.setAttribute("data-theme", selected);
         root.setAttribute("data-bs-theme", selected);
 
-        // Save theme preference
         try {
             localStorage.setItem("room-rental-theme", selected);
         } catch (error) {
             console.warn("Unable to save theme preference:", error);
         }
 
-        // Update theme icon
         if (themeIcon) {
-            themeIcon.className = selected === "dark"
-                ? "bi bi-sun-fill"
-                : "bi bi-moon-stars-fill";
+            themeIcon.className =
+                selected === "dark"
+                    ? "bi bi-sun-fill"
+                    : "bi bi-moon-stars-fill";
         }
 
-        // Update theme button accessibility
         if (themeButton) {
-            const label = selected === "dark"
-                ? "Switch to light mode"
-                : "Switch to dark mode";
+            const label =
+                selected === "dark"
+                    ? "Switch to light mode"
+                    : "Switch to dark mode";
 
             themeButton.setAttribute("aria-label", label);
             themeButton.setAttribute("title", label);
@@ -45,59 +75,168 @@ document.addEventListener("DOMContentLoaded", () => {
             );
         }
 
-        // Notify other scripts
-        document.dispatchEvent(
-            new CustomEvent("room-rental:theme-changed", {
-                detail: {
-                    theme: selected
-                }
-            })
-        );
+        if (notify) {
+            document.dispatchEvent(
+                new CustomEvent("room-rental:theme-changed", {
+                    detail: { theme: selected }
+                })
+            );
+        }
     }
+
+
+    /* =====================================
+       TRANSLATION HELPER
+    ===================================== */
+
+    function getTranslation(key) {
+
+        return key.split(".").reduce((value, part) => {
+
+            return value && value[part] !== undefined
+                ? value[part]
+                : undefined;
+
+        }, currentTranslations);
+    }
+
+
+    /* =====================================
+       APPLY TRANSLATIONS
+    ===================================== */
+
+    function translatePage() {
+
+        // Normal text
+        document.querySelectorAll("[data-i18n]").forEach(element => {
+
+            const translation = getTranslation(
+                element.dataset.i18n
+            );
+
+            if (translation !== undefined) {
+                element.textContent = translation;
+            }
+        });
+
+
+        // Placeholders
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+
+            const translation = getTranslation(
+                element.dataset.i18nPlaceholder
+            );
+
+            if (translation !== undefined) {
+                element.setAttribute("placeholder", translation);
+            }
+        });
+
+
+        // Titles
+        document.querySelectorAll("[data-i18n-title]").forEach(element => {
+
+            const translation = getTranslation(
+                element.dataset.i18nTitle
+            );
+
+            if (translation !== undefined) {
+                element.setAttribute("title", translation);
+            }
+        });
+
+
+        // Accessibility labels
+        document.querySelectorAll("[data-i18n-aria-label]").forEach(element => {
+
+            const translation = getTranslation(
+                element.dataset.i18nAriaLabel
+            );
+
+            if (translation !== undefined) {
+                element.setAttribute("aria-label", translation);
+            }
+        });
+    }
+
 
     /* =====================================
        LANGUAGE MANAGEMENT
     ===================================== */
 
-    function applyLanguage(language) {
+    async function applyLanguage(language) {
+
         const selected = language === "km" ? "km" : "en";
 
-        // Update document language
-        root.setAttribute("lang", selected);
+        const requestId = ++languageRequestId;
 
-        // Save language preference
         try {
-            localStorage.setItem("room-rental-language", selected);
-        } catch (error) {
-            console.warn("Unable to save language preference:", error);
-        }
 
-        // Update language label
-        if (languageLabel) {
-            languageLabel.textContent = selected.toUpperCase();
-        }
+            const fileName = selected === "km" ? "kh" : "en";
 
-        // Update selected language option
-        document.querySelectorAll(".language-choice").forEach(button => {
-            const isActive = button.dataset.language === selected;
-
-            button.classList.toggle("active", isActive);
-
-            button.setAttribute(
-                "aria-checked",
-                isActive ? "true" : "false"
+            const response = await fetch(
+                `/static/lang/${fileName}.json`
             );
-        });
 
-        // Notify other scripts
-        document.dispatchEvent(
-            new CustomEvent("room-rental:language-changed", {
-                detail: {
-                    language: selected
-                }
-            })
-        );
+            if (!response.ok) {
+                throw new Error(
+                    `Cannot load ${fileName}.json: ${response.status}`
+                );
+            }
+
+            const translations = await response.json();
+
+            // Ignore outdated requests
+            if (requestId !== languageRequestId) {
+                return;
+            }
+
+            currentTranslations = translations;
+
+            root.setAttribute("lang", selected);
+
+            translatePage();
+
+            try {
+                localStorage.setItem(
+                    "room-rental-language",
+                    selected
+                );
+            } catch (error) {
+                console.warn("Unable to save language preference:", error);
+            }
+
+            if (languageLabel) {
+                languageLabel.textContent = selected.toUpperCase();
+            }
+
+            document.querySelectorAll(".language-choice").forEach(button => {
+
+                const isActive =
+                    button.dataset.language === selected;
+
+                button.classList.toggle("active", isActive);
+
+                button.setAttribute(
+                    "aria-checked",
+                    isActive ? "true" : "false"
+                );
+            });
+
+            document.dispatchEvent(
+                new CustomEvent("room-rental:language-changed", {
+                    detail: { language: selected }
+                })
+            );
+
+        } catch (error) {
+
+            if (requestId === languageRequestId) {
+                console.error("Language loading error:", error);
+            }
+        }
     }
+
 
     /* =====================================
        INITIAL SETTINGS
@@ -107,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let savedLanguage = "en";
 
     try {
+
         savedTheme =
             localStorage.getItem("room-rental-theme") ||
             localStorage.getItem("roomRentalTheme") ||
@@ -114,70 +254,50 @@ document.addEventListener("DOMContentLoaded", () => {
 
         savedLanguage =
             localStorage.getItem("room-rental-language") || "en";
+
     } catch (error) {
         console.warn("Unable to read saved preferences:", error);
     }
 
-    applyTheme(savedTheme);
+    // Initialize without firing unnecessary events
+    applyTheme(savedTheme, false);
+
+    // Load saved language
     applyLanguage(savedLanguage);
+
 
     /* =====================================
        THEME BUTTON
     ===================================== */
 
-    themeButton?.addEventListener("click", () => {
-        const currentTheme = root.getAttribute("data-theme");
+    if (themeButton) {
 
-        const newTheme = currentTheme === "dark"
-            ? "light"
-            : "dark";
+        themeButton.addEventListener("click", event => {
 
-        applyTheme(newTheme);
-    });
+            event.preventDefault();
+
+            const currentTheme =
+                root.getAttribute("data-theme");
+
+            applyTheme(
+                currentTheme === "dark" ? "light" : "dark"
+            );
+        });
+    }
+
 
     /* =====================================
        LANGUAGE BUTTONS
     ===================================== */
 
     document.querySelectorAll(".language-choice").forEach(button => {
-        button.addEventListener("click", () => {
+
+        button.addEventListener("click", event => {
+
+            event.preventDefault();
+
             applyLanguage(button.dataset.language);
         });
     });
 
-    /* =====================================
-       DESKTOP SIDEBAR
-    ===================================== */
-
-    const desktopSidebarToggle =
-        document.getElementById("desktopSidebarToggle");
-
-    // Restore saved sidebar preference
-    try {
-        const savedSidebar =
-            localStorage.getItem("room-rental-sidebar");
-
-        if (savedSidebar === "compact") {
-            document.body.classList.add("sidebar-compact");
-        }
-    } catch (error) {
-        console.warn("Unable to read sidebar preference:", error);
-    }
-
-    // Toggle sidebar
-    desktopSidebarToggle?.addEventListener("click", () => {
-        document.body.classList.toggle("sidebar-compact");
-
-        const isCompact =
-            document.body.classList.contains("sidebar-compact");
-
-        try {
-            localStorage.setItem(
-                "room-rental-sidebar",
-                isCompact ? "compact" : "expanded"
-            );
-        } catch (error) {
-            console.warn("Unable to save sidebar preference:", error);
-        }
-    });
 });
