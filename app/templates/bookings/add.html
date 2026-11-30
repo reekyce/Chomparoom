@@ -7,16 +7,16 @@
     <!-- PAGE HEADER -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
-            <h4 class="mb-1 fw-bold">កក់បន្ទប់ (Add Booking)</h4>
+            <h4 class="mb-1 fw-bold">Add Booking</h4>
             <p class="text-muted small mb-0">
-                បំពេញព័ត៌មានបន្ទប់ និងព័ត៌មានអ្នកជួល
+                Enter room and tenant information.
             </p>
         </div>
 
         <a href="{{ url_for('rooms.list_rooms') }}"
            class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            ត្រឡប់ទៅគ្រប់គ្រងបន្ទប់
+            Back to Room Management
         </a>
     </div>
 
@@ -38,14 +38,14 @@
                     <div class="col-12">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-door-open me-2"></i>
-                            ព័ត៌មានបន្ទប់ (Room Information)
+                            Room Information
                         </h6>
                     </div>
 
                     <!-- ROOM NUMBER -->
                     <div class="col-md-6">
                         <label for="room_id" class="form-label fw-semibold">
-                            លេខបន្ទប់ (Room Number)
+                            Room Number
                             <span class="text-danger">*</span>
                         </label>
 
@@ -54,7 +54,7 @@
                                 name="room_id"
                                 required>
 
-                            <option value="">ជ្រើសរើសបន្ទប់...</option>
+                            <option value="">Select a room...</option>
 
                             {% if selected_room %}
                                 <option value="{{ selected_room.room_id }}"
@@ -62,7 +62,7 @@
                                         data-floor="{{ selected_room.floor }}"
                                         selected>
                                     {{ selected_room.room_number }}
-                                    - ${{ "{:,.2f}".format(selected_room.monthly_rent) }}/ខែ
+                                    - ${{ "{:,.2f}".format(selected_room.monthly_rent) }}/month
                                 </option>
                             {% endif %}
 
@@ -75,7 +75,7 @@
                                         data-floor="{{ room.floor }}">
 
                                     {{ room.room_number }}
-                                    - ${{ "{:,.2f}".format(room.monthly_rent) }}/ខែ
+                                    - ${{ "{:,.2f}".format(room.monthly_rent) }}/month
 
                                 </option>
 
@@ -90,14 +90,14 @@
                     <div class="col-md-6">
                         <label for="monthly_rent_preview"
                                class="form-label fw-semibold">
-                            តម្លៃជួលប្រចាំខែ (Monthly Rent)
+                            Monthly Rent
                         </label>
 
                         <input type="text"
                                class="form-control"
                                id="monthly_rent_preview"
                                value="{% if selected_room %}${{ '{:,.2f}'.format(selected_room.monthly_rent) }}{% endif %}"
-                               placeholder="ជ្រើសរើសបន្ទប់ដើម្បីមើលតម្លៃ"
+                               placeholder="Select a room to view the rent"
                                readonly>
                     </div>
 
@@ -111,7 +111,7 @@
 
                                 <div class="col-md-4">
                                     <small class="text-muted d-block">
-                                        លេខបន្ទប់ (Room)
+                                        Room Number
                                     </small>
                                     <strong id="summary_room">
                                         {{ selected_room.room_number if selected_room else '' }}
@@ -120,7 +120,7 @@
 
                                 <div class="col-md-4">
                                     <small class="text-muted d-block">
-                                        ជាន់ (Floor)
+                                        Floor
                                     </small>
                                     <strong id="summary_floor">
                                         {{ selected_room.floor if selected_room else '' }}
@@ -129,7 +129,7 @@
 
                                 <div class="col-md-4">
                                     <small class="text-muted d-block">
-                                        តម្លៃជួល (Monthly Rent)
+                                        Monthly Rent
                                     </small>
                                     <strong id="summary_rent">
                                         {% if selected_room %}
@@ -142,18 +142,19 @@
                         </div>
                     </div>
 
+                    <!-- TENANT INFORMATION -->
                     <div class="col-12">
                         <hr class="my-2">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-person me-2"></i>
-                            ព័ត៌មានអ្នកជួល (Tenant Information)
+                            Tenant Information
                         </h6>
                     </div>
 
                     <!-- FULL NAME -->
                     <div class="col-md-6">
                         <label for="full_name" class="form-label fw-semibold">
-                            ឈ្មោះពេញអ្នកជួល (Full Name)
+                            Tenant Full Name
                             <span class="text-danger">*</span>
                         </label>
 
@@ -162,14 +163,14 @@
                                id="full_name"
                                name="full_name"
                                maxlength="150"
-                               placeholder="បញ្ចូលឈ្មោះពេញ"
+                               placeholder="Enter full name"
                                required>
                     </div>
 
                     <!-- GENDER -->
                     <div class="col-md-6">
                         <label for="gender" class="form-label fw-semibold">
-                            ភេទ (Gender)
+                            Gender
                             <span class="text-danger">*</span>
                         </label>
 
@@ -178,10 +179,10 @@
                                 name="gender"
                                 required>
 
-                            <option value="">ជ្រើសរើសភេទ...</option>
-                            <option value="Male">ប្រុស (Male)</option>
-                            <option value="Female">ស្រី (Female)</option>
-                            <option value="Other">ផ្សេងៗ (Other)</option>
+                            <option value="">Select gender...</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
 
                         </select>
                     </div>
@@ -190,7 +191,7 @@
                     <div class="col-md-6">
                         <label for="id_card_number"
                                class="form-label fw-semibold">
-                            លេខអត្តសញ្ញាណប័ណ្ណ (ID Card Number)
+                            ID Card Number
                         </label>
 
                         <input type="text"
@@ -198,13 +199,13 @@
                                id="id_card_number"
                                name="id_card_number"
                                maxlength="150"
-                               placeholder="បញ្ចូលលេខអត្តសញ្ញាណប័ណ្ណ (មិនបាច់បំពេញក៏បាន)">
+                               placeholder="Enter ID card number (Optional)">
                     </div>
 
                     <!-- PHONE -->
                     <div class="col-md-6">
                         <label for="phone" class="form-label fw-semibold">
-                            លេខទូរស័ព្ទ (Phone Number)
+                            Phone Number
                             <span class="text-danger">*</span>
                         </label>
 
@@ -213,15 +214,16 @@
                                id="phone"
                                name="phone"
                                maxlength="30"
-                               placeholder="ឧ. 012 345 678"
+                               placeholder="e.g. 012 345 678"
                                required>
                     </div>
 
+                    <!-- BOOKING INFORMATION -->
                     <div class="col-12">
                         <hr class="my-2">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-calendar-check me-2"></i>
-                            ព័ត៌មានការកក់ (Booking Information)
+                            Booking Information
                         </h6>
                     </div>
 
@@ -229,7 +231,7 @@
                     <div class="col-md-6">
                         <label for="move_in_date"
                                class="form-label fw-semibold">
-                            ថ្ងៃចូលស្នាក់នៅ (Check-in Date)
+                            Check-in Date
                             <span class="text-danger">*</span>
                         </label>
 
@@ -244,7 +246,7 @@
                     <div class="col-md-6">
                         <label for="deposit_amount"
                                class="form-label fw-semibold">
-                            ប្រាក់កក់ (Deposit Amount)
+                            Deposit Amount
                         </label>
 
                         <div class="input-group">
@@ -264,14 +266,14 @@
                     <!-- NOTES -->
                     <div class="col-12">
                         <label for="notes" class="form-label fw-semibold">
-                            កំណត់ចំណាំ (Notes)
+                            Notes
                         </label>
 
                         <textarea class="form-control"
                                   id="notes"
                                   name="notes"
                                   rows="3"
-                                  placeholder="កំណត់ចំណាំបន្ថែម..."></textarea>
+                                  placeholder="Enter additional notes..."></textarea>
                     </div>
 
                 </div>
@@ -281,12 +283,12 @@
 
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-check-lg me-1"></i>
-                        បញ្ជាក់ការកក់ (Confirm Booking)
+                        Confirm Booking
                     </button>
 
                     <a href="{{ url_for('rooms.list_rooms') }}"
                        class="btn btn-light border">
-                        បោះបង់ (Cancel)
+                        Cancel
                     </a>
 
                 </div>

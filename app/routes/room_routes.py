@@ -121,10 +121,6 @@ def get_accessible_active_tenants_query():
     return query
 
 
-# --------------------------------------------------
-# HELPER: CALCULATE ROOM AVAILABILITY
-# --------------------------------------------------
-
 
 # --------------------------------------------------
 # HELPER: CALCULATE ROOM AVAILABILITY
@@ -136,8 +132,8 @@ def calculate_room_availability(rooms, start_date=None, end_date=None):
 
     Rules:
     - Confirmed active bookings make rooms Occupied.
-    - A room remains Occupied until actual checkout.
-    - After checkout, the room becomes Available.
+    - Rooms remain Occupied until actual checkout.
+    - Rooms become Available after checkout.
     - Maintenance always takes priority.
     """
 
@@ -148,48 +144,43 @@ def calculate_room_availability(rooms, start_date=None, end_date=None):
     if not room_ids:
         return {}
 
-    # Find rooms with active bookings that have not been checked out.
+    # Find rooms with active confirmed bookings.
     active_bookings = db.session.query(
         Booking.room_id
     ).filter(
         Booking.room_id.in_(room_ids),
-
         Booking.booking_status == "Confirmed",
-
         Booking.is_active.is_(True),
-
         Booking.move_out_date.is_(None)
-
     ).distinct().all()
 
     occupied_room_ids = {
-        room_id
-        for (room_id,) in active_bookings
+        room_id for (room_id,) in active_bookings
     }
 
     availability = {}
 
     for room in rooms:
-        
-        for room in rooms:
-            room.active_booking = Booking.query.filter(
+
+        # Load the active booking for the room.
+        room.active_booking = Booking.query.filter(
             Booking.room_id == room.room_id,
             Booking.is_active.is_(True),
             Booking.booking_status.in_(["Pending", "Confirmed"]),
             Booking.move_out_date.is_(None)
         ).first()
 
-        # Maintenance always takes priority.
+        # Maintenance has the highest priority.
         if room.status == "Maintenance":
 
             availability[room.room_id] = "Maintenance"
 
-        # Active booking means occupied.
+        # Confirmed active booking.
         elif room.room_id in occupied_room_ids:
 
             availability[room.room_id] = "Occupied"
 
-        # Preserve occupied status if no active booking is found.
+        # Preserve manually assigned Occupied status.
         elif room.status == "Occupied":
 
             availability[room.room_id] = "Occupied"

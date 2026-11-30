@@ -1,30 +1,4 @@
 
-/* =====================================
-   EARLY THEME INITIALIZATION
-   Prevent dark/light theme flashing
-===================================== */
-
-(function () {
-    const root = document.documentElement;
-
-    let savedTheme = "light";
-
-    try {
-        savedTheme =
-            localStorage.getItem("room-rental-theme") ||
-            localStorage.getItem("roomRentalTheme") ||
-            "light";
-    } catch (error) {
-        console.warn("Unable to read theme preference:", error);
-    }
-
-    const theme = savedTheme === "dark" ? "dark" : "light";
-
-    root.setAttribute("data-theme", theme);
-    root.setAttribute("data-bs-theme", theme);
-})();
-
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const root = document.documentElement;
@@ -36,9 +10,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentTranslations = {};
     let languageRequestId = 0;
 
-
     /* =====================================
-       THEME MANAGEMENT
+       THEME
     ===================================== */
 
     function applyTheme(theme, notify = true) {
@@ -62,10 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (themeButton) {
-            const label =
-                selected === "dark"
-                    ? "Switch to light mode"
-                    : "Switch to dark mode";
+            const label = selected === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode";
 
             themeButton.setAttribute("aria-label", label);
             themeButton.setAttribute("title", label);
@@ -86,36 +58,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       TRANSLATION HELPER
+       TRANSLATION
     ===================================== */
 
     function getTranslation(key) {
 
         return key.split(".").reduce((value, part) => {
-
             return value && value[part] !== undefined
                 ? value[part]
                 : undefined;
-
         }, currentTranslations);
     }
 
 
-    /* =====================================
-       APPLY TRANSLATIONS
-    ===================================== */
-
     function translatePage() {
 
-        // Normal text
+        // Translate text without removing nested icons or HTML.
         document.querySelectorAll("[data-i18n]").forEach(element => {
 
-            const translation = getTranslation(
-                element.dataset.i18n
+            const translation = getTranslation(element.dataset.i18n);
+
+            if (translation === undefined) return;
+
+            let textNode = Array.from(element.childNodes).find(
+                node => node.nodeType === Node.TEXT_NODE &&
+                        node.textContent.trim() !== ""
             );
 
-            if (translation !== undefined) {
-                element.textContent = translation;
+            if (textNode) {
+                textNode.textContent = translation;
+            } else {
+                element.prepend(
+                    document.createTextNode(translation)
+                );
             }
         });
 
@@ -161,19 +136,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       LANGUAGE MANAGEMENT
+       LANGUAGE
     ===================================== */
 
     async function applyLanguage(language) {
 
         const selected = language === "km" ? "km" : "en";
-
         const requestId = ++languageRequestId;
+
+        const fileName = selected === "km" ? "kh" : "en";
+        const cacheKey = `room-rental-translations-${selected}`;
 
         try {
 
-            const fileName = selected === "km" ? "kh" : "en";
+            let translations = null;
 
+            // First, try cached translations.
+            try {
+                const cached = localStorage.getItem(cacheKey);
+
+                if (cached) {
+                    translations = JSON.parse(cached);
+                }
+            } catch (error) {
+                console.warn("Translation cache unavailable:", error);
+            }
+
+            // Use cached translations immediately.
+            if (translations && requestId === languageRequestId) {
+
+                currentTranslations = translations;
+
+                root.setAttribute("lang", selected);
+
+                translatePage();
+                updateLanguageControls(selected);
+            }
+
+            // Fetch latest translation file.
             const response = await fetch(
                 `/static/lang/${fileName}.json`
             );
@@ -184,44 +184,31 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            const translations = await response.json();
+            const latestTranslations = await response.json();
 
-            // Ignore outdated requests
-            if (requestId !== languageRequestId) {
-                return;
-            }
+            if (requestId !== languageRequestId) return;
 
-            currentTranslations = translations;
+            currentTranslations = latestTranslations;
 
             root.setAttribute("lang", selected);
 
             translatePage();
+            updateLanguageControls(selected);
 
+            // Save translations for the next page navigation.
             try {
+                localStorage.setItem(
+                    cacheKey,
+                    JSON.stringify(latestTranslations)
+                );
+
                 localStorage.setItem(
                     "room-rental-language",
                     selected
                 );
             } catch (error) {
-                console.warn("Unable to save language preference:", error);
+                console.warn("Unable to save translations:", error);
             }
-
-            if (languageLabel) {
-                languageLabel.textContent = selected.toUpperCase();
-            }
-
-            document.querySelectorAll(".language-choice").forEach(button => {
-
-                const isActive =
-                    button.dataset.language === selected;
-
-                button.classList.toggle("active", isActive);
-
-                button.setAttribute(
-                    "aria-checked",
-                    isActive ? "true" : "false"
-                );
-            });
 
             document.dispatchEvent(
                 new CustomEvent("room-rental:language-changed", {
@@ -239,7 +226,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       INITIAL SETTINGS
+       LANGUAGE CONTROLS
+    ===================================== */
+
+    function updateLanguageControls(selected) {
+
+        if (languageLabel) {
+            languageLabel.textContent = selected.toUpperCase();
+        }
+
+        document.querySelectorAll(".language-choice").forEach(button => {
+
+            const isActive = button.dataset.language === selected;
+
+            button.classList.toggle("active", isActive);
+
+            button.setAttribute(
+                "aria-checked",
+                isActive ? "true" : "false"
+            );
+        });
+    }
+
+
+    /* =====================================
+       INITIALIZE
     ===================================== */
 
     let savedTheme = "light";
@@ -259,10 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
         console.warn("Unable to read saved preferences:", error);
     }
 
-    // Initialize without firing unnecessary events
     applyTheme(savedTheme, false);
-
-    // Load saved language
     applyLanguage(savedLanguage);
 
 
@@ -276,8 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             event.preventDefault();
 
-            const currentTheme =
-                root.getAttribute("data-theme");
+            const currentTheme = root.getAttribute("data-theme");
 
             applyTheme(
                 currentTheme === "dark" ? "light" : "dark"

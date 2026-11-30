@@ -3,52 +3,58 @@
    SHARED APPLICATION TOP NAVBAR
 ========================================= */
 
+/* LIGHT THEME */
 :root {
-    --app-purple: #7652d6;
-    --app-purple-soft: #f1edff;
-    --app-border: #e9e7ef;
-    --app-muted: #7b8494;
+    --app-primary: #800020;
+    --app-primary-hover: #66001a;
+    --app-primary-soft: #f8e9ed;
+
+    --app-border: #e2e8f0;
+    --app-muted: #64748b;
 
     --navbar-bg: #ffffff;
-    --navbar-page-bg: #f7f8fc;
-    --navbar-text: #252b36;
-    --navbar-secondary: #555d6d;
-    --navbar-input-bg: #f7f8fb;
-    --navbar-input-border: #eceef3;
-    --navbar-hover: #f5f3fb;
+    --navbar-page-bg: #f5f6fa;
+    --navbar-text: #1e293b;
+    --navbar-secondary: #475569;
+    --navbar-input-bg: #ffffff;
+    --navbar-input-border: #e2e8f0;
+    --navbar-hover: #f8e9ed;
     --navbar-dropdown-bg: #ffffff;
-    --navbar-dropdown-text: #303746;
+    --navbar-dropdown-text: #1e293b;
     --navbar-notification-bg: #ffffff;
-    --navbar-notification-hover: #faf9ff;
-    --navbar-notification-border: #f0eff4;
-    --navbar-kbd-bg: #ffffff;
-    --navbar-avatar-bg: #eee8ff;
-    --navbar-avatar-text: #6944c6;
+    --navbar-notification-hover: #f8fafc;
+    --navbar-notification-border: #e2e8f0;
+    --navbar-kbd-bg: #f8fafc;
+    --navbar-avatar-bg: #f8e9ed;
+    --navbar-avatar-text: #800020;
 }
 
-[data-theme="dark"],
-[data-bs-theme="dark"] {
-    --app-purple: #a18af0;
-    --app-purple-soft: #383052;
+/* DARK THEME */
+:root[data-theme="dark"] {
+    --app-primary: #c04462;
+    --app-primary-hover: #d45b77;
+    --app-primary-soft: #442b35;
+
     --app-border: #374151;
-    --app-muted: #9ca3af;
+    --app-muted: #94a3b8;
 
     --navbar-bg: #1f2937;
     --navbar-page-bg: #111827;
-    --navbar-text: #f3f4f6;
-    --navbar-secondary: #d1d5db;
+    --navbar-text: #f1f5f9;
+    --navbar-secondary: #cbd5e1;
     --navbar-input-bg: #273449;
     --navbar-input-border: #374151;
     --navbar-hover: #334155;
     --navbar-dropdown-bg: #1f2937;
-    --navbar-dropdown-text: #e5e7eb;
+    --navbar-dropdown-text: #f1f5f9;
     --navbar-notification-bg: #1f2937;
     --navbar-notification-hover: #273449;
     --navbar-notification-border: #374151;
     --navbar-kbd-bg: #273449;
-    --navbar-avatar-bg: #383052;
-    --navbar-avatar-text: #c4b5fd;
+    --navbar-avatar-bg: #442b35;
+    --navbar-avatar-text: #f4a6ba;
 }
+
 
 /* =========================================
    MAIN CONTENT
@@ -61,31 +67,63 @@
     min-height: 100vh;
 }
 
+
 /* =========================================
    TOP NAVBAR
 ========================================= */
 
 .top-navbar {
+    width: 100%;
     height: 72px;
+    min-height: 72px;
+    box-sizing: border-box;
+
     position: sticky;
     top: 0;
     z-index: 1040;
+
     display: flex;
+    flex-flow: row nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+
+    gap: 16px;
     padding: 0 30px;
+
     background: var(--navbar-bg);
     color: var(--navbar-text);
     border-bottom: 1px solid var(--app-border);
-    transition: background 0.25s ease, color 0.25s ease;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
 }
 
-.top-navbar-left,
-.top-navbar-actions {
+.top-navbar-left {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
     gap: 12px;
+
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
+.top-navbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 12px;
+    min-width: 0;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.top-navbar-actions > * {
+    flex: 0 0 auto;
     min-width: 0;
 }
 
@@ -93,12 +131,15 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+
     font-size: 15px;
     font-weight: 700;
+
     color: var(--navbar-text);
     text-decoration: none;
     white-space: nowrap;
 }
+
 
 /* =========================================
    ICON BUTTONS
@@ -106,25 +147,35 @@
 
 .topbar-icon-button {
     width: 40px;
+    min-width: 40px;
     height: 40px;
+    flex: 0 0 40px;
+
     border: 1px solid transparent;
     border-radius: 11px;
+
     background: transparent;
     color: var(--navbar-secondary);
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     font-size: 19px;
     position: relative;
-    transition: 0.2s ease;
-    flex-shrink: 0;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .topbar-icon-button:hover {
     background: var(--navbar-hover);
-    color: var(--app-purple);
+    color: var(--app-primary);
     border-color: var(--app-border);
 }
+
 
 /* =========================================
    SEARCH
@@ -132,22 +183,31 @@
 
 .topbar-search {
     width: min(390px, 38vw);
+    flex: 0 1 390px;
+    min-width: 180px;
     height: 40px;
+
     padding: 0 12px;
     gap: 10px;
+
     align-items: center;
+
     background: var(--navbar-input-bg);
     border: 1px solid var(--navbar-input-border);
     border-radius: 10px;
+
     color: var(--app-muted);
 }
 
 .topbar-search input {
     width: 100%;
+    min-width: 0;
     border: 0;
     outline: 0;
+
     background: transparent;
     color: var(--navbar-text);
+
     font-size: 13px;
 }
 
@@ -158,12 +218,16 @@
 .topbar-search kbd {
     white-space: nowrap;
     font-size: 10px;
+
     color: var(--app-muted);
     background: var(--navbar-kbd-bg);
+
     border: 1px solid var(--app-border);
     border-radius: 5px;
+
     padding: 2px 5px;
 }
+
 
 /* =========================================
    NOTIFICATION BADGE
@@ -174,19 +238,26 @@
     position: absolute;
     top: 2px;
     right: 1px;
+
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
+
     border-radius: 20px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     background: #e5484d;
     color: #ffffff;
+
     font-size: 10px;
     line-height: 1;
+
     border: 2px solid var(--navbar-bg);
 }
+
 
 /* =========================================
    LANGUAGE BUTTON
@@ -195,48 +266,75 @@
 .topbar-language-button {
     height: 40px;
     padding: 0 10px;
-    display: flex;
+
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+
     border: 1px solid var(--navbar-input-border);
     border-radius: 10px;
+
     background: var(--navbar-bg);
     color: var(--navbar-secondary);
+
     font-size: 13px;
     font-weight: 600;
-    flex-shrink: 0;
+    flex: 0 0 auto;
+
+    white-space: nowrap;
+
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .topbar-language-button:hover {
-    border-color: var(--app-purple);
-    color: var(--app-purple);
+    border-color: var(--app-primary);
+    color: var(--app-primary);
 }
+
 
 /* =========================================
    PROFILE
 ========================================= */
 
+.profile-dropdown {
+    flex: 0 0 auto;
+}
+
 .profile-trigger {
     display: flex;
     align-items: center;
     gap: 10px;
+
     padding: 3px 0 3px 8px;
+
     border: 0;
     background: transparent;
+
     text-align: left;
     color: var(--navbar-text);
-    flex-shrink: 0;
+
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .profile-avatar {
     width: 38px;
+    min-width: 38px;
     height: 38px;
+    flex: 0 0 38px;
+
     border-radius: 50%;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     background: var(--navbar-avatar-bg);
     color: var(--navbar-avatar-text);
+
     font-size: 15px;
     font-weight: 700;
 }
@@ -250,9 +348,11 @@
 
 .profile-text strong {
     max-width: 140px;
+
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
     font-size: 12px;
     color: var(--navbar-text);
 }
@@ -268,6 +368,7 @@
     margin-left: 2px;
 }
 
+
 /* =========================================
    DROPDOWN MENUS
 ========================================= */
@@ -275,8 +376,10 @@
 .top-navbar .dropdown-menu {
     background: var(--navbar-dropdown-bg);
     color: var(--navbar-dropdown-text);
+
     border: 1px solid var(--app-border);
     border-radius: 13px;
+
     box-shadow: 0 14px 38px rgba(25, 25, 45, 0.12);
     padding: 8px;
 }
@@ -304,26 +407,29 @@
 .profile-menu .dropdown-item,
 .language-menu .dropdown-item {
     color: var(--navbar-dropdown-text);
+
     border-radius: 8px;
     padding: 9px 11px;
+
     font-size: 13px;
 }
 
 .profile-menu .dropdown-item:hover,
 .language-menu .dropdown-item:hover {
     background: var(--navbar-hover);
-    color: var(--app-purple);
+    color: var(--app-primary);
 }
 
 .language-check {
     margin-left: auto;
-    color: var(--app-purple);
+    color: var(--app-primary);
     display: none;
 }
 
 .language-choice.active .language-check {
     display: inline;
 }
+
 
 /* =========================================
    NOTIFICATION DROPDOWN
@@ -332,6 +438,7 @@
 .notification-menu {
     width: 360px;
     max-width: calc(100vw - 24px);
+
     padding: 0 !important;
     overflow: hidden;
 }
@@ -340,7 +447,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     padding: 15px 16px;
+
     border-bottom: 1px solid var(--navbar-notification-border);
 }
 
@@ -362,9 +471,11 @@
 
 .notification-menu-header > a,
 .notification-menu-footer > a {
-    color: var(--app-purple);
+    color: var(--app-primary);
+
     font-size: 12px;
     font-weight: 600;
+
     text-decoration: none;
 }
 
@@ -377,10 +488,13 @@
     display: flex;
     align-items: flex-start;
     gap: 10px;
+
     position: relative;
     padding: 13px 15px;
+
     text-decoration: none;
     color: var(--navbar-dropdown-text);
+
     background: var(--navbar-notification-bg);
     border-bottom: 1px solid var(--navbar-notification-border);
 }
@@ -395,18 +509,22 @@
     flex: 0 0 34px;
     width: 34px;
     height: 34px;
+
     border-radius: 10px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--app-purple);
-    background: var(--app-purple-soft);
+
+    color: var(--app-primary);
+    background: var(--app-primary-soft);
 }
 
 .notification-item-copy {
     display: flex;
     flex-direction: column;
     gap: 3px;
+
     min-width: 0;
     padding-right: 9px;
 }
@@ -430,8 +548,10 @@
 .unread-indicator {
     width: 7px;
     height: 7px;
+
     border-radius: 50%;
-    background: var(--app-purple);
+    background: var(--app-primary);
+
     position: absolute;
     right: 13px;
     top: 19px;
@@ -439,11 +559,14 @@
 
 .notification-empty {
     min-height: 130px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     gap: 8px;
+
     color: var(--app-muted);
     font-size: 12px;
 }
@@ -457,6 +580,7 @@
     text-align: center;
     background: var(--navbar-notification-hover);
 }
+
 
 /* =========================================
    PAGE CONTENT
@@ -473,8 +597,10 @@
 .mobile-quick-notification {
     display: none;
     position: relative;
+
     color: var(--navbar-secondary);
     font-size: 19px;
+
     text-decoration: none;
 }
 
@@ -482,9 +608,14 @@
     display: none !important;
 }
 
+
 /* =========================================
    SIDEBAR TOGGLE VISIBILITY
 ========================================= */
+
+.mobile-sidebar-toggle {
+    display: none;
+}
 
 @media (min-width: 769px) {
     #sidebarToggle,
@@ -495,11 +626,13 @@
     }
 }
 
+
 /* =========================================
    MOBILE NAVBAR
 ========================================= */
 
 @media (max-width: 768px) {
+
     .mobile-navbar,
     .mobile-quick-notification {
         display: none !important;
@@ -511,20 +644,31 @@
         display: inline-flex !important;
     }
 
+    .mobile-sidebar-toggle {
+        display: inline-flex !important;
+    }
+
     .top-navbar {
+        width: 100%;
         height: 58px;
+        min-height: 58px;
+
         padding: 0 12px;
-        gap: 8px;
+        gap: 6px;
+
         position: sticky;
         top: 0;
         z-index: 1050;
+
+        flex-wrap: nowrap;
     }
 
     .top-navbar-left {
         display: flex !important;
+        flex: 1 1 auto;
         align-items: center;
+
         gap: 6px;
-        flex: 1;
         min-width: 0;
     }
 
@@ -535,14 +679,21 @@
 
     .top-navbar-actions {
         display: flex;
+        flex: 0 0 auto;
         align-items: center;
+        justify-content: flex-end;
+
         gap: 4px;
-        flex-shrink: 0;
+        min-width: 0;
+        flex-wrap: nowrap;
     }
 
     .topbar-icon-button {
         width: 34px;
+        min-width: 34px;
         height: 34px;
+        flex: 0 0 34px;
+
         font-size: 16px;
     }
 
@@ -557,7 +708,10 @@
 
     .profile-avatar {
         width: 32px;
+        min-width: 32px;
         height: 32px;
+        flex: 0 0 32px;
+
         font-size: 13px;
     }
 
@@ -577,12 +731,29 @@
         top: 62px !important;
         right: 8px !important;
         left: 8px !important;
+
         width: auto !important;
         max-width: none !important;
     }
 }
 
+
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
+
 @media (max-width: 420px) {
+
+    .top-navbar {
+        padding-left: 8px;
+        padding-right: 8px;
+        gap: 4px;
+    }
+
+    .top-navbar-actions {
+        gap: 3px;
+    }
+
     .mobile-topbar-brand span {
         display: none;
     }
@@ -593,10 +764,19 @@
     }
 
     .topbar-language-button {
-        min-width: 34px;
+        min-width: 32px;
+        height: 34px;
         justify-content: center;
     }
+
+    .topbar-icon-button {
+        width: 32px;
+        min-width: 32px;
+        height: 34px;
+        flex-basis: 32px;
+    }
 }
+
 
 /* =========================================
    ADD ROOM BUTTON
@@ -605,26 +785,37 @@
 .topbar-add-room-btn {
     height: 38px;
     padding: 0 13px;
+
     border-radius: 10px;
-    background: var(--app-purple);
+
+    background: var(--app-primary);
     color: #ffffff;
+
     font-size: 13px;
     font-weight: 600;
+
     text-decoration: none;
+
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+
     white-space: nowrap;
-    flex-shrink: 0;
-    transition: 0.2s ease;
+    flex: 0 0 auto;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .topbar-add-room-btn:hover {
-    background: #6341be;
+    background: var(--app-primary-hover);
     color: #ffffff;
 }
 
 @media (max-width: 768px) {
+
     .topbar-add-room-btn {
         height: 34px;
         padding: 0 9px;
@@ -634,13 +825,16 @@
 }
 
 @media (max-width: 480px) {
+
     .topbar-add-room-btn span {
         display: none;
     }
 
     .topbar-add-room-btn {
         width: 34px;
+        height: 34px;
         padding: 0;
+        flex: 0 0 34px;
         justify-content: center;
     }
 }

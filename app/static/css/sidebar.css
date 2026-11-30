@@ -163,18 +163,22 @@ body {
 
     transition:
         background-color 0.2s ease,
-        color 0.2s ease;
+        color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
-.sidebar-link:hover {
+.sidebar-link:not(.active):hover {
     background-color: var(--sidebar-hover-bg);
     color: var(--sidebar-active-text);
+    border-radius: 10px;
 }
 
 .sidebar-link.active {
     background-color: var(--sidebar-active-bg);
     color: var(--sidebar-active-text);
+    border-radius: 10px;
     font-weight: 600;
+    box-shadow: none;
 }
 
 .sidebar-link i {
@@ -287,7 +291,7 @@ body {
 
 
 /* ========================================
-   DESKTOP SIDEBAR
+   DESKTOP RESPONSIVE
 ======================================== */
 
 @media (min-width: 769px) {
@@ -306,7 +310,6 @@ body {
         display: block;
     }
 
-    /* Always show full sidebar on desktop */
     .sidebar,
     .sidebar-wrapper {
         width: 260px;
@@ -386,7 +389,6 @@ body {
 
     .sidebar {
         position: relative;
-
         width: 100%;
         min-width: 0;
 
@@ -477,47 +479,11 @@ body {
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     .sidebar,
     .sidebar-wrapper,
     .sidebar-link,
     .main-content {
         transition: none !important;
     }
-}
-
-
-/* =====================================
-   SIDEBAR ACTIVE MENU
-===================================== */
-
-.sidebar-link {
-    transition: background-color 0.2s ease,
-                color 0.2s ease,
-                box-shadow 0.2s ease;
-}
-
-/* Active menu */
-.sidebar-link.active {
-    background: #8B5E3C !important;
-    color: #ffffff !important;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(139, 94, 60, 0.30);
-    font-weight: 600;
-}
-
-/* Active icon */
-.sidebar-link.active i {
-    color: #ffffff !important;
-}
-
-/* Hover on inactive menu */
-.sidebar-link:not(.active):hover {
-    background: rgba(139, 94, 60, 0.12);
-    color: #8B5E3C !important;
-    border-radius: 10px;
-}
-
-/* Hover icon */
-.sidebar-link:not(.active):hover i {
-    color: #8B5E3C;
 }
