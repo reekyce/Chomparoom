@@ -1,4 +1,5 @@
-
+from io import BytesIO
+from flask import send_file
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -435,7 +436,238 @@ def list_rooms():
         active_tenants=active_tenants
     )
 
+# --------------------------------------------------
+# EXPORT ROOMS TO EXCEL
+# --------------------------------------------------
 
+@room_bp.route("/export")
+@login_required
+def export_rooms():
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.utils import get_column_letter
+
+    # Get filter values from URL.
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip()
+    floor_filter = request.args.get("floor", "").strip()
+    min_rent_input = request.args.get("min_rent", "").strip()
+    max_rent_input = request.args.get("max_rent", "").strip()
+
+    # Get date range.
+    today = date.today()
+
+    try:
+        from_date = date.fromisoformat(
+            request.args.get("from_date", today.isoformat())
+        )
+
+        end_date = date.fromisoformat(
+            request.args.get("end_date", today.isoformat())
+        )
+
+        if end_date < from_date:
+            raise ValueError
+
+    except (ValueError, TypeError):
+        from_date = today
+        end_date = today
+
+    # Get rooms accessible to current user.
+    rooms = get_accessible_rooms_query().order_by(
+        Room.room_number
+    ).all()
+
+    # Calculate actual room availability.
+    room_availability = calculate_room_availability(
+        rooms,
+        from_date,
+        end_date
+    )
+
+    # Search by room number or room name.
+    if search:
+        search_lower = search.lower()
+
+        rooms = [
+            room for room in rooms
+            if search_lower in room.room_number.lower()
+            or search_lower in room.room_name.lower()
+        ]
+
+    # Filter by floor.
+    if floor_filter:
+        try:
+            selected_floor = int(floor_filter)
+
+            rooms = [
+                room for room in rooms
+                if room.floor == selected_floor
+            ]
+
+        except ValueError:
+            pass
+
+    # Filter by minimum rent.
+    if min_rent_input:
+        try:
+            min_rent = Decimal(min_rent_input)
+
+            if not min_rent.is_finite() or min_rent < 0:
+                raise ValueError
+
+            rooms = [
+                room for room in rooms
+                if Decimal(str(room.monthly_rent)) >= min_rent
+            ]
+
+        except (InvalidOperation, ValueError):
+            pass
+
+    # Filter by maximum rent.
+    if max_rent_input:
+        try:
+            max_rent = Decimal(max_rent_input)
+
+            if not max_rent.is_finite() or max_rent < 0:
+                raise ValueError
+
+            rooms = [
+                room for room in rooms
+                if Decimal(str(room.monthly_rent)) <= max_rent
+            ]
+
+        except (InvalidOperation, ValueError):
+            pass
+
+    # Filter by room status.
+    allowed_statuses = [
+        "Available",
+        "Occupied",
+        "Maintenance"
+    ]
+
+    if status in allowed_statuses:
+        rooms = [
+            room for room in rooms
+            if room_availability[room.room_id] == status
+        ]
+
+    # Create Excel workbook.
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Room List"
+
+    # Excel title.
+    worksheet.merge_cells("A1:J1")
+    worksheet["A1"] = "ROOM RENTAL MANAGEMENT SYSTEM"
+
+    worksheet["A1"].font = Font(
+        bold=True,
+        size=16,
+        color="FFFFFF"
+    )
+
+    worksheet["A1"].fill = PatternFill(
+        "solid",
+        fgColor="800020"
+    )
+
+    worksheet["A1"].alignment = Alignment(
+        horizontal="center"
+    )
+
+    # Column headers.
+    headers = [
+        "Room Number",
+        "Room Name",
+        "Floor",
+        "Monthly Rent",
+        "Capacity",
+        "Status",
+        "Water Meter (m³)",
+        "Electricity Meter (kWh)",
+        "Description",
+        "Created By"
+    ]
+
+    worksheet.append([])
+    worksheet.append(headers)
+
+    # Style headers.
+    for cell in worksheet[3]:
+
+        cell.font = Font(
+            bold=True,
+            color="FFFFFF"
+        )
+
+        cell.fill = PatternFill(
+            "solid",
+            fgColor="800020"
+        )
+
+        cell.alignment = Alignment(
+            horizontal="center"
+        )
+
+    # Add room data.
+    for room in rooms:
+
+        worksheet.append([
+            room.room_number,
+            room.room_name,
+            room.floor,
+            float(room.monthly_rent),
+            room.capacity,
+            room_availability[room.room_id],
+            float(room.water_meter_reading or 0),
+            float(room.electricity_meter_reading or 0),
+            room.description or "",
+            room.created_by
+        ])
+
+    # Adjust column widths.
+    for column in worksheet.columns:
+
+        max_length = max(
+            len(str(cell.value or ""))
+            for cell in column
+        )
+
+        column_letter = get_column_letter(
+            column[0].column
+        )
+
+        worksheet.column_dimensions[
+            column_letter
+        ].width = min(max_length + 4, 35)
+
+    # Freeze header.
+    worksheet.freeze_panes = "A4"
+
+    # Enable Excel filters.
+    worksheet.auto_filter.ref = (
+        f"A3:J{worksheet.max_row}"
+    )
+
+    # Save workbook to memory.
+    output = BytesIO()
+
+    workbook.save(output)
+    output.seek(0)
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name=f"room_list_{today.isoformat()}.xlsx",
+        mimetype=(
+            "application/vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        )
+    )
+    
 # --------------------------------------------------
 # ADD ROOM
 # --------------------------------------------------

@@ -105,3 +105,88 @@
         padding: 12px 8px;
     }
 }
+
+
+/* =========================================
+   ROOM FILTER - ONE HORIZONTAL ROW
+========================================= */
+
+.room-filter-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.room-filter-row > div {
+    min-width: 0;
+}
+
+/* Search Rooms */
+.room-filter-row .filter-search {
+    flex: 1.6;
+}
+
+/* Floor */
+.room-filter-row .filter-floor {
+    flex: 1;
+}
+
+/* Minimum and Maximum Rent */
+.room-filter-row .filter-rent {
+    flex: 1;
+}
+
+/* Room Status */
+.room-filter-row .filter-status {
+    flex: 1.2;
+}
+
+/* Labels */
+.room-filter-row .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    white-space: nowrap;
+}
+
+/* Inputs and Selects */
+.room-filter-row .form-control,
+.room-filter-row .form-select {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+/* Search and Clear */
+.room-filter-row .filter-button {
+    flex-shrink: 0;
+}
+
+.room-filter-row .filter-button .btn {
+    height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 13px;
+    border-radius: 7px;
+}
+
+/* Smaller screens */
+@media (max-width: 1100px) {
+    .room-filter-row {
+        flex-wrap: wrap;
+    }
+
+    .room-filter-row > div {
+        flex: 1 1 180px !important;
+    }
+}

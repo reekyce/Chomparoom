@@ -4,14 +4,8 @@ from sqlalchemy import URL
 
 load_dotenv()
 
-
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY")
-
-    if not SECRET_KEY:
-        raise RuntimeError(
-            "SECRET_KEY is missing. Please configure it in your .env file."
-        )
+    SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-key")
 
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="mysql+pymysql",

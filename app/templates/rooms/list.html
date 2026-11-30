@@ -79,167 +79,97 @@
 
 
     <!-- FILTERS -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
+    <form method="GET" class="room-filter-row">
 
-            <h5 class="fw-bold mb-3" data-i18n="rooms.search_rooms">
-                Search Rooms
-            </h5>
-
-            <form method="GET"
-                  action="{{ url_for('rooms.list_rooms') }}"
-                  class="row g-3">
-
-                <!-- Room Number -->
-                <div class="col-lg-3 col-md-6">
-                    <label class="form-label small fw-semibold"
-                           data-i18n="rooms.room_number">
-                        Room Number
-                    </label>
-
-                    <input type="text"
-                           name="search"
-                           class="form-control"
-                           placeholder="Search room number"
-                           data-i18n-placeholder="rooms.search_room_number"
-                           value="{{ search }}">
-                </div>
-
-                <!-- Floor -->
-                <div class="col-lg-2 col-md-6">
-                    <label class="form-label small fw-semibold"
-                           data-i18n="rooms.floor">
-                        Floor
-                    </label>
-
-                    <select name="floor" class="form-select">
-                        <option value="" data-i18n="rooms.all_floors">
-                            All Floors
-                        </option>
-
-                        {% for floor in floors %}
-                        <option value="{{ floor }}"
-                            {% if selected_floor|string == floor|string %}
-                                selected
-                            {% endif %}>
-                            {{ floor }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <!-- Minimum Rent -->
-                <div class="col-lg-2 col-md-6">
-                    <label class="form-label small fw-semibold"
-                           data-i18n="rooms.minimum_rent">
-                        Minimum Rent
-                    </label>
-
-                    <input type="number"
-                           name="min_rent"
-                           class="form-control"
-                           min="0"
-                           step="0.01"
-                           placeholder="Lowest rent"
-                           data-i18n-placeholder="rooms.lowest_rent"
-                           value="{{ min_rent }}">
-                </div>
-
-                <!-- Maximum Rent -->
-                <div class="col-lg-2 col-md-6">
-                    <label class="form-label small fw-semibold"
-                           data-i18n="rooms.maximum_rent">
-                        Maximum Rent
-                    </label>
-
-                    <input type="number"
-                           name="max_rent"
-                           class="form-control"
-                           min="0"
-                           step="0.01"
-                           placeholder="Highest rent"
-                           data-i18n-placeholder="rooms.highest_rent"
-                           value="{{ max_rent }}">
-                </div>
-
-                <!-- Status -->
-                <div class="col-lg-3 col-md-6">
-                    <label class="form-label small fw-semibold"
-                           data-i18n="rooms.room_status">
-                        Room Status
-                    </label>
-
-                    <select name="status" class="form-select">
-
-                        <option value="" data-i18n="rooms.all_statuses">
-                            All Statuses
-                        </option>
-
-                        <option value="Available"
-                            {% if selected_status == 'Available' %}selected{% endif %}
-                            data-i18n="rooms.available">
-                            Available
-                        </option>
-
-                        <option value="Occupied"
-                            {% if selected_status == 'Occupied' %}selected{% endif %}
-                            data-i18n="rooms.occupied">
-                            Occupied
-                        </option>
-
-                        <option value="Maintenance"
-                            {% if selected_status == 'Maintenance' %}selected{% endif %}
-                            data-i18n="rooms.maintenance">
-                            Maintenance
-                        </option>
-
-                    </select>
-                </div>
-
-                <!-- Search Button -->
-                <div class="col-lg-3 col-md-6 d-flex align-items-end">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search me-1"></i>
-                        <span data-i18n="rooms.search">Search</span>
-                    </button>
-                </div>
-
-                <!-- Clear Button -->
-                <div class="col-lg-3 col-md-6 d-flex align-items-end">
-                    <a href="{{ url_for('rooms.list_rooms') }}"
-                       class="btn btn-outline-secondary w-100">
-
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        <span data-i18n="rooms.clear">Clear</span>
-
-                    </a>
-                </div>
-
-            </form>
-
-
-            <!-- STATUS LEGEND -->
-            <div class="d-flex flex-wrap gap-3 mt-4 small">
-
-                <span>
-                    <span class="badge bg-success">&nbsp;</span>
-                    <span data-i18n="rooms.available">Available</span>
-                </span>
-
-                <span>
-                    <span class="badge bg-danger">&nbsp;</span>
-                    <span data-i18n="rooms.occupied">Occupied</span>
-                </span>
-
-                <span>
-                    <span class="badge bg-warning">&nbsp;</span>
-                    <span data-i18n="rooms.maintenance">Maintenance</span>
-                </span>
-
-            </div>
-
+        <!-- SEARCH ROOMS -->
+        <div class="filter-search">
+            <label class="form-label">Search Rooms</label>
+            <input type="text"
+                name="search"
+                class="form-control"
+                placeholder="Room number or name..."
+                value="{{ search }}">
         </div>
-    </div>
+
+        <!-- FLOOR -->
+        <div class="filter-floor">
+            <label class="form-label">Floor</label>
+            <select name="floor" class="form-select">
+                <option value="">All Floors</option>
+                {% for floor in floors %}
+                    <option value="{{ floor }}"
+                        {% if selected_floor|string == floor|string %}selected{% endif %}>
+                        {{ floor }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- MINIMUM RENT -->
+        <div class="filter-rent">
+            <label class="form-label">Minimum Rent</label>
+            <input type="number"
+                name="min_rent"
+                class="form-control"
+                min="0"
+                step="0.01"
+                value="{{ min_rent }}">
+        </div>
+
+        <!-- MAXIMUM RENT -->
+        <div class="filter-rent">
+            <label class="form-label">Maximum Rent</label>
+            <input type="number"
+                name="max_rent"
+                class="form-control"
+                min="0"
+                step="0.01"
+                value="{{ max_rent }}">
+        </div>
+
+        <!-- ROOM STATUS -->
+        <div class="filter-status">
+            <label class="form-label">Room Status</label>
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
+                <option value="Occupied" {% if selected_status == 'Occupied' %}selected{% endif %}>Occupied</option>
+                <option value="Maintenance" {% if selected_status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+            </select>
+        </div>
+
+        <!-- SEARCH BUTTON -->
+        <div class="filter-button">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-search"></i>
+                Search
+            </button>
+        </div>
+
+        <!-- CLEAR BUTTON -->
+        <div class="filter-button">
+            <a href="{{ url_for('rooms.list_rooms') }}"
+            class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Clear
+            </a>
+        </div>
+        <!-- EXPORT EXCEL -->
+        <div class="filter-button">
+            <a href="{{ url_for(
+                'rooms.export_rooms',
+                search=search,
+                floor=selected_floor,
+                min_rent=min_rent,
+                max_rent=max_rent,
+                status=selected_status
+            ) }}"
+            class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i>
+                Export
+            </a>
+        </div>
+    </form>
 
 
     <!-- ROOM GRID -->
