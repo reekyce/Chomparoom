@@ -12,6 +12,19 @@ class UtilityRate(db.Model):
         primary_key=True
     )
 
+    # Rate owner (Operator or Admin-created on behalf of an Operator)
+    created_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=False,
+        index=True
+    )
+
+    creator = db.relationship(
+        "User",
+        foreign_keys=[created_by]
+    )
+
     utility_type = db.Column(
         db.String(30),
         nullable=False

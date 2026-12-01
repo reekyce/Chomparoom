@@ -1,5 +1,5 @@
 
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from flask import (
@@ -12,12 +12,21 @@ from flask import (
     abort
 )
 from flask_login import login_required, current_user
+from sqlalchemy import select
 
 from app.extensions import db
-from app.models.payment import Payment
+from app.models.payment import Payment, PaymentTransaction
 from app.models.booking import Booking
 from app.models.utility_rate import UtilityRate
+
 from app.services.invoice_service import generate_invoice_number
+
+from app.services.payment_service import (
+    prepare_payment_transaction,
+    get_suggested_payment_amount,
+    confirm_payment,
+    reverse_payment
+)
 
 
 payment_bp = Blueprint(
@@ -32,12 +41,24 @@ payment_bp = Blueprint(
 # ==================================================
 
 def get_accessible_payment(payment_id):
-    """Admin can access all payments. Operators can access their own."""
+    """
+    Admin can access all invoices.
 
-    query = Payment.query.filter_by(payment_id=payment_id)
+    Operators can access invoices belonging to
+    bookings they own.
+    """
+
+    query = Payment.query.join(
+        Booking,
+        Payment.booking_id == Booking.booking_id
+    ).filter(
+        Payment.payment_id == payment_id
+    )
 
     if not current_user.is_admin():
-        query = query.filter_by(created_by=current_user.user_id)
+        query = query.filter(
+            Booking.created_by == current_user.user_id
+        )
 
     payment = query.first()
 
@@ -47,29 +68,75 @@ def get_accessible_payment(payment_id):
     return payment
 
 
+def get_accessible_transaction(transaction_id):
+    """
+    Admin can access all transactions.
+
+    Operators can access transactions belonging
+    to their own invoices.
+    """
+
+    query = PaymentTransaction.query.join(
+        Payment,
+        PaymentTransaction.payment_id == Payment.payment_id
+    ).join(
+        Booking,
+        Payment.booking_id == Booking.booking_id
+    ).filter(
+        PaymentTransaction.transaction_id == transaction_id
+    )
+
+    if not current_user.is_admin():
+        query = query.filter(
+            Booking.created_by == current_user.user_id
+        )
+
+    transaction = query.first()
+
+    if transaction is None:
+        abort(404)
+
+    return transaction
+
+
 def get_accessible_bookings():
-    """Return all bookings for Admin, or only the current Operator's bookings."""
+    """Return bookings accessible to the current user."""
 
     query = Booking.query
 
     if not current_user.is_admin():
-        query = query.filter_by(created_by=current_user.user_id)
+        query = query.filter_by(
+            created_by=current_user.user_id
+        )
 
-    return query.order_by(Booking.created_at.desc()).all()
+    return query.order_by(
+        Booking.created_at.desc()
+    ).all()
 
 
 def get_accessible_booking(booking_id):
-    """Prevent an Operator from creating an invoice for another user's booking."""
+    """Prevent Operators from creating invoices for another Operator's booking."""
 
-    query = Booking.query.filter_by(booking_id=booking_id)
+    query = Booking.query.filter_by(
+        booking_id=booking_id
+    )
 
     if not current_user.is_admin():
-        query = query.filter_by(created_by=current_user.user_id)
+        query = query.filter_by(
+            created_by=current_user.user_id
+        )
 
     booking = query.first()
 
     if booking is None:
-        raise ValueError("Booking not found or you do not have access.")
+        raise ValueError(
+            "Booking not found or you do not have access."
+        )
+
+    if booking.created_by is None:
+        raise ValueError(
+            "This booking does not have an assigned Operator."
+        )
 
     return booking
 
@@ -90,41 +157,101 @@ def get_latest_rate(utility_type):
 
 
 def get_decimal(field):
-    raw_value = request.form.get(field, "").strip()
+    raw_value = request.form.get(
+        field,
+        ""
+    ).strip()
 
     try:
         value = Decimal(raw_value)
+
     except (InvalidOperation, TypeError):
-        raise ValueError(f"Invalid value: {field}")
+        raise ValueError(
+            f"Invalid value: {field}"
+        )
 
     if not value.is_finite() or value < 0:
-        raise ValueError(f"Invalid value: {field}")
+        raise ValueError(
+            f"Invalid value: {field}"
+        )
+
+    return value
+
+
+def get_optional_decimal(field):
+    raw_value = request.form.get(
+        field,
+        ""
+    ).strip()
+
+    if not raw_value:
+        return None
+
+    try:
+        value = Decimal(raw_value)
+
+    except (InvalidOperation, TypeError):
+        raise ValueError(
+            f"Invalid value: {field}"
+        )
+
+    if not value.is_finite() or value <= 0:
+        raise ValueError(
+            f"Invalid value: {field}"
+        )
 
     return value
 
 
 def get_optional_date(field):
-    value = request.form.get(field, "").strip()
+    value = request.form.get(
+        field,
+        ""
+    ).strip()
 
     if not value:
         return None
 
     try:
         return date.fromisoformat(value)
+
     except ValueError:
-        raise ValueError(f"Invalid date: {field}")
+        raise ValueError(
+            f"Invalid date: {field}"
+        )
 
 
-def get_optional_datetime(field):
-    value = request.form.get(field, "").strip()
+def get_payment_owner(payment):
+    """
+    Get the Operator who owns the invoice.
 
-    if not value:
-        return None
+    Invoice ownership is based on Booking.created_by,
+    not Payment.created_by.
+    """
 
-    try:
-        return datetime.fromisoformat(value)
-    except ValueError:
-        raise ValueError(f"Invalid datetime: {field}")
+    booking = payment.booking
+
+    if booking is None or booking.created_by is None:
+        raise ValueError(
+            "This invoice does not have an assigned Operator."
+        )
+
+    return booking.created_by
+
+
+def validate_payment_method(method):
+    allowed_methods = {
+        "Cash",
+        "Bank Transfer",
+        "QR Payment"
+    }
+
+    if method not in allowed_methods:
+        raise ValueError(
+            "Please select a valid payment method."
+        )
+
+    return method
 
 
 def reopen_completed_booking(booking):
@@ -172,18 +299,6 @@ def reopen_completed_booking(booking):
     return True
 
 
-VALID_PAYMENT_STATUSES = [
-    "Not Paid",
-    "Paid"
-]
-
-VALID_PAYMENT_METHODS = [
-    "Cash",
-    "Bank Transfer",
-    "QR Payment"
-]
-
-
 # ==================================================
 # PAYMENT LIST
 # ==================================================
@@ -192,18 +307,26 @@ VALID_PAYMENT_METHODS = [
 @login_required
 def list_payments():
 
-    search = request.args.get("search", "").strip()
+    search = request.args.get(
+        "search",
+        ""
+    ).strip()
 
-    query = Payment.query
+    query = Payment.query.join(
+        Booking,
+        Payment.booking_id == Booking.booking_id
+    )
 
     if not current_user.is_admin():
-        query = query.filter_by(
-            created_by=current_user.user_id
+        query = query.filter(
+            Booking.created_by == current_user.user_id
         )
 
     if search:
         query = query.filter(
-            Payment.invoice_number.ilike(f"%{search}%")
+            Payment.invoice_number.ilike(
+                f"%{search}%"
+            )
         )
 
     payments = query.order_by(
@@ -222,7 +345,10 @@ def list_payments():
 # CREATE INVOICE
 # ==================================================
 
-@payment_bp.route("/create", methods=["GET", "POST"])
+@payment_bp.route(
+    "/create",
+    methods=["GET", "POST"]
+)
 @login_required
 def create_payment():
 
@@ -246,24 +372,47 @@ def create_payment():
             url_for("utilities.utility_management")
         )
 
-    water_rate = Decimal(str(water_record.price_per_unit))
-    electricity_rate = Decimal(str(electricity_record.price_per_unit))
-    garbage_rate = Decimal(str(garbage_record.price_per_unit))
+    water_rate = Decimal(
+        str(water_record.price_per_unit)
+    )
+
+    electricity_rate = Decimal(
+        str(electricity_record.price_per_unit)
+    )
+
+    garbage_rate = Decimal(
+        str(garbage_record.price_per_unit)
+    )
 
     if request.method == "POST":
 
         try:
             booking_id = int(
-                request.form.get("booking_id", "")
+                request.form.get(
+                    "booking_id",
+                    ""
+                )
             )
 
-            booking = get_accessible_booking(booking_id)
+            booking = get_accessible_booking(
+                booking_id
+            )
 
-            water_previous = get_decimal("water_previous")
-            water_current = get_decimal("water_current")
+            water_previous = get_decimal(
+                "water_previous"
+            )
 
-            electricity_previous = get_decimal("electricity_previous")
-            electricity_current = get_decimal("electricity_current")
+            water_current = get_decimal(
+                "water_current"
+            )
+
+            electricity_previous = get_decimal(
+                "electricity_previous"
+            )
+
+            electricity_current = get_decimal(
+                "electricity_current"
+            )
 
             if water_current < water_previous:
                 raise ValueError(
@@ -275,13 +424,22 @@ def create_payment():
                     "Current electricity reading cannot be lower than previous reading."
                 )
 
-            room_rent = Decimal(str(booking.total_amount))
+            room_rent = Decimal(
+                str(booking.total_amount)
+            )
 
             if not room_rent.is_finite() or room_rent < 0:
-                raise ValueError("Invalid booking amount.")
+                raise ValueError(
+                    "Invalid booking amount."
+                )
 
-            water_usage = water_current - water_previous
-            electricity_usage = electricity_current - electricity_previous
+            water_usage = (
+                water_current - water_previous
+            )
+
+            electricity_usage = (
+                electricity_current - electricity_previous
+            )
 
             water_charge = (
                 water_usage * water_rate
@@ -311,9 +469,17 @@ def create_payment():
 
             invoice_date = date.today()
 
-            due_date = get_optional_date("due_date")
-            period_start = get_optional_date("period_start")
-            period_end = get_optional_date("period_end")
+            due_date = get_optional_date(
+                "due_date"
+            )
+
+            period_start = get_optional_date(
+                "period_start"
+            )
+
+            period_end = get_optional_date(
+                "period_end"
+            )
 
             if period_start and period_end:
                 if period_end <= period_start:
@@ -326,13 +492,17 @@ def create_payment():
                     "Due date cannot be before invoice date."
                 )
 
-            booking_reopened = reopen_completed_booking(booking)
+            booking_reopened = reopen_completed_booking(
+                booking
+            )
 
             invoice_number = generate_invoice_number()
 
             payment = Payment(
                 invoice_number=invoice_number,
                 booking_id=booking.booking_id,
+
+                # Actual user who created the invoice.
                 created_by=current_user.user_id,
 
                 invoice_date=invoice_date,
@@ -359,11 +529,12 @@ def create_payment():
 
                 total_amount=total_amount,
                 payment_status="Not Paid",
-
-                # Every new invoice starts independently.
                 is_completed=False,
 
-                notes=request.form.get("notes", "").strip()
+                notes=request.form.get(
+                    "notes",
+                    ""
+                ).strip()
             )
 
             db.session.add(payment)
@@ -396,11 +567,16 @@ def create_payment():
         ) as error:
 
             db.session.rollback()
-            flash(str(error), "danger")
+
+            flash(
+                str(error),
+                "danger"
+            )
 
         except Exception:
 
             db.session.rollback()
+
             flash(
                 "Unable to create invoice. Please check your data and try again.",
                 "danger"
@@ -423,7 +599,9 @@ def create_payment():
 @login_required
 def invoice_detail(payment_id):
 
-    payment = get_accessible_payment(payment_id)
+    payment = get_accessible_payment(
+        payment_id
+    )
 
     return render_template(
         "payments/detail.html",
@@ -432,21 +610,288 @@ def invoice_detail(payment_id):
 
 
 # ==================================================
-# EDIT INVOICE
+# RECORD PAYMENT TRANSACTION
 # ==================================================
 
-@payment_bp.route("/edit/<int:payment_id>", methods=["GET", "POST"])
+@payment_bp.route(
+    "/<int:payment_id>/record",
+    methods=["GET", "POST"]
+)
 @login_required
-def edit_payment(payment_id):
+def record_transaction(payment_id):
 
-    payment = get_accessible_payment(payment_id)
+    payment = get_accessible_payment(
+        payment_id
+    )
+
+    if payment.remaining_balance <= 0:
+        flash(
+            "This invoice has no remaining balance.",
+            "info"
+        )
+
+        return redirect(
+            url_for(
+                "payments.invoice_detail",
+                payment_id=payment_id
+            )
+        )
 
     if request.method == "POST":
 
         try:
-            due_date = get_optional_date("due_date")
-            period_start = get_optional_date("period_start")
-            period_end = get_optional_date("period_end")
+            currency = request.form.get(
+                "currency",
+                "USD"
+            ).strip().upper()
+
+            if currency not in {"USD", "KHR"}:
+                raise ValueError(
+                    "Invalid payment currency."
+                )
+
+            amount = get_decimal("amount")
+
+            exchange_rate = None
+
+            if currency == "KHR":
+                exchange_rate = get_optional_decimal(
+                    "exchange_rate_khr"
+                )
+
+                if exchange_rate is None:
+                    raise ValueError(
+                        "Please enter the KHR exchange rate."
+                    )
+
+            payment_method = validate_payment_method(
+                request.form.get(
+                    "payment_method",
+                    ""
+                ).strip()
+            )
+
+            transaction = PaymentTransaction(
+                payment_id=payment.payment_id,
+                amount=amount,
+                currency=currency,
+                exchange_rate_khr=exchange_rate,
+                payment_method=payment_method,
+                transaction_reference=request.form.get(
+                    "transaction_reference",
+                    ""
+                ).strip() or None,
+                status="Pending",
+                notes=request.form.get(
+                    "notes",
+                    ""
+                ).strip() or None
+            )
+
+            operator_id = get_payment_owner(payment)
+
+            prepare_payment_transaction(
+                transaction=transaction,
+                operator_id=operator_id,
+                created_by=current_user.user_id
+            )
+
+            db.session.add(transaction)
+            db.session.commit()
+
+            flash(
+                f"Payment {transaction.payment_code} recorded successfully. "
+                "It is waiting for confirmation.",
+                "success"
+            )
+
+            return redirect(
+                url_for(
+                    "payments.invoice_detail",
+                    payment_id=payment.payment_id
+                )
+            )
+
+        except (
+            ValueError,
+            InvalidOperation,
+            TypeError
+        ) as error:
+
+            db.session.rollback()
+
+            flash(
+                str(error),
+                "danger"
+            )
+
+        except Exception:
+
+            db.session.rollback()
+
+            flash(
+                "Unable to record payment. Please check your data and try again.",
+                "danger"
+            )
+
+    suggested_usd = get_suggested_payment_amount(
+        payment,
+        currency="USD"
+    )
+
+    return render_template(
+        "payments/record_payment.html",
+        payment=payment,
+        suggested_usd=suggested_usd
+    )
+
+
+# ==================================================
+# CONFIRM PAYMENT TRANSACTION
+# ==================================================
+
+@payment_bp.route(
+    "/transaction/<int:transaction_id>/confirm",
+    methods=["POST"]
+)
+@login_required
+def confirm_transaction(transaction_id):
+
+    transaction = get_accessible_transaction(
+        transaction_id
+    )
+
+    payment_id = transaction.payment_id
+
+    try:
+        confirm_payment(
+            transaction=transaction,
+            confirmed_by=current_user.user_id
+        )
+
+        db.session.commit()
+
+        flash(
+            f"Payment {transaction.payment_code} confirmed successfully.",
+            "success"
+        )
+
+    except ValueError as error:
+
+        db.session.rollback()
+
+        flash(
+            str(error),
+            "danger"
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        flash(
+            "Unable to confirm payment. Please try again.",
+            "danger"
+        )
+
+    return redirect(
+        url_for(
+            "payments.invoice_detail",
+            payment_id=payment_id
+        )
+    )
+
+
+# ==================================================
+# REVERSE PAYMENT TRANSACTION
+# ==================================================
+
+@payment_bp.route(
+    "/transaction/<int:transaction_id>/reverse",
+    methods=["POST"]
+)
+@login_required
+def reverse_transaction(transaction_id):
+
+    transaction = get_accessible_transaction(
+        transaction_id
+    )
+
+    payment_id = transaction.payment_id
+
+    try:
+        reason = request.form.get(
+            "reason",
+            ""
+        ).strip()
+
+        reverse_payment(
+            transaction=transaction,
+            reason=reason
+        )
+
+        db.session.commit()
+
+        flash(
+            f"Payment {transaction.payment_code} reversed successfully.",
+            "success"
+        )
+
+    except ValueError as error:
+
+        db.session.rollback()
+
+        flash(
+            str(error),
+            "danger"
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        flash(
+            "Unable to reverse payment. Please try again.",
+            "danger"
+        )
+
+    return redirect(
+        url_for(
+            "payments.invoice_detail",
+            payment_id=payment_id
+        )
+    )
+
+
+# ==================================================
+# EDIT INVOICE
+# ==================================================
+
+@payment_bp.route(
+    "/edit/<int:payment_id>",
+    methods=["GET", "POST"]
+)
+@login_required
+def edit_payment(payment_id):
+
+    payment = get_accessible_payment(
+        payment_id
+    )
+
+    if request.method == "POST":
+
+        try:
+            due_date = get_optional_date(
+                "due_date"
+            )
+
+            period_start = get_optional_date(
+                "period_start"
+            )
+
+            period_end = get_optional_date(
+                "period_end"
+            )
 
             if period_start and period_end:
                 if period_end <= period_start:
@@ -454,57 +899,14 @@ def edit_payment(payment_id):
                         "Period end must be after period start."
                     )
 
-            payment_status = request.form.get(
-                "payment_status", ""
-            ).strip()
-
-            if payment_status not in VALID_PAYMENT_STATUSES:
-                raise ValueError("Invalid payment status.")
-
-            payment_method = request.form.get(
-                "payment_method", ""
-            ).strip()
-
-            if payment_method and payment_method not in VALID_PAYMENT_METHODS:
-                raise ValueError("Invalid payment method.")
-
-            payment_date = get_optional_datetime("payment_date")
-
-            if payment_status == "Paid":
-
-                if not payment_method:
-                    raise ValueError(
-                        "Please select a payment method."
-                    )
-
-                if payment_date is None:
-                    payment_date = datetime.now(timezone.utc)
-
-                elif payment_date.tzinfo is None:
-                    payment_date = payment_date.replace(
-                        tzinfo=timezone.utc
-                    )
-
-                if payment_date > datetime.now(timezone.utc):
-                    raise ValueError(
-                        "Payment date cannot be in the future."
-                    )
-
-            else:
-                payment_method = None
-                payment_date = None
-
             payment.due_date = due_date
             payment.period_start = period_start
             payment.period_end = period_end
 
             payment.notes = request.form.get(
-                "notes", ""
+                "notes",
+                ""
             ).strip()
-
-            payment.payment_status = payment_status
-            payment.payment_method = payment_method
-            payment.payment_date = payment_date
 
             db.session.commit()
 
@@ -524,11 +926,16 @@ def edit_payment(payment_id):
         ) as error:
 
             db.session.rollback()
-            flash(str(error), "danger")
+
+            flash(
+                str(error),
+                "danger"
+            )
 
         except Exception:
 
             db.session.rollback()
+
             flash(
                 "Unable to update invoice. Please try again.",
                 "danger"
@@ -544,11 +951,16 @@ def edit_payment(payment_id):
 # MARK INVOICE AS PAID
 # ==================================================
 
-@payment_bp.route("/<int:payment_id>/mark-paid", methods=["POST"])
+@payment_bp.route(
+    "/<int:payment_id>/mark-paid",
+    methods=["POST"]
+)
 @login_required
 def mark_paid(payment_id):
 
-    payment = get_accessible_payment(payment_id)
+    payment = get_accessible_payment(
+        payment_id
+    )
 
     if payment.payment_status == "Paid":
         flash(
@@ -556,48 +968,11 @@ def mark_paid(payment_id):
             "info"
         )
 
-        return redirect(
-            url_for(
-                "payments.invoice_detail",
-                payment_id=payment_id
-            )
-        )
-
-    method = request.form.get(
-        "payment_method", ""
-    ).strip()
-
-    if method not in VALID_PAYMENT_METHODS:
+    else:
         flash(
-            "Please select a valid payment method.",
-            "danger"
-        )
-
-        return redirect(
-            url_for(
-                "payments.invoice_detail",
-                payment_id=payment_id
-            )
-        )
-
-    try:
-        payment.payment_status = "Paid"
-        payment.payment_method = method
-        payment.payment_date = datetime.now(timezone.utc)
-
-        db.session.commit()
-
-        flash(
-            "Payment marked as paid successfully.",
-            "success"
-        )
-
-    except Exception:
-        db.session.rollback()
-
-        flash(
-            "Unable to update payment status.",
-            "danger"
+            "Please record and confirm a payment transaction. "
+            "Invoice status is updated automatically.",
+            "warning"
         )
 
     return redirect(
@@ -609,7 +984,7 @@ def mark_paid(payment_id):
 
 
 # ==================================================
-# INDIVIDUAL INVOICE COMPLETION
+# INVOICE COMPLETION
 # ==================================================
 
 @payment_bp.route(
@@ -618,14 +993,10 @@ def mark_paid(payment_id):
 )
 @login_required
 def complete_booking(payment_id):
-    """
-    Complete only the selected invoice.
 
-    This does NOT change the shared booking status
-    or the room status.
-    """
-
-    payment = get_accessible_payment(payment_id)
+    payment = get_accessible_payment(
+        payment_id
+    )
 
     if payment.is_completed:
         flash(
@@ -639,7 +1010,7 @@ def complete_booking(payment_id):
 
     if payment.payment_status != "Paid":
         flash(
-            "You must mark this invoice as Paid before completing it.",
+            "You must fully pay this invoice before completing it.",
             "warning"
         )
 
@@ -648,7 +1019,6 @@ def complete_booking(payment_id):
         )
 
     try:
-        # Update only this invoice.
         payment.is_completed = True
 
         db.session.commit()
@@ -659,6 +1029,7 @@ def complete_booking(payment_id):
         )
 
     except Exception:
+
         db.session.rollback()
 
         flash(
@@ -679,11 +1050,14 @@ def complete_booking(payment_id):
 @login_required
 def payment_history():
 
-    query = Payment.query
+    query = Payment.query.join(
+        Booking,
+        Payment.booking_id == Booking.booking_id
+    )
 
     if not current_user.is_admin():
-        query = query.filter_by(
-            created_by=current_user.user_id
+        query = query.filter(
+            Booking.created_by == current_user.user_id
         )
 
     payments = query.order_by(

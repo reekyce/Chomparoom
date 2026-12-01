@@ -1,4 +1,4 @@
-```html
+
 {% extends "base.html" %}
 
 {% block title %}Edit Invoice | Room Rental{% endblock %}
@@ -12,7 +12,7 @@
         <div>
             <h2 class="fw-bold mb-1">Edit Invoice</h2>
             <p class="text-muted mb-0">
-                Update invoice information and payment status.
+                Update invoice billing information.
             </p>
         </div>
 
@@ -84,11 +84,20 @@
                            readonly>
                 </div>
 
+                <div class="col-md-4">
+                    <label class="form-label">Payment Status</label>
+
+                    <input type="text"
+                           class="form-control fw-semibold"
+                           value="{{ payment.payment_status }}"
+                           readonly>
+                </div>
+
             </div>
 
             <hr>
 
-            <!-- Editable Information -->
+            <!-- Billing Information -->
             <h5 class="fw-bold mb-3">
                 <i class="bi bi-pencil-square me-2 text-primary"></i>
                 Billing Information
@@ -105,6 +114,7 @@
                     <!-- Billing Period Start -->
                     <div class="col-md-4">
                         <label class="form-label">Billing Period Start</label>
+
                         <input type="date"
                                name="period_start"
                                class="form-control"
@@ -114,6 +124,7 @@
                     <!-- Billing Period End -->
                     <div class="col-md-4">
                         <label class="form-label">Billing Period End</label>
+
                         <input type="date"
                                name="period_end"
                                class="form-control"
@@ -123,70 +134,11 @@
                     <!-- Due Date -->
                     <div class="col-md-4">
                         <label class="form-label">Due Date</label>
+
                         <input type="date"
                                name="due_date"
                                class="form-control"
                                value="{{ payment.due_date.strftime('%Y-%m-%d') if payment.due_date else '' }}">
-                    </div>
-
-                    <!-- Payment Status -->
-                    <div class="col-md-4">
-                        <label class="form-label">Payment Status</label>
-
-                        <select name="payment_status"
-                                id="paymentStatus"
-                                class="form-select"
-                                required>
-
-                            <option value="Not Paid"
-                                {% if payment.payment_status == 'Not Paid' %}selected{% endif %}>
-                                Not Paid
-                            </option>
-
-                            <option value="Paid"
-                                {% if payment.payment_status == 'Paid' %}selected{% endif %}>
-                                Paid
-                            </option>
-
-                        </select>
-                    </div>
-
-                    <!-- Payment Method -->
-                    <div class="col-md-4">
-                        <label class="form-label">Payment Method</label>
-
-                        <select name="payment_method"
-                                class="form-select">
-
-                            <option value="">Select Payment Method</option>
-
-                            <option value="Cash"
-                                {% if payment.payment_method == 'Cash' %}selected{% endif %}>
-                                Cash
-                            </option>
-
-                            <option value="Bank Transfer"
-                                {% if payment.payment_method == 'Bank Transfer' %}selected{% endif %}>
-                                Bank Transfer
-                            </option>
-
-                            <option value="QR Payment"
-                                {% if payment.payment_method == 'QR Payment' %}selected{% endif %}>
-                                QR Payment
-                            </option>
-
-                        </select>
-                    </div>
-
-                    <!-- Payment Date -->
-                    <div class="col-md-4">
-                        <label class="form-label">Payment Date</label>
-
-                        <input type="datetime-local"
-                               name="payment_date"
-                               id="paymentDate"
-                               class="form-control"
-                               value="{{ payment.payment_date.strftime('%Y-%m-%dT%H:%M') if payment.payment_date else '' }}">
                     </div>
 
                     <!-- Notes -->
@@ -204,18 +156,27 @@
                 <hr class="my-4">
 
                 <!-- Buttons -->
-                <div class="d-flex justify-content-end gap-2">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-                    <a href="{{ url_for('payments.list_payments') }}"
-                       class="btn btn-light border px-4">
-                        Cancel
-                    </a>
+                    <div class="text-muted small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Payment status is updated automatically from confirmed transactions.
+                    </div>
 
-                    <button type="submit"
-                            class="btn btn-primary px-4">
-                        <i class="bi bi-save me-2"></i>
-                        Save Changes
-                    </button>
+                    <div class="d-flex gap-2">
+
+                        <a href="{{ url_for('payments.list_payments') }}"
+                           class="btn btn-light border px-4">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            <i class="bi bi-save me-2"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
 
                 </div>
 
@@ -226,23 +187,4 @@
 
 </div>
 
-<script>
-    const paymentStatus = document.getElementById("paymentStatus");
-    const paymentDate = document.getElementById("paymentDate");
-
-    function updatePaymentDate() {
-        if (paymentStatus.value === "Paid") {
-            paymentDate.required = true;
-        } else {
-            paymentDate.required = false;
-            paymentDate.value = "";
-        }
-    }
-
-    paymentStatus.addEventListener("change", updatePaymentDate);
-
-    updatePaymentDate();
-</script>
-
 {% endblock %}
-```

@@ -1,12 +1,17 @@
 
 from datetime import datetime, date, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 from app.extensions import db
 
 
 def utc_now():
     return datetime.now(timezone.utc)
+
+
+def to_decimal(value):
+    """Safely convert a value to Decimal."""
+    return Decimal(str(value or 0))
 
 
 # =====================================================
@@ -24,12 +29,8 @@ class Payment(db.Model):
         ),
     )
 
-    payment_id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    payment_id = db.Column(db.Integer, primary_key=True)
 
-    # Invoice number is unique within each operator.
     invoice_number = db.Column(
         db.String(30),
         nullable=False
@@ -51,20 +52,14 @@ class Payment(db.Model):
     period_start = db.Column(db.Date, nullable=True)
     period_end = db.Column(db.Date, nullable=True)
 
-    # =================================================
     # ROOM RENT
-    # =================================================
-
     room_rent = db.Column(
         db.Numeric(10, 2),
         nullable=False,
         default=Decimal("0.00")
     )
 
-    # =================================================
     # WATER METER
-    # =================================================
-
     water_previous = db.Column(
         db.Numeric(10, 3),
         nullable=False,
@@ -95,10 +90,7 @@ class Payment(db.Model):
         default=Decimal("0.00")
     )
 
-    # =================================================
     # ELECTRICITY METER
-    # =================================================
-
     electricity_previous = db.Column(
         db.Numeric(10, 2),
         nullable=False,
@@ -129,10 +121,7 @@ class Payment(db.Model):
         default=Decimal("0.00")
     )
 
-    # =================================================
     # GARBAGE CHARGE
-    # =================================================
-
     garbage_rate = db.Column(
         db.Numeric(10, 2),
         nullable=False,
@@ -145,20 +134,14 @@ class Payment(db.Model):
         default=Decimal("0.00")
     )
 
-    # =================================================
     # INVOICE TOTAL
-    # =================================================
-
     total_amount = db.Column(
         db.Numeric(10, 2),
         nullable=False,
         default=Decimal("0.00")
     )
 
-    # =================================================
     # PAYMENT SUMMARY
-    # =================================================
-
     payment_method = db.Column(
         db.String(30),
         nullable=True
@@ -181,10 +164,7 @@ class Payment(db.Model):
         nullable=True
     )
 
-    # =================================================
-    # INDIVIDUAL INVOICE COMPLETION
-    # =================================================
-
+    # INVOICE COMPLETION
     is_completed = db.Column(
         db.Boolean,
         nullable=False,
@@ -193,10 +173,7 @@ class Payment(db.Model):
         index=True
     )
 
-    # =================================================
-    # CREATOR
-    # =================================================
-
+    # INVOICE CREATOR
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
@@ -208,10 +185,7 @@ class Payment(db.Model):
         foreign_keys=[created_by]
     )
 
-    # =================================================
     # TIMESTAMPS
-    # =================================================
-
     created_at = db.Column(
         db.DateTime,
         nullable=False,
@@ -225,19 +199,13 @@ class Payment(db.Model):
         onupdate=utc_now
     )
 
-    # =================================================
     # BOOKING RELATIONSHIP
-    # =================================================
-
     booking = db.relationship(
         "Booking",
         backref=db.backref("payments", lazy=True)
     )
 
-    # =================================================
     # PAYMENT TRANSACTIONS
-    # =================================================
-
     transactions = db.relationship(
         "PaymentTransaction",
         back_populates="invoice",
@@ -245,29 +213,65 @@ class Payment(db.Model):
         cascade="save-update, merge"
     )
 
-    # =================================================
     # CALCULATED PAYMENT INFORMATION
-    # =================================================
-
     @property
     def amount_paid(self):
-        return sum(
-            (
-                transaction.amount
-                for transaction in self.transactions
-                if transaction.status == "Confirmed"
-            ),
-            Decimal("0.00")
+        """Return the total confirmed payments in USD."""
+
+        total = Decimal("0.00")
+
+        for transaction in self.transactions:
+
+            if transaction.status != "Confirmed":
+                continue
+
+            if transaction.amount_usd is not None:
+                usd_amount = to_decimal(
+                    transaction.amount_usd
+                )
+
+            elif transaction.currency == "USD":
+                usd_amount = to_decimal(
+                    transaction.amount
+                )
+
+            elif transaction.currency == "KHR":
+                exchange_rate = to_decimal(
+                    transaction.exchange_rate_khr
+                )
+
+                if exchange_rate <= 0:
+                    continue
+
+                usd_amount = (
+                    to_decimal(transaction.amount)
+                    / exchange_rate
+                )
+
+            else:
+                continue
+
+            total += usd_amount
+
+        return total.quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
         )
 
     @property
     def remaining_balance(self):
         balance = (
-            Decimal(str(self.total_amount or 0))
+            to_decimal(self.total_amount)
             - self.amount_paid
         )
 
-        return max(balance, Decimal("0.00"))
+        return max(
+            balance,
+            Decimal("0.00")
+        ).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP
+        )
 
     def __repr__(self):
         return f"<Payment {self.invoice_number}>"
@@ -280,11 +284,26 @@ class Payment(db.Model):
 class PaymentTransaction(db.Model):
     __tablename__ = "payment_transactions"
 
+    __table_args__ = (
+        db.UniqueConstraint(
+            "operator_id",
+            "payment_code",
+            name="uq_payment_transaction_operator_code"
+        ),
+    )
+
     transaction_id = db.Column(
         db.Integer,
         primary_key=True
     )
 
+    # PAYMENT CODE
+    payment_code = db.Column(
+        db.String(30),
+        nullable=True
+    )
+
+    # LINK TO INVOICE
     payment_id = db.Column(
         db.Integer,
         db.ForeignKey(
@@ -295,10 +314,20 @@ class PaymentTransaction(db.Model):
         index=True
     )
 
-    # =================================================
-    # TRANSACTION AMOUNT
-    # =================================================
+    # OPERATOR WHO OWNS THE INVOICE
+    operator_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=True,
+        index=True
+    )
 
+    operator = db.relationship(
+        "User",
+        foreign_keys=[operator_id]
+    )
+
+    # TRANSACTION AMOUNT
     amount = db.Column(
         db.Numeric(10, 2),
         nullable=False
@@ -310,20 +339,19 @@ class PaymentTransaction(db.Model):
         default="USD"
     )
 
+    # KHR per 1 USD
     exchange_rate_khr = db.Column(
         db.Numeric(12, 2),
         nullable=True
     )
 
+    # USD equivalent saved when transaction is recorded
     amount_usd = db.Column(
         db.Numeric(12, 2),
         nullable=True
     )
 
-    # =================================================
     # PAYMENT METHOD
-    # =================================================
-
     payment_method = db.Column(
         db.String(30),
         nullable=False
@@ -335,10 +363,8 @@ class PaymentTransaction(db.Model):
         index=True
     )
 
-    # =================================================
     # TRANSACTION STATUS
-    # =================================================
-
+    # Pending, Confirmed, Reversed
     status = db.Column(
         db.String(20),
         nullable=False,
@@ -351,14 +377,12 @@ class PaymentTransaction(db.Model):
         nullable=True
     )
 
-    # =================================================
-    # CREATED BY
-    # =================================================
-
+    # ACTUAL USER WHO RECORDED THE PAYMENT
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
-        nullable=True
+        nullable=True,
+        index=True
     )
 
     creator = db.relationship(
@@ -366,10 +390,7 @@ class PaymentTransaction(db.Model):
         foreign_keys=[created_by]
     )
 
-    # =================================================
-    # CONFIRMED BY
-    # =================================================
-
+    # USER WHO CONFIRMED THE PAYMENT
     confirmed_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
@@ -386,10 +407,7 @@ class PaymentTransaction(db.Model):
         nullable=True
     )
 
-    # =================================================
     # TIMESTAMPS
-    # =================================================
-
     received_at = db.Column(
         db.DateTime,
         nullable=False,
@@ -409,10 +427,7 @@ class PaymentTransaction(db.Model):
         onupdate=utc_now
     )
 
-    # =================================================
     # INVOICE RELATIONSHIP
-    # =================================================
-
     invoice = db.relationship(
         "Payment",
         back_populates="transactions"
@@ -421,5 +436,6 @@ class PaymentTransaction(db.Model):
     def __repr__(self):
         return (
             f"<PaymentTransaction "
-            f"{self.transaction_id}: {self.amount}>"
+            f"{self.payment_code or self.transaction_id}: "
+            f"{self.amount} {self.currency}>"
         )

@@ -49,6 +49,19 @@ class Booking(db.Model):
         db.Date,
         nullable=False
     )
+    
+        # Actual date the tenant moves into the room.
+    actual_move_in_date = db.Column(
+        db.Date,
+        nullable=True
+    )
+
+    # Whether the tenant has completed the move-in process.
+    is_move_in_completed = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
 
     # Actual date the tenant checks out.
     # NULL means the tenant has not checked out.

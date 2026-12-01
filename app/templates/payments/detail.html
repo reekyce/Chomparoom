@@ -7,267 +7,16 @@
 
     <title>Invoice - {{ payment.invoice_number }}</title>
 
-    <!-- Khmer and English fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-        :root {
-            --primary: #243b64;
-            --border: #dce1e8;
-            --muted: #64748b;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 30px;
-            background: #f1f5f9;
-            color: #1e293b;
-            font-family: 'Inter', 'Battambang', sans-serif;
-        }
-
-        .toolbar {
-            max-width: 850px;
-            margin: 0 auto 20px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .toolbar select,
-        .toolbar button,
-        .toolbar a {
-            padding: 10px 16px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            cursor: pointer;
-            background: white;
-            font-size: 14px;
-            text-decoration: none;
-            color: #1e293b;
-        }
-
-        .toolbar button {
-            background: var(--primary);
-            color: white;
-            border: none;
-        }
-
-        .invoice {
-            max-width: 850px;
-            min-height: 1100px;
-            margin: auto;
-            padding: 45px;
-            background: white;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            border-bottom: 3px solid var(--primary);
-            padding-bottom: 25px;
-        }
-
-        .company-name {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        .invoice-title {
-            text-align: right;
-        }
-
-        .invoice-title h1 {
-            margin: 0;
-            color: var(--primary);
-            font-size: 30px;
-        }
-
-        .invoice-info {
-            margin-top: 25px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-weight: 700;
-            margin-bottom: 10px;
-        }
-
-        .info-box {
-            border: 1px solid var(--border);
-            padding: 15px;
-            border-radius: 6px;
-        }
-
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin: 7px 0;
-            font-size: 14px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 30px;
-        }
-
-        th, td {
-            padding: 13px 10px;
-            border-bottom: 1px solid var(--border);
-            text-align: left;
-            font-size: 13px;
-        }
-
-        th {
-            background: #f1f5f9;
-            color: var(--primary);
-        }
-
-        .amount {
-            text-align: right;
-            white-space: nowrap;
-        }
-
-        .total-section {
-            width: 55%;
-            margin: 25px 0 0 auto;
-        }
-
-        .grand-total {
-            background: var(--primary);
-            color: white;
-            padding: 15px;
-            font-size: 19px;
-            font-weight: 700;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .payment-status {
-            margin-top: 20px;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-        }
-
-        .status-paid {
-            color: #15803d;
-            font-weight: 700;
-        }
-
-        .status-unpaid {
-            color: #b91c1c;
-            font-weight: 700;
-        }
-
-        .footer {
-            margin-top: 80px;
-            display: flex;
-            justify-content: space-between;
-            gap: 30px;
-            text-align: center;
-        }
-
-        .signature {
-            width: 200px;
-            padding-top: 45px;
-            border-bottom: 1px solid #64748b;
-        }
-
-        .thank-you {
-            margin-top: 65px;
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .lang-km {
-            font-family: 'Battambang', sans-serif;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        @media print {
-            @page {
-                size: A4;
-                margin: 12mm;
-            }
-
-            body {
-                padding: 0;
-                background: white;
-            }
-
-            .toolbar {
-                display: none !important;
-            }
-
-            .invoice {
-                max-width: none;
-                min-height: 0;
-                padding: 0;
-            }
-
-            .info-box,
-            .grand-total,
-            .payment-status,
-            th {
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-            }
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            .invoice {
-                padding: 20px;
-            }
-
-            .header {
-                flex-direction: column;
-            }
-
-            .invoice-title {
-                text-align: left;
-            }
-
-            .invoice-info {
-                grid-template-columns: 1fr;
-            }
-
-            .total-section {
-                width: 100%;
-            }
-
-            table {
-                min-width: 550px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/payment-detail.css') }}">
 </head>
 
 <body>
 
-<div class="toolbar">
+<div class="toolbar no-print">
 
     <a href="{{ url_for('payments.list_payments') }}">
         ← Back to Invoice Records
@@ -294,13 +43,9 @@
     <div class="header">
 
         <div>
-            <div class="company-name">
-                ROOM RENTAL
-            </div>
+            <div class="company-name">ROOM RENTAL</div>
 
-            <div class="lang-km">
-                សេវាកម្មជួលបន្ទប់
-            </div>
+            <div class="lang-km">សេវាកម្មជួលបន្ទប់</div>
 
             <p>Address: Your Business Address</p>
             <p>Phone: Your Phone Number</p>
@@ -340,7 +85,6 @@
                     <span class="text-km">ឈ្មោះ៖</span>
                     <span class="text-en">Name:</span>
                 </span>
-
                 <strong>{{ payment.booking.tenant.full_name }}</strong>
             </div>
 
@@ -349,7 +93,6 @@
                     <span class="text-km">លេខទូរស័ព្ទ៖</span>
                     <span class="text-en">Phone:</span>
                 </span>
-
                 <strong>{{ payment.booking.tenant.phone }}</strong>
             </div>
 
@@ -358,7 +101,6 @@
                     <span class="text-km">លេខបន្ទប់៖</span>
                     <span class="text-en">Room:</span>
                 </span>
-
                 <strong>{{ payment.booking.room.room_number }}</strong>
             </div>
 
@@ -474,7 +216,6 @@
 
         <tbody>
 
-            <!-- Room Rent -->
             <tr>
                 <td>
                     <span class="text-km">ថ្លៃជួលបន្ទប់</span>
@@ -499,23 +240,18 @@
                 </td>
             </tr>
 
-            <!-- Water -->
             <tr>
                 <td>
                     <span class="text-km">ថ្លៃទឹក</span>
                     <span class="text-en">Water</span>
-
                     <br>
-
                     <small>
                         Previous: {{ payment.water_previous }} m³
                         | Current: {{ payment.water_current }} m³
                     </small>
                 </td>
 
-                <td class="amount">
-                    {{ payment.water_usage }} m³
-                </td>
+                <td class="amount">{{ payment.water_usage }} m³</td>
 
                 <td class="amount">
                     ${{ "%.2f"|format(payment.water_rate) }}
@@ -526,23 +262,18 @@
                 </td>
             </tr>
 
-            <!-- Electricity -->
             <tr>
                 <td>
                     <span class="text-km">ថ្លៃអគ្គិសនី</span>
                     <span class="text-en">Electricity</span>
-
                     <br>
-
                     <small>
                         Previous: {{ payment.electricity_previous }} kWh
                         | Current: {{ payment.electricity_current }} kWh
                     </small>
                 </td>
 
-                <td class="amount">
-                    {{ payment.electricity_usage }} kWh
-                </td>
+                <td class="amount">{{ payment.electricity_usage }} kWh</td>
 
                 <td class="amount">
                     ${{ "%.2f"|format(payment.electricity_rate) }}
@@ -553,7 +284,6 @@
                 </td>
             </tr>
 
-            <!-- Garbage -->
             <tr>
                 <td>
                     <span class="text-km">ថ្លៃសំរាម</span>
@@ -575,20 +305,16 @@
 
     </table>
 
-    <!-- Total -->
+    <!-- Invoice Total -->
     <div class="total-section">
 
         <div class="grand-total">
-
             <span>
                 <span class="text-km">សរុបរួម</span>
                 <span class="text-en">Grand Total</span>
             </span>
 
-            <span>
-                ${{ "%.2f"|format(payment.total_amount) }}
-            </span>
-
+            <span>${{ "%.2f"|format(payment.total_amount) }}</span>
         </div>
 
     </div>
@@ -603,8 +329,191 @@
 
         {% if payment.payment_status == 'Paid' %}
             <span class="status-paid">PAID</span>
+        {% elif payment.payment_status == 'Partial' %}
+            <span class="status-partial">PARTIAL</span>
         {% else %}
             <span class="status-unpaid">NOT PAID</span>
+        {% endif %}
+
+    </div>
+
+    <!-- Payment Summary -->
+    <div class="payment-summary">
+
+        <h3>
+            <span class="text-km">សង្ខេបការបង់ប្រាក់</span>
+            <span class="text-en">Payment Summary</span>
+        </h3>
+
+        <div class="summary-grid">
+
+            <div class="summary-item">
+                <span>
+                    <span class="text-km">ចំនួនសរុប</span>
+                    <span class="text-en">Invoice Total</span>
+                </span>
+                <strong>${{ "%.2f"|format(payment.total_amount) }}</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>
+                    <span class="text-km">បានបង់រួច</span>
+                    <span class="text-en">Amount Paid</span>
+                </span>
+                <strong>${{ "%.2f"|format(payment.amount_paid) }}</strong>
+            </div>
+
+            <div class="summary-item">
+                <span>
+                    <span class="text-km">នៅសល់ត្រូវបង់</span>
+                    <span class="text-en">Remaining Balance</span>
+                </span>
+                <strong>${{ "%.2f"|format(payment.remaining_balance) }}</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Transaction History -->
+    <div class="transaction-section">
+
+        <h3>
+            <span class="text-km">ប្រវត្តិការបង់ប្រាក់</span>
+            <span class="text-en">Payment Transaction History</span>
+        </h3>
+
+        {% if payment.transactions %}
+
+        <table class="transaction-table">
+
+            <thead>
+                <tr>
+                    <th>Payment Code</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>USD Value</th>
+                    <th>Status</th>
+                    <th class="no-print">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for transaction in payment.transactions|sort(attribute='created_at', reverse=true) %}
+
+                <tr>
+
+                    <td>{{ transaction.payment_code or '-' }}</td>
+
+                    <td>
+                        {% if transaction.received_at %}
+                            {{ transaction.received_at.strftime('%d/%m/%Y %H:%M') }}
+                        {% elif transaction.created_at %}
+                            {{ transaction.created_at.strftime('%d/%m/%Y %H:%M') }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>{{ transaction.payment_method }}</td>
+
+                    <td>
+                        {{ "%.2f"|format(transaction.amount) }}
+                        {{ transaction.currency }}
+                    </td>
+
+                    <td>
+                        ${{ "%.2f"|format(transaction.amount_usd or 0) }}
+                    </td>
+
+                    <td>
+                        {% if transaction.status == 'Confirmed' %}
+                            <span class="transaction-status confirmed">CONFIRMED</span>
+                        {% elif transaction.status == 'Reversed' %}
+                            <span class="transaction-status reversed">REVERSED</span>
+                        {% else %}
+                            <span class="transaction-status pending">PENDING</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="no-print">
+
+                        {% if transaction.status == 'Pending' %}
+
+                        <form method="POST"
+                              action="{{ url_for('payments.confirm_transaction', transaction_id=transaction.transaction_id) }}"
+                              style="display:inline;">
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="payment-action-btn btn-confirm"
+                                    onclick="return confirm('Confirm this payment?')">
+                                Confirm
+                            </button>
+
+                        </form>
+
+                        {% elif transaction.status == 'Confirmed' %}
+
+                        <form method="POST"
+                              action="{{ url_for('payments.reverse_transaction', transaction_id=transaction.transaction_id) }}"
+                              style="display:inline;"
+                              onsubmit="return setReverseReason(this);">
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="reason" value="">
+
+                            <button type="submit"
+                                    class="payment-action-btn btn-reverse">
+                                Reverse
+                            </button>
+
+                        </form>
+
+                        {% else %}
+                            -
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p>No payment transactions recorded yet.</p>
+
+        {% endif %}
+
+        <!-- Record Payment Button -->
+        {% if payment.remaining_balance > 0 %}
+
+        <div class="no-print" style="margin-top:20px;">
+
+            <button type="button"
+                    class="btn-record"
+                    onclick="openPaymentModal()">
+
+                + Record Payment
+
+            </button>
+
+        </div>
+
+        {% else %}
+
+        <p class="no-print" style="margin-top:20px; color:#15803d; font-weight:600;">
+            This invoice has been fully paid.
+        </p>
+
         {% endif %}
 
     </div>
@@ -653,7 +562,170 @@
 
 </div>
 
+
+<!-- Record Payment Modal -->
+<div class="payment-modal no-print" id="paymentModal">
+
+    <div class="payment-modal-content">
+
+        <div class="payment-modal-header">
+
+            <h3>
+                <span class="text-km">កត់ត្រាការបង់ប្រាក់</span>
+                <span class="text-en">Record Payment</span>
+            </h3>
+
+            <button type="button"
+                    class="modal-close"
+                    onclick="closePaymentModal()">
+                &times;
+            </button>
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('payments.record_transaction', payment_id=payment.payment_id) }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="payment-form-group">
+
+                <label>
+                    <span class="text-km">ចំនួនប្រាក់នៅសល់</span>
+                    <span class="text-en">Remaining Balance (USD)</span>
+                </label>
+
+                <input type="text"
+                       value="${{ '%.2f'|format(payment.remaining_balance) }}"
+                       readonly>
+
+            </div>
+
+            <div class="payment-form-group">
+
+                <label>
+                    <span class="text-km">រូបិយប័ណ្ណ</span>
+                    <span class="text-en">Currency</span>
+                </label>
+
+                <select name="currency"
+                        id="paymentCurrency"
+                        onchange="updatePaymentAmount()"
+                        required>
+
+                    <option value="USD">USD ($)</option>
+                    <option value="KHR">KHR (៛)</option>
+
+                </select>
+
+            </div>
+
+            <div class="payment-form-group" id="exchangeRateGroup" style="display:none;">
+
+                <label>
+                    <span class="text-km">អត្រាប្តូរប្រាក់</span>
+                    <span class="text-en">Exchange Rate (KHR per USD)</span>
+                </label>
+
+                <input type="number"
+                       name="exchange_rate_khr"
+                       id="exchangeRate"
+                       min="1"
+                       step="1"
+                       placeholder="Example: 4000"
+                       oninput="updatePaymentAmount()">
+
+                <div class="payment-hint">
+                    1 USD = entered KHR exchange rate
+                </div>
+
+            </div>
+
+            <div class="payment-form-group">
+
+                <label>
+                    <span class="text-km">ចំនួនប្រាក់ត្រូវបង់</span>
+                    <span class="text-en">Payment Amount</span>
+                </label>
+
+                <input type="number"
+                       name="amount"
+                       id="paymentAmount"
+                       min="0.01"
+                       step="0.01"
+                       value="{{ '%.2f'|format(payment.remaining_balance) }}"
+                       required>
+
+                <div class="payment-hint">
+                    You can reduce this amount to record a partial payment.
+                </div>
+
+            </div>
+
+            <div class="payment-form-group">
+
+                <label>
+                    <span class="text-km">វិធីបង់ប្រាក់</span>
+                    <span class="text-en">Payment Method</span>
+                </label>
+
+                <select name="payment_method" required>
+
+                    <option value="">Select Payment Method</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="QR Payment">QR Payment</option>
+
+                </select>
+
+            </div>
+
+            <div class="payment-form-group">
+
+                <label>Transaction Reference (Optional)</label>
+
+                <input type="text"
+                       name="transaction_reference"
+                       placeholder="Enter transaction reference">
+
+            </div>
+
+            <div class="payment-form-group">
+
+                <label>Notes (Optional)</label>
+
+                <textarea name="notes"
+                          rows="3"
+                          placeholder="Additional payment information"></textarea>
+
+            </div>
+
+            <div class="payment-modal-actions">
+
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="closePaymentModal()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn-save">
+                    Save Payment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
 <script>
+    const remainingBalanceUSD = Number(
+        "{{ payment.remaining_balance }}"
+    );
+
     function changeLanguage() {
         const language = document.getElementById("language").value;
 
@@ -665,6 +737,67 @@
             element.hidden = language === "km";
         });
     }
+
+    function openPaymentModal() {
+        document.getElementById("paymentModal").classList.add("show");
+        updatePaymentAmount();
+    }
+
+    function closePaymentModal() {
+        document.getElementById("paymentModal").classList.remove("show");
+    }
+
+    function updatePaymentAmount() {
+        const currency = document.getElementById("paymentCurrency").value;
+        const amountInput = document.getElementById("paymentAmount");
+        const exchangeGroup = document.getElementById("exchangeRateGroup");
+        const exchangeInput = document.getElementById("exchangeRate");
+
+        if (currency === "USD") {
+            exchangeGroup.style.display = "none";
+            exchangeInput.required = false;
+
+            amountInput.step = "0.01";
+            amountInput.value = remainingBalanceUSD.toFixed(2);
+
+        } else {
+            exchangeGroup.style.display = "block";
+            exchangeInput.required = true;
+
+            amountInput.step = "1";
+
+            const rate = Number(exchangeInput.value);
+
+            if (rate > 0) {
+                amountInput.value = Math.round(
+                    remainingBalanceUSD * rate
+                );
+            } else {
+                amountInput.value = "";
+            }
+        }
+    }
+
+    function setReverseReason(form) {
+        const reason = prompt(
+            "Please enter the reason for reversing this payment:"
+        );
+
+        if (reason === null || reason.trim() === "") {
+            alert("A reversal reason is required.");
+            return false;
+        }
+
+        form.querySelector('input[name="reason"]').value = reason.trim();
+
+        return confirm("Are you sure you want to reverse this payment?");
+    }
+
+    document.getElementById("paymentModal").addEventListener("click", function(event) {
+        if (event.target === this) {
+            closePaymentModal();
+        }
+    });
 
     changeLanguage();
 </script>
