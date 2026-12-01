@@ -1,0 +1,528 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customize Invoice Template{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/invoice_customize.css') }}">
+
+<div class="container-fluid invoice-customize-page">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Customize Invoice</h2>
+            <p class="text-muted mb-0">
+                Customize your invoice design and see changes instantly.
+            </p>
+        </div>
+
+        <a href="{{ url_for('invoices.invoice_templates') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Templates
+        </a>
+    </div>
+
+    <form id="invoiceCustomizeForm"
+          enctype="multipart/form-data">
+
+        <input type="hidden"
+               id="designKey"
+               name="design_key"
+               value="{{ design_key|default('modern') }}">
+
+        <!-- MOBILE VIEW SWITCHER -->
+        <div class="mobile-preview-switch d-lg-none mb-3">
+            <div class="btn-group w-100" role="group">
+
+                <button type="button"
+                        class="btn btn-primary active"
+                        id="mobileEditButton">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-primary"
+                        id="mobilePreviewButton">
+                    <i class="bi bi-eye me-1"></i>
+                    Preview
+                </button>
+
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- LEFT: CUSTOMIZATION SETTINGS -->
+            <div class="col-xl-4 col-lg-5 invoice-editor-column"
+                 id="invoiceEditorColumn">
+
+                <div class="customize-panel">
+
+                    <!-- TEMPLATE INFORMATION -->
+                    <div class="customize-section">
+
+                        <h5>
+                            <i class="bi bi-file-earmark-text me-2"></i>
+                            Template Information
+                        </h5>
+
+                        <div class="mb-3">
+                            <label for="templateName" class="form-label">
+                                Template Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control live-input"
+                                   id="templateName"
+                                   name="template_name"
+                                   value="My Invoice Template"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <!-- BUSINESS INFORMATION -->
+                    <div class="customize-section">
+
+                        <h5>
+                            <i class="bi bi-building me-2"></i>
+                            Business Information
+                        </h5>
+
+                        <div class="mb-3">
+                            <label for="businessName" class="form-label">
+                                Business Name
+                            </label>
+
+                            <input type="text"
+                                   class="form-control live-input"
+                                   id="businessName"
+                                   name="business_name"
+                                   placeholder="Enter business name">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="businessAddress" class="form-label">
+                                Business Address
+                            </label>
+
+                            <textarea class="form-control live-input"
+                                      id="businessAddress"
+                                      name="business_address"
+                                      rows="2"
+                                      placeholder="Enter business address"></textarea>
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="businessPhone" class="form-label">
+                                    Phone Number
+                                </label>
+
+                                <input type="text"
+                                       class="form-control live-input"
+                                       id="businessPhone"
+                                       name="business_phone"
+                                       placeholder="012 345 678">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="businessEmail" class="form-label">
+                                    Email
+                                </label>
+
+                                <input type="email"
+                                       class="form-control live-input"
+                                       id="businessEmail"
+                                       name="business_email"
+                                       placeholder="example@email.com">
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3">
+                            <label for="businessLogo" class="form-label">
+                                Business Logo
+                            </label>
+
+                            <input type="file"
+                                   class="form-control"
+                                   id="businessLogo"
+                                   name="logo"
+                                   accept="image/png,image/jpeg,image/webp">
+
+                            <div class="form-text">
+                                Recommended: PNG or JPG image.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- DESIGN SETTINGS -->
+                    <div class="customize-section">
+
+                        <h5>
+                            <i class="bi bi-palette me-2"></i>
+                            Design Settings
+                        </h5>
+
+                        <div class="mb-3">
+                            <label for="primaryColor" class="form-label">
+                                Primary Color
+                            </label>
+
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="color"
+                                       class="form-control form-control-color"
+                                       id="primaryColor"
+                                       name="primary_color"
+                                       value="#800000">
+
+                                <span id="colorValue">#800000</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="invoiceLanguage" class="form-label">
+                                Invoice Language
+                            </label>
+
+                            <select class="form-select live-input"
+                                    id="invoiceLanguage"
+                                    name="language">
+                                <option value="en">English</option>
+                                <option value="km">Khmer</option>
+                                <option value="both">English + Khmer</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="footerText" class="form-label">
+                                Footer Message
+                            </label>
+
+                            <textarea class="form-control live-input"
+                                      id="footerText"
+                                      name="footer_text"
+                                      rows="2">Thank you for choosing us.</textarea>
+                        </div>
+
+                    </div>
+
+                    <!-- PAYMENT QR CODES -->
+                    <div class="customize-section">
+
+                        <h5>
+                            <i class="bi bi-qr-code me-2"></i>
+                            Payment QR Codes
+                        </h5>
+
+                        <p class="text-muted small">
+                            Upload separate QR codes for USD and KHR payments.
+                        </p>
+
+                        <!-- USD QR -->
+                        <div class="qr-upload-card mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                <label class="form-label fw-semibold mb-0">
+                                    USD Payment QR Code
+                                </label>
+
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input live-toggle"
+                                           type="checkbox"
+                                           id="showUsdQr"
+                                           name="show_usd_qr"
+                                           value="1"
+                                           checked>
+
+                                    <label class="form-check-label small"
+                                           for="showUsdQr">
+                                        Show
+                                    </label>
+                                </div>
+
+                            </div>
+
+                            <input type="file"
+                                   class="form-control qr-file-input"
+                                   id="usdQrCode"
+                                   name="usd_qr_code"
+                                   accept="image/png,image/jpeg,image/webp">
+
+                            <div class="qr-preview-container mt-3"
+                                 id="usdQrPreviewContainer">
+
+                                <img id="usdQrPreview"
+                                     class="qr-preview-image"
+                                     alt="USD Payment QR Code Preview"
+                                     hidden>
+
+                                <span class="qr-empty-text"
+                                      id="usdQrEmpty">
+                                    <i class="bi bi-qr-code fs-2"></i>
+                                    <span>No USD QR code uploaded</span>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- KHR QR -->
+                        <div class="qr-upload-card">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                <label class="form-label fw-semibold mb-0">
+                                    KHR Payment QR Code
+                                </label>
+
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input live-toggle"
+                                           type="checkbox"
+                                           id="showKhrQr"
+                                           name="show_khr_qr"
+                                           value="1"
+                                           checked>
+
+                                    <label class="form-check-label small"
+                                           for="showKhrQr">
+                                        Show
+                                    </label>
+                                </div>
+
+                            </div>
+
+                            <input type="file"
+                                   class="form-control qr-file-input"
+                                   id="khrQrCode"
+                                   name="khr_qr_code"
+                                   accept="image/png,image/jpeg,image/webp">
+
+                            <div class="qr-preview-container mt-3"
+                                 id="khrQrPreviewContainer">
+
+                                <img id="khrQrPreview"
+                                     class="qr-preview-image"
+                                     alt="KHR Payment QR Code Preview"
+                                     hidden>
+
+                                <span class="qr-empty-text"
+                                      id="khrQrEmpty">
+                                    <i class="bi bi-qr-code fs-2"></i>
+                                    <span>No KHR QR code uploaded</span>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- INVOICE INFORMATION -->
+                    <div class="customize-section">
+
+                        <h5>
+                            <i class="bi bi-eye me-2"></i>
+                            Invoice Information
+                        </h5>
+
+                        <p class="text-muted small">
+                            Choose which information appears on the invoice.
+                        </p>
+
+                        <div class="visible-field-list">
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showTenantPhone"
+                                       name="show_tenant_phone"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showTenantPhone">
+                                    Tenant Phone Number
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showTenantAddress"
+                                       name="show_tenant_address"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showTenantAddress">
+                                    Tenant Address
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showRoomNumber"
+                                       name="show_room_number"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showRoomNumber">
+                                    Room Number
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showPaymentStatus"
+                                       name="show_payment_status"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showPaymentStatus">
+                                    Payment Status
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showPaidAmount"
+                                       name="show_paid_amount"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showPaidAmount">
+                                    Paid Amount
+                                </label>
+                            </div>
+
+                            <div class="form-check">
+                                <input class="form-check-input live-toggle"
+                                       type="checkbox"
+                                       id="showBalance"
+                                       name="show_balance"
+                                       value="1"
+                                       checked>
+                                <label class="form-check-label"
+                                       for="showBalance">
+                                    Remaining Balance
+                                </label>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT: ACTUAL LIVE PREVIEW -->
+            <div class="col-xl-8 col-lg-7 invoice-preview-column"
+                 id="invoicePreviewColumn">
+
+                <div class="invoice-preview-panel">
+
+                    <div class="preview-toolbar">
+
+                        <div>
+                            <h5 class="mb-1">Live Preview</h5>
+
+                            <span class="text-muted small"
+                                  id="previewDesignName">
+                                Modern Invoice Design
+                            </span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary btn-sm d-lg-none"
+                                    id="backToEditButton">
+                                <i class="bi bi-arrow-left me-1"></i>
+                                Back to Edit
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary btn-sm"
+                                    id="printInvoicePreviewButton">
+                                <i class="bi bi-printer me-1"></i>
+                                Print Preview
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ACTUAL SELECTED INVOICE DESIGN -->
+                    <div class="invoice-live-frame-wrapper"
+                         id="invoiceLivePreview">
+
+                        <iframe
+                            id="invoiceDesignFrame"
+                            title="Selected Invoice Design Live Preview"
+                            src="{{ url_for('invoices.preview_template', design_key=design_key|default('modern')) }}"
+                            class="invoice-design-frame"
+                            loading="eager">
+                        </iframe>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SAVE ACTIONS -->
+        <div class="customize-save-actions mt-4">
+
+            <div>
+                <span class="text-muted small">
+                    Remember to save your changes.
+                </span>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        id="resetCustomizeButton">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Reset
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-primary"
+                        id="saveTemplateButton">
+                    <i class="bi bi-save me-1"></i>
+                    Save Template
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="saveDefaultTemplateButton">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save as Default
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/invoice_customize.js') }}"></script>
+
+{% endblock %}

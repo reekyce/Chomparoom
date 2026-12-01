@@ -22,12 +22,20 @@ def create_app():
     @app.context_processor
     def inject_navbar_notifications():
         from flask_login import current_user
+
         if not current_user.is_authenticated:
-            return {"navbar_notifications": [], "navbar_unread_count": 0}
+            return {
+                "navbar_notifications": [],
+                "navbar_unread_count": 0
+            }
+
         from app.models.notification import Notification
+
         unread_count = Notification.query.filter_by(
-            user_id=current_user.user_id, is_read=False
+            user_id=current_user.user_id,
+            is_read=False
         ).count()
+
         latest_notifications = (
             Notification.query
             .filter_by(user_id=current_user.user_id)
@@ -35,6 +43,7 @@ def create_app():
             .limit(5)
             .all()
         )
+
         return {
             "navbar_notifications": latest_notifications,
             "navbar_unread_count": unread_count,
@@ -56,6 +65,9 @@ def create_app():
     from app.routes.utility_routes import utility_bp
     from app.routes.payment_routes import payment_bp
     from app.routes.notifications_routes import notification_bp
+    from app.routes.invoices_routes import invoice_bp
+    from app.models.invoice_template import InvoiceTemplate
+    from app.models.invoice_snapshot import InvoiceSnapshot
 
     # Register blueprints
     app.register_blueprint(users_bp)
@@ -68,6 +80,7 @@ def create_app():
     app.register_blueprint(utility_bp)
     app.register_blueprint(payment_bp)
     app.register_blueprint(notification_bp)
+    app.register_blueprint(invoice_bp)
 
     # Homepage
     @app.route("/")

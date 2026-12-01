@@ -10,11 +10,54 @@
         <div>
             <h2 class="fw-bold mb-1">Utility Management</h2>
             <p class="text-muted mb-0">
-                Manage water and electricity prices.
+                Manage water, electricity and garbage prices.
             </p>
         </div>
+
         <i class="bi bi-lightning-charge fs-1 text-warning"></i>
     </div>
+
+    <!-- Admin Operator Selection -->
+    {% if current_user.is_admin() %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <form method="GET"
+                  action="{{ url_for('utilities.utility_management') }}">
+
+                <label class="form-label fw-semibold">
+                    Select Operator
+                </label>
+
+                <div class="row align-items-end">
+                    <div class="col-md-6">
+                        <select
+                            name="operator_id"
+                            class="form-select"
+                            required
+                            onchange="this.form.submit()">
+
+                            <option value="">Select Operator</option>
+
+                            {% for operator in operators %}
+                            <option
+                                value="{{ operator.user_id }}"
+                                {% if selected_operator_id == operator.user_id %}
+                                selected
+                                {% endif %}>
+                                {{ operator.full_name or operator.username }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+
+    {% if selected_operator_id %}
 
     <!-- Current Utility Prices -->
     <div class="row g-4 mb-4">
@@ -23,9 +66,11 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
+
                     <div class="d-flex justify-content-between">
                         <div>
                             <p class="text-muted mb-2">Water Price</p>
+
                             <h2 class="fw-bold mb-1">
                                 {% if latest_rates.Water %}
                                     ${{ "%.2f"|format(latest_rates.Water.price_per_unit) }}
@@ -33,8 +78,10 @@
                                     $0.00
                                 {% endif %}
                             </h2>
+
                             <span class="text-muted">Per m³</span>
                         </div>
+
                         <div class="rounded-circle bg-info bg-opacity-10 p-3">
                             <i class="bi bi-droplet-fill fs-2 text-info"></i>
                         </div>
@@ -50,17 +97,21 @@
                             No water price configured yet.
                         {% endif %}
                     </small>
+
                 </div>
             </div>
         </div>
+
 
         <!-- Electricity -->
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
+
                     <div class="d-flex justify-content-between">
                         <div>
                             <p class="text-muted mb-2">Electricity Price</p>
+
                             <h2 class="fw-bold mb-1">
                                 {% if latest_rates.Electricity %}
                                     ${{ "%.2f"|format(latest_rates.Electricity.price_per_unit) }}
@@ -68,8 +119,10 @@
                                     $0.00
                                 {% endif %}
                             </h2>
+
                             <span class="text-muted">Per kWh</span>
                         </div>
+
                         <div class="rounded-circle bg-warning bg-opacity-10 p-3">
                             <i class="bi bi-lightning-fill fs-2 text-warning"></i>
                         </div>
@@ -85,17 +138,21 @@
                             No electricity price configured yet.
                         {% endif %}
                     </small>
+
                 </div>
             </div>
         </div>
+
 
         <!-- Garbage -->
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body p-4">
+
                     <div class="d-flex justify-content-between">
                         <div>
                             <p class="text-muted mb-2">Garbage Price</p>
+
                             <h2 class="fw-bold mb-1">
                                 {% if latest_rates.Garbage %}
                                     ${{ "%.2f"|format(latest_rates.Garbage.price_per_unit) }}
@@ -103,7 +160,10 @@
                                     $1.00
                                 {% endif %}
                             </h2>
-                            <span class="text-muted">Per Room / Month</span>
+
+                            <span class="text-muted">
+                                Per Room / Month
+                            </span>
                         </div>
 
                         <div class="rounded-circle bg-secondary bg-opacity-10 p-3">
@@ -121,15 +181,17 @@
                             No garbage price configured yet.
                         {% endif %}
                     </small>
+
                 </div>
             </div>
         </div>
 
     </div>
 
-    <!-- Update Prices -->
 
+    <!-- Update Prices -->
     <div class="card border-0 shadow-sm mb-4">
+
         <div class="card-header bg-transparent py-3">
             <h5 class="fw-bold mb-0">
                 <i class="bi bi-pencil-square me-2"></i>
@@ -139,13 +201,24 @@
 
         <div class="card-body p-4">
 
-            <form method="POST" action="{{ url_for('utilities.utility_management') }}">
+            <form method="POST"
+                  action="{{ url_for('utilities.utility_management') }}">
 
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}">
+
+                {% if current_user.is_admin() %}
+                <input
+                    type="hidden"
+                    name="operator_id"
+                    value="{{ selected_operator_id }}">
+                {% endif %}
 
                 <div class="row g-4">
 
-                    <!-- Water Price -->
+                    <!-- Water -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
                             Water Price ($ / m³)
@@ -164,12 +237,12 @@
                                 min="0.01"
                                 placeholder="Enter water price"
                                 value="{{ latest_rates.Water.price_per_unit if latest_rates.Water else '' }}"
-                                required
-                            >
+                                required>
                         </div>
                     </div>
 
-                    <!-- Electricity Price -->
+
+                    <!-- Electricity -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
                             Electricity Price ($ / kWh)
@@ -188,12 +261,12 @@
                                 min="0.01"
                                 placeholder="Enter electricity price"
                                 value="{{ latest_rates.Electricity.price_per_unit if latest_rates.Electricity else '' }}"
-                                required
-                            >
+                                required>
                         </div>
                     </div>
 
-                    <!-- Garbage Price -->
+
+                    <!-- Garbage -->
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">
                             Garbage Price ($ / Room / Month)
@@ -212,8 +285,7 @@
                                 min="0.01"
                                 placeholder="Enter garbage price"
                                 value="{{ latest_rates.Garbage.price_per_unit if latest_rates.Garbage else '1.00' }}"
-                                required
-                            >
+                                required>
                         </div>
                     </div>
 
@@ -233,10 +305,9 @@
     </div>
 
 
-    <!-- Rate History -->
-
-<!-- Utility Price History -->
+    <!-- Utility Price History -->
     <div class="card border-0 shadow-sm">
+
         <div class="card-header bg-transparent py-3">
             <h5 class="fw-bold mb-0">
                 <i class="bi bi-clock-history me-2"></i>
@@ -245,6 +316,7 @@
         </div>
 
         <div class="card-body p-0">
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
 
@@ -262,7 +334,10 @@
                     <tbody>
                         {% for rate in rate_history %}
                         <tr>
-                            <td class="px-4">{{ loop.index }}</td>
+
+                            <td class="px-4">
+                                {{ loop.index }}
+                            </td>
 
                             <td>
                                 {% if rate.utility_type == "Water" %}
@@ -291,6 +366,7 @@
                             <td class="text-muted">
                                 {{ rate.created_at.strftime('%d %b %Y %H:%M') }}
                             </td>
+
                         </tr>
 
                         {% else %}
@@ -305,9 +381,23 @@
 
                 </table>
             </div>
+
         </div>
     </div>
 
+    {% else %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-person-circle fs-1 text-muted"></i>
+            <h5 class="fw-bold mt-3">Select an Operator</h5>
+            <p class="text-muted mb-0">
+                Select an Operator to view and manage utility prices.
+            </p>
+        </div>
+    </div>
+
+    {% endif %}
 
 </div>
 

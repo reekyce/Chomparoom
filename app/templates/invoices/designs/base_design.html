@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Invoice {{ invoice.get('invoice_number', '') }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            font-family: Arial, sans-serif;
+            color: #333333;
+        }
+
+        /* ==========================================
+           A4 INVOICE PAGE
+        ========================================== */
+
+        .invoice {
+            --invoice-primary: #800020;
+
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0;
+            padding: 15mm;
+            background: #ffffff;
+            position: relative;
+            box-sizing: border-box;
+            overflow-wrap: break-word;
+        }
+
+        /* ==========================================
+           COMMON INVOICE ELEMENTS
+        ========================================== */
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .business-name {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .business-info,
+        .invoice-info {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #666666;
+        }
+
+        .logo {
+            max-width: 130px;
+            max-height: 75px;
+            object-fit: contain;
+            margin-bottom: 12px;
+        }
+
+        .invoice-title {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 0 0 10px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .details p {
+            margin: 5px 0;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            text-align: left;
+            padding: 11px 10px;
+            font-size: 12px;
+        }
+
+        td {
+            padding: 12px 10px;
+            font-size: 13px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .totals {
+            width: 330px;
+            max-width: 100%;
+            margin: 22px 0 0 auto;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 7px 0;
+            font-size: 13px;
+        }
+
+        .grand-total {
+            font-size: 19px;
+            font-weight: bold;
+            border-top: 2px solid #333333;
+            padding-top: 13px;
+            margin-top: 10px;
+        }
+
+        .footer {
+            margin-top: 45px;
+            padding-top: 18px;
+            border-top: 1px solid #dddddd;
+            text-align: center;
+            font-size: 12px;
+            color: #777777;
+        }
+
+        .notes {
+            margin-top: 25px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        /* ==========================================
+           SCREEN PREVIEW
+        ========================================== */
+
+        @media screen {
+            html,
+            body {
+                width: 210mm;
+                min-height: 297mm;
+                background: #ffffff;
+            }
+
+            .invoice {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+
+        /* ==========================================
+           PRINT / A4
+        ========================================== */
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            html,
+            body {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+
+            .invoice {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 0;
+                padding: 15mm;
+                box-shadow: none !important;
+                overflow: visible;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+
+    {% block custom_style %}{% endblock %}
+</head>
+
+<body>
+
+<div class="invoice" id="invoiceDocument">
+
+    {% block invoice_content %}{% endblock %}
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const invoice = document.getElementById("invoiceDocument");
+
+    if (!invoice) return;
+
+    function setText(selector, value) {
+        if (value === undefined || value === null) return;
+
+        invoice.querySelectorAll(selector).forEach(function (element) {
+            element.textContent = value;
+        });
+    }
+
+    function setImage(selector, value) {
+        invoice.querySelectorAll(selector).forEach(function (element) {
+            if (value) {
+                element.src = value;
+                element.style.display = "";
+            } else {
+                element.removeAttribute("src");
+                element.style.display = "none";
+            }
+        });
+    }
+
+    function setVisibility(selector, visible) {
+        invoice.querySelectorAll(selector).forEach(function (element) {
+            element.style.display = visible ? "" : "none";
+        });
+    }
+
+    function applyPrimaryColor(color) {
+        if (!color) return;
+
+        invoice.style.setProperty("--invoice-primary", color);
+    }
+
+    function applyCustomization(data) {
+        if (!data || typeof data !== "object") return;
+
+        // Business information
+        setText('[data-preview="business-name"]', data.businessName);
+        setText('[data-preview="business-address"]', data.businessAddress);
+        setText('[data-preview="business-phone"]', data.businessPhone);
+        setText('[data-preview="business-email"]', data.businessEmail);
+        setText('[data-preview="footer"]', data.footerText);
+
+        // Business logo
+        if (data.logo !== undefined) {
+            setImage('[data-preview="business-logo"]', data.logo);
+        }
+
+        // Primary color
+        applyPrimaryColor(data.primaryColor);
+
+        // Tenant information
+        setVisibility(
+            '[data-preview="tenant-phone"]',
+            data.showTenantPhone !== false
+        );
+
+        setVisibility(
+            '[data-preview="tenant-address"]',
+            data.showTenantAddress !== false
+        );
+
+        setVisibility(
+            '[data-preview="room-number"]',
+            data.showRoomNumber !== false
+        );
+
+        // Payment information
+        setVisibility(
+            '[data-preview="payment-status"]',
+            data.showPaymentStatus !== false
+        );
+
+        setVisibility(
+            '[data-preview="paid-amount"]',
+            data.showPaidAmount !== false
+        );
+
+        setVisibility(
+            '[data-preview="balance"]',
+            data.showBalance !== false
+        );
+
+        // USD QR code
+        if (data.usdQrUrl !== undefined) {
+            setImage('[data-preview="usd-qr"]', data.usdQrUrl);
+        }
+
+        setVisibility(
+            '[data-preview="usd-qr-block"]',
+            data.showUsdQr === true && Boolean(data.usdQrUrl)
+        );
+
+        // KHR QR code
+        if (data.khrQrUrl !== undefined) {
+            setImage('[data-preview="khr-qr"]', data.khrQrUrl);
+        }
+
+        setVisibility(
+            '[data-preview="khr-qr-block"]',
+            data.showKhrQr === true && Boolean(data.khrQrUrl)
+        );
+
+        // QR account information
+        setText('[data-preview="usd-account-name"]', data.usdAccountName);
+        setText('[data-preview="usd-bank-name"]', data.usdBankName);
+
+        setText('[data-preview="khr-account-name"]', data.khrAccountName);
+        setText('[data-preview="khr-bank-name"]', data.khrBankName);
+
+        // Language is available for design-specific translation.
+        if (data.language) {
+            invoice.dataset.invoiceLanguage = data.language;
+        }
+    }
+
+    // Receive customization messages from the parent page.
+    window.addEventListener("message", function (event) {
+
+        if (event.origin !== window.location.origin) return;
+
+        const message = event.data;
+
+        if (!message || typeof message !== "object") return;
+
+        if (message.type === "invoice-customize-update") {
+            applyCustomization(message.data);
+        }
+
+        if (message.type === "invoice-preview-refresh") {
+            invoice.offsetHeight;
+        }
+    });
+
+    // Tell the parent that this invoice is ready.
+    function notifyPreviewReady() {
+
+        if (window.parent !== window) {
+            window.parent.postMessage(
+                {
+                    type: "invoice-preview-ready"
+                },
+                window.location.origin
+            );
+        }
+    }
+
+    if (document.readyState === "complete") {
+        notifyPreviewReady();
+    } else {
+        window.addEventListener("load", notifyPreviewReady, {
+            once: true
+        });
+    }
+
+})();
+</script>
+
+</body>
+</html>

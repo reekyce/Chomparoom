@@ -1,0 +1,281 @@
+
+/* =========================================
+   INVOICE TEMPLATE SELECTION PAGE
+========================================= */
+
+.invoice-template-page {
+    padding: 24px;
+}
+
+.invoice-template-page .page-header h2 {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--bs-body-color);
+}
+
+.invoice-template-page .page-header p {
+    font-size: 14px;
+}
+
+/* =========================================
+   TEMPLATE CARDS
+========================================= */
+
+.template-card {
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: var(--bs-card-bg);
+}
+
+.template-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+}
+
+.template-card .card-body {
+    padding: 18px;
+}
+
+.template-card h5 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.template-card p {
+    min-height: 42px;
+    line-height: 1.5;
+}
+
+.template-card .btn {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 12px;
+    border-radius: 7px;
+}
+
+/* =========================================
+   TEMPLATE PREVIEW
+========================================= */
+
+.template-preview {
+    width: 100%;
+    aspect-ratio: 1 / 1.12;
+    padding: 22px;
+    background: #ffffff;
+    overflow: hidden;
+    position: relative;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.preview-logo {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.preview-invoice {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.preview-line {
+    width: 100%;
+    height: 3px;
+    margin-bottom: 20px;
+}
+
+.preview-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.preview-details div {
+    width: 42%;
+    height: 35px;
+    background: #eeeeee;
+    border-radius: 3px;
+}
+
+.preview-table {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.preview-table div {
+    height: 15px;
+    background: #eeeeee;
+    border-radius: 2px;
+}
+
+.preview-table div:first-child {
+    height: 20px;
+}
+
+.preview-total {
+    width: 40%;
+    height: 25px;
+    margin: 22px 0 0 auto;
+    border-radius: 3px;
+}
+
+/* =========================================
+   MODERN DESIGN
+========================================= */
+
+.modern-preview {
+    border-top: 5px solid #800000;
+}
+
+.modern-preview .preview-logo {
+    color: #800000;
+}
+
+.modern-preview .preview-invoice {
+    color: #800000;
+}
+
+.modern-preview .preview-line {
+    background: #800000;
+}
+
+.modern-preview .preview-table div:first-child {
+    background: #800000;
+}
+
+.modern-preview .preview-total {
+    background: #800000;
+}
+
+/* =========================================
+   CLASSIC DESIGN
+========================================= */
+
+.classic-preview {
+    border-top: 5px solid #19365b;
+}
+
+.classic-preview .preview-logo {
+    color: #19365b;
+}
+
+.classic-preview .preview-invoice {
+    color: #19365b;
+}
+
+.classic-preview .preview-line {
+    background: #19365b;
+}
+
+.classic-preview .preview-table div:first-child {
+    background: #19365b;
+}
+
+.classic-preview .preview-total {
+    background: #19365b;
+}
+
+/* =========================================
+   MINIMAL DESIGN
+========================================= */
+
+.minimal-preview {
+    border-top: 5px solid #222222;
+}
+
+.minimal-preview .preview-logo {
+    color: #222222;
+}
+
+.minimal-preview .preview-invoice {
+    color: #222222;
+}
+
+.minimal-preview .preview-line {
+    background: #222222;
+}
+
+.minimal-preview .preview-table div:first-child {
+    background: #222222;
+}
+
+.minimal-preview .preview-total {
+    background: #222222;
+}
+
+/* =========================================
+   PREMIUM DESIGN
+========================================= */
+
+.premium-preview {
+    border-top: 5px solid #b08d57;
+    background: #fffdf8;
+}
+
+.premium-preview .preview-logo {
+    color: #98743d;
+}
+
+.premium-preview .preview-invoice {
+    color: #98743d;
+}
+
+.premium-preview .preview-line {
+    background: #b08d57;
+}
+
+.premium-preview .preview-table div:first-child {
+    background: #b08d57;
+}
+
+.premium-preview .preview-total {
+    background: #b08d57;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+#templateActionModal .modal-content {
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#templateActionModal .modal-header {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+#templateActionModal .modal-footer {
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+    .invoice-template-page {
+        padding: 14px;
+    }
+
+    .invoice-template-page .page-header h2 {
+        font-size: 21px;
+    }
+
+    .template-preview {
+        aspect-ratio: 1 / 0.85;
+    }
+}

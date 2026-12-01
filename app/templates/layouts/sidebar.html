@@ -49,6 +49,13 @@
             <span data-i18n="sidebar.payments">Payment Management</span>
         </a>
 
+        <!-- INVOICE TEMPLATE -->
+        <a href="{{ url_for('invoices.invoice_templates') }}"
+           class="sidebar-link {% if request.endpoint in ['invoice_templates.list_invoice_templates', 'invoice_templates.add_invoice_template', 'invoice_templates.edit_invoice_template'] %}active{% endif %}">
+            <i class="bi bi-file-earmark-text"></i>
+            <span data-i18n="sidebar.invoice_templates">Invoice Templates</span>
+        </a>
+
         <!-- UTILITIES -->
         <a href="{{ url_for('utilities.utility_management') }}"
            class="sidebar-link {% if request.endpoint in ['utilities.utility_management'] %}active{% endif %}">

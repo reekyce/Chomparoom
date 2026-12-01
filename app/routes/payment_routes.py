@@ -496,7 +496,9 @@ def create_payment():
                 booking
             )
 
-            invoice_number = generate_invoice_number()
+            invoice_number = generate_invoice_number(
+                booking.created_by
+            )
 
             payment = Payment(
                 invoice_number=invoice_number,

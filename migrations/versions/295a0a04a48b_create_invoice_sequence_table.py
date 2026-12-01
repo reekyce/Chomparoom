@@ -9,37 +9,37 @@ from alembic import op
 import sqlalchemy as sa
 
 
-revision = '295a0a04a48b'
-down_revision = 'ee2e4ab12839'
+revision = "295a0a04a48b"
+down_revision = "ee2e4ab12839"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
     op.create_table(
-        'invoice_sequences',
+        "invoice_sequences",
 
         sa.Column(
-            'sequence_id',
+            "sequence_id",
             sa.Integer(),
             primary_key=True
         ),
 
         sa.Column(
-            'year',
+            "year",
             sa.Integer(),
             nullable=False,
             unique=True
         ),
 
         sa.Column(
-            'last_number',
+            "last_number",
             sa.Integer(),
             nullable=False,
-            server_default='0'
+            server_default="0"
         )
     )
 
 
 def downgrade():
-    op.drop_table('invoice_sequences')
+    op.drop_table("invoice_sequences")

@@ -29,7 +29,10 @@ class Payment(db.Model):
         ),
     )
 
-    payment_id = db.Column(db.Integer, primary_key=True)
+    payment_id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
 
     invoice_number = db.Column(
         db.String(30),
@@ -48,9 +51,20 @@ class Payment(db.Model):
         default=date.today
     )
 
-    due_date = db.Column(db.Date, nullable=True)
-    period_start = db.Column(db.Date, nullable=True)
-    period_end = db.Column(db.Date, nullable=True)
+    due_date = db.Column(
+        db.Date,
+        nullable=True
+    )
+
+    period_start = db.Column(
+        db.Date,
+        nullable=True
+    )
+
+    period_end = db.Column(
+        db.Date,
+        nullable=True
+    )
 
     # ROOM RENT
     room_rent = db.Column(
@@ -164,6 +178,21 @@ class Payment(db.Model):
         nullable=True
     )
 
+    # INVOICE STATUS
+    # Draft, Issued
+    invoice_status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="Draft",
+        server_default="Draft",
+        index=True
+    )
+
+    issued_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
     # INVOICE COMPLETION
     is_completed = db.Column(
         db.Boolean,
@@ -202,7 +231,10 @@ class Payment(db.Model):
     # BOOKING RELATIONSHIP
     booking = db.relationship(
         "Booking",
-        backref=db.backref("payments", lazy=True)
+        backref=db.backref(
+            "payments",
+            lazy=True
+        )
     )
 
     # PAYMENT TRANSACTIONS
@@ -210,6 +242,14 @@ class Payment(db.Model):
         "PaymentTransaction",
         back_populates="invoice",
         lazy="select",
+        cascade="save-update, merge"
+    )
+
+    # INVOICE SNAPSHOT
+    invoice_snapshot = db.relationship(
+        "InvoiceSnapshot",
+        back_populates="payment",
+        uselist=False,
         cascade="save-update, merge"
     )
 

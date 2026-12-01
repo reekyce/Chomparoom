@@ -16,7 +16,18 @@ depends_on = None
 
 
 def upgrade():
-    # Add individual completion status to invoices only.
+    # Add invoice status
+    op.add_column(
+        "payments",
+        sa.Column(
+            "invoice_status",
+            sa.String(length=20),
+            nullable=False,
+            server_default="Draft"
+        )
+    )
+
+    # Add individual completion status
     op.add_column(
         "payments",
         sa.Column(
@@ -41,7 +52,5 @@ def downgrade():
         table_name="payments"
     )
 
-    op.drop_column(
-        "payments",
-        "is_completed"
-    )
+    op.drop_column("payments", "is_completed")
+    op.drop_column("payments", "invoice_status")

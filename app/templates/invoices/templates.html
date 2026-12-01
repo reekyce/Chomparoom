@@ -1,0 +1,429 @@
+
+{% extends "base.html" %}
+
+{% block title %}Invoice Templates{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid invoice-template-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header mb-4">
+        <div>
+            <h2>Invoice Templates</h2>
+            <p class="text-muted mb-0">
+                Choose an invoice design for your rental business.
+                Preview it, customize it, or save it as a template.
+            </p>
+        </div>
+    </div>
+
+    <!-- INFORMATION -->
+    <div class="alert alert-light border mb-4">
+        <i class="bi bi-info-circle me-2"></i>
+        Select an invoice design to get started.
+    </div>
+
+    <!-- AVAILABLE DESIGNS -->
+    {% set designs = [
+        {
+            "key": "modern",
+            "name": "Modern",
+            "description": "A clean and modern design with maroon accents.",
+            "badge": "Popular"
+        },
+        {
+            "key": "classic",
+            "name": "Classic",
+            "description": "A formal business design with navy accents.",
+            "badge": ""
+        },
+        {
+            "key": "minimal",
+            "name": "Minimal",
+            "description": "A simple black-and-white design and clean layout.",
+            "badge": ""
+        },
+        {
+            "key": "premium",
+            "name": "Premium",
+            "description": "An elegant design with luxury gold accents.",
+            "badge": ""
+        }
+    ] %}
+
+    <!-- TEMPLATE CARDS -->
+    <div class="row g-4">
+
+        {% for design in designs %}
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card template-card h-100">
+
+                <!-- ACTUAL INVOICE PREVIEW -->
+                <div class="template-preview-frame">
+
+                    <iframe
+                        src="{{ url_for('invoices.preview_template', design_key=design.key) }}"
+                        title="{{ design.name }} Invoice Preview"
+                        loading="lazy"
+                        class="template-preview-iframe">
+                    </iframe>
+
+                </div>
+
+                <!-- CARD CONTENT -->
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+
+                        <h5 class="mb-0">
+                            {{ design.name }}
+                        </h5>
+
+                        {% if design.badge %}
+                            <span class="badge bg-success">
+                                {{ design.badge }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <p class="text-muted small mb-3">
+                        {{ design.description }}
+                    </p>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="template-actions">
+
+                        <a
+                            href="{{ url_for('invoices.preview_template', design_key=design.key) }}"
+                            target="_blank"
+                            class="btn btn-outline-secondary w-100">
+
+                            <i class="bi bi-eye me-1"></i>
+                            Preview
+
+                        </a>
+
+                        <a
+                            href="{{ url_for('invoices.customize_template', design_key=design.key) }}"
+                            class="btn btn-outline-primary w-100">
+
+                            <i class="bi bi-palette me-1"></i>
+                            Customize
+
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('invoices.use_template', design_key=design.key) }}"
+                            onsubmit="return confirm('Save the {{ design.name }} template to your account?');">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}">
+
+                            <input
+                                type="hidden"
+                                name="template_name"
+                                value="{{ design.name }}">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary w-100">
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Use This Template
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- SAVED TEMPLATES -->
+    {% if templates %}
+
+    <div class="mt-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="mb-0">Saved Templates</h4>
+
+            <span class="text-muted small">
+                {{ templates|length }} saved
+            </span>
+
+        </div>
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Template Name</th>
+                            <th>Design</th>
+
+                            {% if current_user.role == "Admin" %}
+                                <th>Operator</th>
+                            {% endif %}
+
+                            <th>Default</th>
+                            <th>Created At</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for template in templates %}
+
+                        <tr>
+
+                            <td class="ps-3 fw-semibold">
+                                {{ template.template_name }}
+                            </td>
+
+                            <td>
+                                {{ template.design_key|title }}
+                            </td>
+
+                            {% if current_user.role == "Admin" %}
+                                <td>
+                                    {% if template.operator %}
+                                        {{ template.operator.full_name or template.operator.username }}
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+                                </td>
+                            {% endif %}
+
+                            <td>
+                                {% if template.is_default %}
+                                    <span class="badge bg-success">
+                                        Default
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">No</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ template.created_at.strftime("%d-%m-%Y") }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="card border-0 shadow-sm mt-5">
+
+        <div class="card-body text-center py-5">
+
+            <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
+
+            <h5 class="mt-3">No Saved Templates</h5>
+
+            <p class="text-muted mb-0">
+                Choose one of the designs above to get started.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- ==========================================
+     TEMPLATE PAGE STYLES
+========================================== -->
+
+<style>
+
+    /* TEMPLATE CARD */
+
+    .invoice-template-page .template-card {
+        border: 1px solid #e8e8e8;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .invoice-template-page .template-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    }
+
+    /* A4 PREVIEW FRAME */
+
+    .invoice-template-page .template-preview-frame {
+        width: 100%;
+        aspect-ratio: 210 / 297;
+        overflow: hidden;
+        position: relative;
+        background: #ffffff;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+    /* ACTUAL INVOICE IFRAME */
+
+    .invoice-template-page .template-preview-iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        width: 794px;
+        height: 1123px;
+
+        display: block;
+        border: 0;
+        background: #ffffff;
+
+        transform-origin: top left;
+        transform: scale(var(--thumbnail-scale, 0.34));
+
+        pointer-events: none;
+    }
+
+    /* ACTION BUTTONS */
+
+    .invoice-template-page .template-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .invoice-template-page .template-actions .btn {
+        width: 100%;
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .invoice-template-page .template-actions form {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 767px) {
+
+        .invoice-template-page .template-card:hover {
+            transform: none;
+        }
+
+        .invoice-template-page .template-preview-frame {
+            width: 100%;
+        }
+
+        .invoice-template-page .template-actions .btn {
+            min-height: 42px;
+        }
+    }
+
+</style>
+
+<!-- ==========================================
+     RESPONSIVE THUMBNAIL SCALING
+========================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const previewFrames = document.querySelectorAll(
+        ".invoice-template-page .template-preview-frame"
+    );
+
+    const A4_WIDTH = 794;
+
+    function resizeThumbnails() {
+
+        previewFrames.forEach(function (wrapper) {
+
+            const iframe = wrapper.querySelector(
+                ".template-preview-iframe"
+            );
+
+            if (!iframe) return;
+
+            const availableWidth = wrapper.clientWidth;
+
+            if (!availableWidth) return;
+
+            const scale = availableWidth / A4_WIDTH;
+
+            iframe.style.setProperty(
+                "--thumbnail-scale",
+                scale.toString()
+            );
+
+        });
+
+    }
+
+    // Initial sizing
+    resizeThumbnails();
+
+    // Automatically resize when card width changes
+    if ("ResizeObserver" in window) {
+
+        const observer = new ResizeObserver(function () {
+            resizeThumbnails();
+        });
+
+        previewFrames.forEach(function (wrapper) {
+            observer.observe(wrapper);
+        });
+
+    } else {
+
+        window.addEventListener("resize", resizeThumbnails);
+    }
+
+    // Recalculate after iframe loading
+    previewFrames.forEach(function (wrapper) {
+
+        const iframe = wrapper.querySelector(
+            ".template-preview-iframe"
+        );
+
+        iframe?.addEventListener("load", resizeThumbnails);
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
