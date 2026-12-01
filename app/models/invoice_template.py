@@ -14,8 +14,7 @@ class InvoiceTemplate(db.Model):
     __table_args__ = (
         db.UniqueConstraint(
             "operator_id",
-            "template_name",
-            name="uq_invoice_template_operator_name"
+            name="uq_invoice_template_operator"
         ),
     )
 

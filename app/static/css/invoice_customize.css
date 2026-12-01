@@ -3,6 +3,130 @@
    INVOICE CUSTOMIZATION PAGE
 ========================================== */
 
+/* QR Crop Modal */
+#qrCropModal .modal-dialog {
+    max-width: 550px;
+    width: calc(100% - 30px);
+    margin: 30px auto;
+}
+
+#qrCropModal .modal-content {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#qrCropModal .modal-header {
+    padding: 14px 20px;
+}
+
+#qrCropModal .modal-body {
+    padding: 16px 20px;
+}
+
+#qrCropModal .modal-body p {
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+#qrCropModal .crop-container {
+    width: 100%;
+    max-height: 350px;
+    overflow: hidden;
+    margin: 0 auto;
+}
+
+#qrCropModal #qrCropImage {
+    display: block;
+    max-width: 100%;
+    max-height: 350px;
+}
+
+#qrCropModal .modal-footer {
+    padding: 12px 20px;
+}
+
+@media (max-width: 576px) {
+    #qrCropModal .modal-dialog {
+        width: calc(100% - 20px);
+        margin: 10px auto;
+    }
+
+    #qrCropModal .crop-container {
+        max-height: 280px;
+    }
+}
+
+
+/* Mobile QR Crop Modal */
+@media (max-width: 576px) {
+    #qrCropModal .modal-dialog {
+        width: calc(100% - 20px);
+        max-width: 400px;
+        margin: 10px auto;
+    }
+
+    #qrCropModal .modal-content {
+        border-radius: 10px;
+    }
+
+    #qrCropModal .modal-header {
+        padding: 12px 15px;
+    }
+
+    #qrCropModal .modal-header .modal-title {
+        font-size: 16px;
+    }
+
+    #qrCropModal .modal-body {
+        padding: 12px 15px;
+    }
+
+    #qrCropModal .modal-body p {
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    #qrCropModal .crop-container {
+        width: 100%;
+        max-height: 260px;
+        overflow: hidden;
+    }
+
+    #qrCropModal #qrCropImage {
+        max-width: 100%;
+        max-height: 260px;
+    }
+
+    #qrCropModal .modal-footer {
+        padding: 10px 15px;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    #qrCropModal .modal-footer button {
+        font-size: 12px;
+        padding: 7px 12px;
+    }
+}
+
+/* Very small mobile screens */
+@media (max-width: 360px) {
+    #qrCropModal .crop-container {
+        max-height: 220px;
+    }
+
+    #qrCropModal #qrCropImage {
+        max-height: 220px;
+    }
+
+    #qrCropModal .modal-footer button {
+        font-size: 11px;
+        padding: 6px 9px;
+    }
+}
+
+
 .invoice-customize-page {
     padding: 24px;
 }

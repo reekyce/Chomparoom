@@ -6,25 +6,6 @@
 {% block content %}
 
 <div class="container-fluid invoice-template-page">
-
-    <!-- PAGE HEADER -->
-    <div class="page-header mb-4">
-        <div>
-            <h2>Invoice Templates</h2>
-            <p class="text-muted mb-0">
-                Choose an invoice design for your rental business.
-                Preview it, customize it, or save it as a template.
-            </p>
-        </div>
-    </div>
-
-    <!-- INFORMATION -->
-    <div class="alert alert-light border mb-4">
-        <i class="bi bi-info-circle me-2"></i>
-        Select an invoice design to get started.
-    </div>
-
-    <!-- AVAILABLE DESIGNS -->
     {% set designs = [
         {
             "key": "modern",
@@ -52,95 +33,158 @@
         }
     ] %}
 
-    <!-- TEMPLATE CARDS -->
-    <div class="row g-4">
 
-        {% for design in designs %}
+    <!-- ==========================================
+         ACTIVE TEMPLATE
+    =========================================== -->
 
-        <div class="col-xl-3 col-md-6">
+    {% if active_template and not show_designs %}
 
-            <div class="card template-card h-100">
+        <div class="active-template-section">
 
-                <!-- ACTUAL INVOICE PREVIEW -->
-                <div class="template-preview-frame">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                    <iframe
-                        src="{{ url_for('invoices.preview_template', design_key=design.key) }}"
-                        title="{{ design.name }} Invoice Preview"
-                        loading="lazy"
-                        class="template-preview-iframe">
-                    </iframe>
-
-                </div>
-
-                <!-- CARD CONTENT -->
-                <div class="card-body">
-
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-
-                        <h5 class="mb-0">
-                            {{ design.name }}
-                        </h5>
-
-                        {% if design.badge %}
-                            <span class="badge bg-success">
-                                {{ design.badge }}
-                            </span>
-                        {% endif %}
-
-                    </div>
-
-                    <p class="text-muted small mb-3">
-                        {{ design.description }}
+                <div>
+                    <h4 class="mb-1">Your Active Invoice Template</h4>
+                    <p class="text-muted mb-0">
+                        This template will be used for invoices belonging to your account.
                     </p>
+                </div>
 
-                    <!-- ACTION BUTTONS -->
-                    <div class="template-actions">
+                <span class="badge bg-success px-3 py-2">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Active Template
+                </span>
 
-                        <a
-                            href="{{ url_for('invoices.preview_template', design_key=design.key) }}"
-                            target="_blank"
-                            class="btn btn-outline-secondary w-100">
+            </div>
 
-                            <i class="bi bi-eye me-1"></i>
-                            Preview
+            <div class="card active-template-card">
 
-                        </a>
+                <div class="row g-0">
 
-                        <a
-                            href="{{ url_for('invoices.customize_template', design_key=design.key) }}"
-                            class="btn btn-outline-primary w-100">
+                    <!-- SAVED INVOICE PREVIEW -->
+                    <div class="col-lg-5">
 
-                            <i class="bi bi-palette me-1"></i>
-                            Customize
+                        <div class="active-preview-frame">
 
-                        </a>
+                            <iframe
+                                src="{{ url_for('invoices.preview_active_template') }}"
+                                title="Active Invoice Template Preview"
+                                class="active-preview-iframe"
+                                loading="lazy">
+                            </iframe>
 
-                        <form
-                            method="POST"
-                            action="{{ url_for('invoices.use_template', design_key=design.key) }}"
-                            onsubmit="return confirm('Save the {{ design.name }} template to your account?');">
+                        </div>
 
-                            <input
-                                type="hidden"
-                                name="csrf_token"
-                                value="{{ csrf_token() }}">
+                    </div>
 
-                            <input
-                                type="hidden"
-                                name="template_name"
-                                value="{{ design.name }}">
+                    <!-- TEMPLATE INFORMATION -->
+                    <div class="col-lg-7">
 
-                            <button
-                                type="submit"
-                                class="btn btn-primary w-100">
+                        <div class="card-body active-template-info">
 
-                                <i class="bi bi-check-circle me-1"></i>
-                                Use This Template
+                            <span class="text-muted small">
+                                CURRENT DESIGN
+                            </span>
 
-                            </button>
+                            <h3 class="mt-1 mb-2">
+                                {{ active_template.design_key|title }}
+                            </h3>
 
-                        </form>
+                            <p class="text-muted">
+                                {{ active_template.template_name }}
+                            </p>
+
+                            <div class="active-template-details">
+
+                                <div class="detail-item">
+                                    <span class="detail-label">
+                                        Business Name
+                                    </span>
+                                    <strong>
+                                        {{ active_template.business_name or 'Not configured' }}
+                                    </strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="detail-label">
+                                        Invoice Language
+                                    </span>
+                                    <strong>
+                                        {% if active_template.language == 'km' %}
+                                            Khmer
+                                        {% elif active_template.language == 'both' %}
+                                            English + Khmer
+                                        {% else %}
+                                            English
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="detail-label">
+                                        Primary Color
+                                    </span>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span
+                                            class="template-color-dot"
+                                            style="background-color: {{ active_template.primary_color }};">
+                                        </span>
+
+                                        <strong>
+                                            {{ active_template.primary_color }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="detail-label">
+                                        Last Updated
+                                    </span>
+                                    <strong>
+                                        {{ active_template.updated_at.strftime("%d-%m-%Y") if active_template.updated_at else 'N/A' }}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a
+                                    href="{{ url_for('invoices.customize_template', design_key=active_template.design_key) }}"
+                                    class="btn btn-primary">
+
+                                    <i class="bi bi-pencil-square me-1"></i>
+                                    Customize
+
+                                </a>
+
+                                <a
+                                    href="{{ url_for('invoices.invoice_templates', change=1) }}"
+                                    class="btn btn-outline-primary">
+
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    Change Template
+
+                                </a>
+
+                                <a
+                                    href="{{ url_for('invoices.preview_active_template') }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="btn btn-outline-secondary">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    Preview Design
+
+                                </a>
+
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -150,118 +194,137 @@
 
         </div>
 
-        {% endfor %}
 
-    </div>
-
-    <!-- SAVED TEMPLATES -->
-    {% if templates %}
-
-    <div class="mt-5">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-
-            <h4 class="mb-0">Saved Templates</h4>
-
-            <span class="text-muted small">
-                {{ templates|length }} saved
-            </span>
-
-        </div>
-
-        <div class="card border-0 shadow-sm">
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle mb-0">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-3">Template Name</th>
-                            <th>Design</th>
-
-                            {% if current_user.role == "Admin" %}
-                                <th>Operator</th>
-                            {% endif %}
-
-                            <th>Default</th>
-                            <th>Created At</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for template in templates %}
-
-                        <tr>
-
-                            <td class="ps-3 fw-semibold">
-                                {{ template.template_name }}
-                            </td>
-
-                            <td>
-                                {{ template.design_key|title }}
-                            </td>
-
-                            {% if current_user.role == "Admin" %}
-                                <td>
-                                    {% if template.operator %}
-                                        {{ template.operator.full_name or template.operator.username }}
-                                    {% else %}
-                                        Unknown
-                                    {% endif %}
-                                </td>
-                            {% endif %}
-
-                            <td>
-                                {% if template.is_default %}
-                                    <span class="badge bg-success">
-                                        Default
-                                    </span>
-                                {% else %}
-                                    <span class="text-muted">No</span>
-                                {% endif %}
-                            </td>
-
-                            <td>
-                                {{ template.created_at.strftime("%d-%m-%Y") }}
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
+    <!-- ==========================================
+         CHOOSE TEMPLATE
+    =========================================== -->
 
     {% else %}
 
-    <div class="card border-0 shadow-sm mt-5">
+        <div class="choose-template-section">
 
-        <div class="card-body text-center py-5">
+            <div class="mb-4">
 
-            <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
+                {% if active_template %}
 
-            <h5 class="mt-3">No Saved Templates</h5>
+                    <h4 class="mb-1">Change Invoice Template</h4>
 
-            <p class="text-muted mb-0">
-                Choose one of the designs above to get started.
-            </p>
+                    <p class="text-muted mb-0">
+                        Choose another design. Your current template will remain active until you save the new customization.
+                    </p>
+
+                    <a
+                        href="{{ url_for('invoices.invoice_templates') }}"
+                        class="btn btn-outline-secondary btn-sm mt-3">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Active Template
+
+                    </a>
+
+                {% else %}
+
+                    <h4 class="mb-1">Choose Your Invoice Design</h4>
+
+                    <p class="text-muted mb-0">
+                        Select one of the four designs to start customizing your invoice.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="alert alert-light border mb-4">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                Select a design to open the customization page.
+                Your template will become active only after you click Save Template.
+
+            </div>
+
+            <!-- DESIGN CARDS -->
+            <div class="row g-4">
+
+                {% for design in designs %}
+
+                    <div class="col-xl-3 col-md-6">
+
+                        <div class="card template-card h-100">
+
+                            <!-- DESIGN PREVIEW -->
+                            <div class="template-preview-frame">
+
+                                <iframe
+                                    src="{{ url_for('invoices.preview_template', design_key=design.key) }}"
+                                    title="{{ design.name }} Invoice Preview"
+                                    loading="lazy"
+                                    class="template-preview-iframe">
+                                </iframe>
+
+                            </div>
+
+                            <!-- CARD CONTENT -->
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                    <h5 class="mb-0">
+                                        {{ design.name }}
+                                    </h5>
+
+                                    {% if design.badge %}
+                                        <span class="badge bg-success">
+                                            {{ design.badge }}
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                                <p class="text-muted small mb-3">
+                                    {{ design.description }}
+                                </p>
+
+                                <div class="template-actions">
+
+                                    <a
+                                        href="{{ url_for('invoices.preview_template', design_key=design.key) }}"
+                                        target="_blank"
+                                        rel="noopener"
+                                        class="btn btn-outline-secondary">
+
+                                        <i class="bi bi-eye me-1"></i>
+                                        Preview
+
+                                    </a>
+
+                                    <a
+                                        href="{{ url_for('invoices.customize_template', design_key=design.key) }}"
+                                        class="btn btn-primary">
+
+                                        <i class="bi bi-palette me-1"></i>
+                                        Select The Template
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
 
         </div>
-
-    </div>
 
     {% endif %}
 
 </div>
+
 
 <!-- ==========================================
      TEMPLATE PAGE STYLES
@@ -269,103 +332,183 @@
 
 <style>
 
-    /* TEMPLATE CARD */
+.invoice-template-page .active-template-card,
+.invoice-template-page .template-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+}
 
-    .invoice-template-page .template-card {
-        border: 1px solid #e8e8e8;
-        border-radius: 12px;
-        overflow: hidden;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
+/* ACTIVE TEMPLATE */
 
-    .invoice-template-page .template-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
-    }
+.invoice-template-page .active-template-card {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
 
-    /* A4 PREVIEW FRAME */
+.invoice-template-page .active-preview-frame {
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    overflow: hidden;
+    position: relative;
+    background: #f8f9fa;
+    border-right: 1px solid #e8e8e8;
+}
 
-    .invoice-template-page .template-preview-frame {
-        width: 100%;
-        aspect-ratio: 210 / 297;
-        overflow: hidden;
-        position: relative;
-        background: #ffffff;
+.invoice-template-page .active-preview-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    height: 1123px;
+    border: 0;
+    background: #ffffff;
+    transform-origin: top left;
+    transform: scale(var(--active-preview-scale, 0.45));
+    pointer-events: none;
+}
+
+.invoice-template-page .active-template-info {
+    padding: 30px;
+}
+
+.invoice-template-page .active-template-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.invoice-template-page .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.invoice-template-page .detail-label {
+    color: #777;
+    font-size: 12px;
+}
+
+.invoice-template-page .detail-item strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.invoice-template-page .template-color-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* DESIGN CARDS */
+
+.invoice-template-page .template-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.invoice-template-page .template-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+/* DESIGN PREVIEW */
+
+.invoice-template-page .template-preview-frame {
+    width: 100%;
+    aspect-ratio: 210 / 297;
+    overflow: hidden;
+    position: relative;
+    background: #ffffff;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.invoice-template-page .template-preview-iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 794px;
+    height: 1123px;
+    display: block;
+    border: 0;
+    background: #ffffff;
+    transform-origin: top left;
+    transform: scale(var(--thumbnail-scale, 0.34));
+    pointer-events: none;
+}
+
+/* BUTTONS */
+
+.invoice-template-page .template-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.invoice-template-page .template-actions .btn {
+    width: 100%;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+
+    .invoice-template-page .active-preview-frame {
+        min-height: 450px;
+        border-right: 0;
         border-bottom: 1px solid #e8e8e8;
     }
 
-    /* ACTUAL INVOICE IFRAME */
-
-    .invoice-template-page .template-preview-iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-
-        width: 794px;
-        height: 1123px;
-
-        display: block;
-        border: 0;
-        background: #ffffff;
-
-        transform-origin: top left;
-        transform: scale(var(--thumbnail-scale, 0.34));
-
-        pointer-events: none;
+    .invoice-template-page .active-template-info {
+        padding: 22px;
     }
 
-    /* ACTION BUTTONS */
+}
 
-    .invoice-template-page .template-actions {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
+@media (max-width: 767px) {
+
+    .invoice-template-page .template-card:hover {
+        transform: none;
     }
 
     .invoice-template-page .template-actions .btn {
-        width: 100%;
-        border-radius: 7px;
-        padding: 9px 12px;
-        font-size: 13px;
+        min-height: 42px;
     }
 
-    .invoice-template-page .template-actions form {
-        width: 100%;
-        margin: 0;
+    .invoice-template-page .active-template-details {
+        grid-template-columns: 1fr;
     }
 
-    /* MOBILE */
-
-    @media (max-width: 767px) {
-
-        .invoice-template-page .template-card:hover {
-            transform: none;
-        }
-
-        .invoice-template-page .template-preview-frame {
-            width: 100%;
-        }
-
-        .invoice-template-page .template-actions .btn {
-            min-height: 42px;
-        }
-    }
+}
 
 </style>
 
+
 <!-- ==========================================
-     RESPONSIVE THUMBNAIL SCALING
+     RESPONSIVE PREVIEW SCALING
 ========================================== -->
 
 <script>
 
 document.addEventListener("DOMContentLoaded", function () {
 
+    const A4_WIDTH = 794;
+
     const previewFrames = document.querySelectorAll(
         ".invoice-template-page .template-preview-frame"
     );
 
-    const A4_WIDTH = 794;
+    const activeWrapper = document.querySelector(
+        ".invoice-template-page .active-preview-frame"
+    );
 
     function resizeThumbnails() {
 
@@ -392,33 +535,72 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Initial sizing
-    resizeThumbnails();
+    function resizeActivePreview() {
 
-    // Automatically resize when card width changes
+        if (!activeWrapper) return;
+
+        const iframe = activeWrapper.querySelector(
+            ".active-preview-iframe"
+        );
+
+        if (!iframe) return;
+
+        const availableWidth = activeWrapper.clientWidth;
+
+        if (!availableWidth) return;
+
+        const scale = Math.min(
+            availableWidth / A4_WIDTH,
+            0.65
+        );
+
+        iframe.style.setProperty(
+            "--active-preview-scale",
+            scale.toString()
+        );
+
+    }
+
+    function resizeAllPreviews() {
+
+        resizeThumbnails();
+        resizeActivePreview();
+
+    }
+
+    resizeAllPreviews();
+
     if ("ResizeObserver" in window) {
 
         const observer = new ResizeObserver(function () {
-            resizeThumbnails();
+            resizeAllPreviews();
         });
 
         previewFrames.forEach(function (wrapper) {
             observer.observe(wrapper);
         });
 
+        if (activeWrapper) {
+            observer.observe(activeWrapper);
+        }
+
     } else {
 
-        window.addEventListener("resize", resizeThumbnails);
-    }
-
-    // Recalculate after iframe loading
-    previewFrames.forEach(function (wrapper) {
-
-        const iframe = wrapper.querySelector(
-            ".template-preview-iframe"
+        window.addEventListener(
+            "resize",
+            resizeAllPreviews
         );
 
-        iframe?.addEventListener("load", resizeThumbnails);
+    }
+
+    document.querySelectorAll(
+        ".invoice-template-page iframe"
+    ).forEach(function (iframe) {
+
+        iframe.addEventListener(
+            "load",
+            resizeAllPreviews
+        );
 
     });
 

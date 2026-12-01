@@ -3,7 +3,9 @@
 
 {% block custom_style %}
 <style>
-    /* PREMIUM INVOICE DESIGN */
+    /* ==========================================
+       PREMIUM INVOICE DESIGN
+    ========================================== */
 
     .premium {
         color: #393329;
@@ -99,6 +101,10 @@
         );
     }
 
+    /* ==========================================
+       TENANT AND PROPERTY DETAILS
+    ========================================== */
+
     .premium .details {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -131,6 +137,10 @@
         line-height: 1.8;
         margin: 7px 0;
     }
+
+    /* ==========================================
+       INVOICE ITEMS
+    ========================================== */
 
     .premium .items-heading {
         color: #80632f;
@@ -170,6 +180,10 @@
         text-align: right;
     }
 
+    /* ==========================================
+       PAYMENT SUMMARY
+    ========================================== */
+
     .premium .summary-area {
         display: flex;
         justify-content: flex-end;
@@ -206,96 +220,86 @@
         margin-top: 8px;
     }
 
-    /* QR PAYMENT INFORMATION */
+    /* ==========================================
+       QR PAYMENT SECTION
+    ========================================== */
 
     .premium .qr-payment-section {
-        margin-top: 40px;
-        padding: 25px;
-        background: #faf7f0;
-        border: 1px solid #dfcca4;
+        width: 100%;
+        margin: 30px auto;
+        padding: 0;
+        border: none;
+        background: transparent;
+        text-align: center;
     }
 
     .premium .qr-payment-heading {
         color: #80632f;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: bold;
-        letter-spacing: 2px;
+        letter-spacing: 1px;
         text-align: center;
-        margin-bottom: 10px;
+        margin: 0 0 12px;
     }
 
-    .premium .qr-payment-description {
-        color: #827765;
-        font-family: Arial, sans-serif;
-        font-size: 11px;
-        line-height: 1.7;
-        text-align: center;
-        margin-bottom: 22px;
+    .premium .qr-payment-divider {
+        width: 100%;
+        margin: 0 auto 18px;
+        border: 0;
+        border-top: 1px solid #d8c69e;
     }
 
     .premium .qr-payment-list {
         display: flex;
         justify-content: center;
+        align-items: flex-start;
+        flex-direction: row;
         flex-wrap: wrap;
         gap: 20px;
+        width: 100%;
     }
 
     .premium .qr-payment-card {
-        width: 190px;
-        padding: 18px;
-        background: white;
-        border: 1px solid #d8c69e;
+        display: block;
+        flex: 0 1 150px;
+        width: 150px;
+        max-width: 50%;
+        min-width: 120px;
+        padding: 0;
+        margin: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
         text-align: center;
+        box-sizing: border-box;
+    }
+
+    .premium .qr-payment-card img {
+        display: block;
+        width: 110px;
+        height: 110px;
+        max-width: 110px;
+        object-fit: contain;
+        margin: 0 auto 8px;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
     }
 
     .premium .qr-currency {
         color: #80632f;
         font-family: Georgia, serif;
-        font-size: 14px;
+        font-size: 12px;
         font-weight: bold;
         letter-spacing: 1px;
-    }
-
-    .premium .qr-provider,
-    .premium .qr-bank {
-        color: #827765;
-        font-family: Arial, sans-serif;
-        font-size: 10px;
-        margin-top: 6px;
-    }
-
-    .premium .qr-account-name {
-        color: #393329;
-        font-family: Arial, sans-serif;
-        font-size: 11px;
-        font-weight: bold;
-        margin-top: 12px;
-    }
-
-    .premium .qr-payment-card img {
-        display: block;
-        width: 135px;
-        height: 135px;
-        object-fit: contain;
-        margin: 15px auto;
-    }
-
-    .premium .qr-scan-text {
-        color: #80632f;
-        font-family: Arial, sans-serif;
-        font-size: 10px;
-        font-weight: bold;
-        letter-spacing: 1px;
-    }
-
-    .premium .qr-payment-note {
-        color: #827765;
-        font-family: Arial, sans-serif;
-        font-size: 10px;
-        line-height: 1.7;
         text-align: center;
-        margin-top: 20px;
     }
+
+    /* ==========================================
+       NOTES AND FOOTER
+    ========================================== */
 
     .premium .notes {
         margin-top: 35px;
@@ -319,6 +323,10 @@
         letter-spacing: 1px;
         text-align: center;
     }
+
+    /* ==========================================
+       RESPONSIVE
+    ========================================== */
 
     @media (max-width: 600px) {
         .premium .premium-header {
@@ -344,15 +352,37 @@
 
         .premium .totals {
             width: 100%;
+            box-sizing: border-box;
         }
 
         .premium .qr-payment-list {
             justify-content: center;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
         .premium .qr-payment-card {
-            width: 100%;
-            max-width: 220px;
+            flex: 0 1 150px;
+            width: 150px;
+            max-width: calc(50% - 6px);
+            min-width: 120px;
+        }
+
+        .premium .qr-payment-card img {
+            width: 110px;
+            height: 110px;
+        }
+    }
+
+    /* ==========================================
+       PRINT
+    ========================================== */
+
+    @media print {
+        .premium .qr-payment-section {
+            break-inside: avoid;
+            page-break-inside: avoid;
         }
     }
 </style>
@@ -429,9 +459,6 @@
         </div>
 
     </div>
-
-
-    <div class="gold-divider"></div>
 
 
     <!-- TENANT AND PROPERTY DETAILS -->
@@ -555,110 +582,46 @@
     </div>
 
 
-    <div class="gold-divider"></div>
-
-
-    <!-- QR PAYMENT INFORMATION -->
+    <!-- QR PAYMENT SECTION: BELOW TOTALS -->
     <div class="qr-payment-section">
 
-        <div class="qr-payment-heading">
-            PAYMENT INFORMATION
-        </div>
+        <div class="qr-payment-heading">Pay here</div>
 
-        <p class="qr-payment-description">
-            Please scan the appropriate QR code to complete your payment.
-        </p>
+        <hr class="qr-payment-divider">
 
         <div class="qr-payment-list">
 
-            <!-- USD -->
+            <!-- USD QR -->
             <div
                 class="qr-payment-card"
                 data-preview="usd-qr-block"
                 style="display:none;"
             >
-                <div class="qr-currency">USD PAYMENT</div>
-
-                <div class="qr-provider">
-                    {{ business.get('usd_payment_provider', 'KHQR / Bakong') }}
-                </div>
-
-                <div
-                    class="qr-account-name"
-                    data-preview="usd-account-name"
-                >
-                    {{ business.get('usd_account_name', 'Account Name') }}
-                </div>
-
-                <div
-                    class="qr-bank"
-                    data-preview="usd-bank-name"
-                >
-                    {{ business.get('usd_bank_name', 'Bank / Payment Provider') }}
-                </div>
-
                 <img
                     data-preview="usd-qr"
-                    alt="USD Payment QR Code"
+                    alt="USD QR Code"
                 >
 
-                <div class="qr-scan-text">
-                    SCAN TO PAY USD
-                </div>
+                <div class="qr-currency">USD</div>
             </div>
 
-
-            <!-- KHR -->
+            <!-- KHR QR -->
             <div
                 class="qr-payment-card"
                 data-preview="khr-qr-block"
                 style="display:none;"
             >
-                <div class="qr-currency">KHR PAYMENT</div>
-
-                <div class="qr-provider">
-                    {{ business.get('khr_payment_provider', 'KHQR / Bakong') }}
-                </div>
-
-                <div
-                    class="qr-account-name"
-                    data-preview="khr-account-name"
-                >
-                    {{ business.get('khr_account_name', 'Account Name') }}
-                </div>
-
-                <div
-                    class="qr-bank"
-                    data-preview="khr-bank-name"
-                >
-                    {{ business.get('khr_bank_name', 'Bank / Payment Provider') }}
-                </div>
-
                 <img
                     data-preview="khr-qr"
-                    alt="KHR Payment QR Code"
+                    alt="KHR QR Code"
                 >
 
-                <div class="qr-scan-text">
-                    SCAN TO PAY KHR
-                </div>
+                <div class="qr-currency">KHR</div>
             </div>
 
         </div>
 
-        <div class="qr-payment-note">
-            Please keep your payment confirmation for reference.
-        </div>
-
     </div>
-
-
-    <!-- NOTES -->
-    <div class="notes">
-        <strong>Additional Information</strong><br>
-        {{ invoice.get('notes', '') }}
-    </div>
-
 
     <!-- FOOTER -->
     <div class="footer" data-preview="footer">
