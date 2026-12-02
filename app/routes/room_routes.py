@@ -21,6 +21,7 @@ from app.extensions import db
 from app.models.room import Room
 from app.models.booking import Booking
 from app.models.tenant import Tenant
+from app.utils.decorators import permission_required
 
 
 room_bp = Blueprint(
@@ -197,6 +198,7 @@ def calculate_room_availability(rooms, start_date=None, end_date=None):
 
 @room_bp.route("/")
 @login_required
+@permission_required("room_view")
 def list_rooms():
 
     search = request.args.get(
@@ -433,6 +435,7 @@ def list_rooms():
 
 @room_bp.route("/export")
 @login_required
+@permission_required("room_export")
 def export_rooms():
 
     from openpyxl import Workbook
@@ -665,6 +668,7 @@ def export_rooms():
 
 @room_bp.route("/add", methods=["GET", "POST"])
 @login_required
+@permission_required("room_create")
 def add_room():
 
     if request.method == "POST":
@@ -834,6 +838,7 @@ def add_room():
 
 @room_bp.route("/<int:room_id>")
 @login_required
+@permission_required("room_view")
 def room_detail(room_id):
 
     room = get_accessible_room(
@@ -855,6 +860,7 @@ def room_detail(room_id):
     methods=["GET", "POST"]
 )
 @login_required
+@permission_required("room_edit")
 def edit_room(room_id):
 
     room = get_accessible_room(
@@ -1040,6 +1046,7 @@ def edit_room(room_id):
     methods=["POST"]
 )
 @login_required
+@permission_required("room_delete")
 def delete_room(room_id):
 
     room = get_accessible_room(

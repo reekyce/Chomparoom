@@ -10,6 +10,11 @@ from app.extensions import db, login_manager
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 
+    BILLING_METHODS = (
+        ("calendar_month", "Calendar Month Billing"),
+        ("move_in_date", "Move-in Date Billing"),
+    )
+
     user_id = db.Column(
         db.Integer,
         primary_key=True
@@ -32,16 +37,32 @@ class User(UserMixin, db.Model):
         nullable=False
     )
 
+    phone_number = db.Column(
+        db.String(20),
+        nullable=True
+    )
+
+    telegram_username = db.Column(
+        db.String(50),
+        nullable=True
+    )
+
     password_hash = db.Column(
         db.String(255),
         nullable=False
     )
 
-    # Available roles: Admin and Operator
     role = db.Column(
         db.String(20),
         nullable=False,
         default="Operator"
+    )
+
+    payment_billing_method = db.Column(
+        db.String(30),
+        nullable=False,
+        default="move_in_date",
+        server_default="move_in_date"
     )
 
     is_active = db.Column(
@@ -56,25 +77,102 @@ class User(UserMixin, db.Model):
         default=lambda: datetime.now(timezone.utc)
     )
 
-    # Set user password securely
+    updated_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc)
+    )
+
+    last_login_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    # ==========================================
+    # PASSWORD
+    # ==========================================
+
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
-    # Check user password
     def check_password(self, password):
         return check_password_hash(
             self.password_hash,
             password
         )
 
-    # Check user role
+    # ==========================================
+    # ROLE
+    # ==========================================
+
     def is_admin(self):
         return self.role == "Admin"
 
     def is_operator(self):
         return self.role == "Operator"
 
-    # Flask-Login user ID
+    # ==========================================
+    # PERMISSION CHECK
+    # ==========================================
+
+    def has_permission(self, permission_name):
+        """
+        Admin has access to every permission.
+
+        Operators must have the requested permission
+        assigned by Admin.
+        """
+
+        if self.is_admin():
+            return True
+
+        if not permission_name:
+            return False
+
+        from app.models.permission import Permission
+
+        return (
+            self.permission_assignments
+            .join(Permission)
+            .filter(
+                Permission.permission_name == permission_name
+            )
+            .first()
+            is not None
+        )
+
+    # ==========================================
+    # TELEGRAM
+    # ==========================================
+
+    @property
+    def telegram_display(self):
+        if self.telegram_username:
+            return f"@{self.telegram_username.lstrip('@')}"
+
+        return "Not linked"
+
+    # ==========================================
+    # BILLING METHOD
+    # ==========================================
+
+    @property
+    def payment_billing_method_display(self):
+        methods = {
+            "calendar_month": "Calendar Month Billing",
+            "move_in_date": "Move-in Date Billing",
+        }
+
+        return methods.get(
+            self.payment_billing_method,
+            "Not configured"
+        )
+
+    # ==========================================
+    # FLASK LOGIN
+    # ==========================================
+
     def get_id(self):
         return str(self.user_id)
 
@@ -82,7 +180,6 @@ class User(UserMixin, db.Model):
         return f"<User {self.username}>"
 
 
-# Load user for Flask-Login
 @login_manager.user_loader
 def load_user(user_id):
     try:

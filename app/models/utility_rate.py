@@ -4,6 +4,10 @@ from datetime import datetime, timezone
 from app.extensions import db
 
 
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
 class UtilityRate(db.Model):
     __tablename__ = "utility_rates"
 
@@ -12,7 +16,26 @@ class UtilityRate(db.Model):
         primary_key=True
     )
 
-    # Rate owner (Operator or Admin-created on behalf of an Operator)
+    # OPERATOR WHO OWNS THIS RATE
+    # Nullable temporarily to preserve old Admin-created records.
+    # New rates must always have an Operator owner.
+    operator_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.user_id"),
+        nullable=True,
+        index=True
+    )
+
+    operator = db.relationship(
+        "User",
+        foreign_keys=[operator_id],
+        backref=db.backref(
+            "utility_rates",
+            lazy="select"
+        )
+    )
+
+    # ACTUAL USER WHO CREATED THIS RATE
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
@@ -25,6 +48,7 @@ class UtilityRate(db.Model):
         foreign_keys=[created_by]
     )
 
+    # UTILITY INFORMATION
     utility_type = db.Column(
         db.String(30),
         nullable=False
@@ -45,11 +69,17 @@ class UtilityRate(db.Model):
         nullable=False
     )
 
+    # TIMESTAMP
     created_at = db.Column(
         db.DateTime,
         nullable=False,
-        default=lambda: datetime.now(timezone.utc)
+        default=utc_now
     )
 
     def __repr__(self):
-        return f"<UtilityRate {self.utility_type}: {self.price_per_unit}>"
+        return (
+            f"<UtilityRate "
+            f"{self.utility_type}: "
+            f"{self.price_per_unit} "
+            f"(Operator {self.operator_id})>"
+        )

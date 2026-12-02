@@ -1,1 +1,506 @@
-# detail.html
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">Operator Details</h3>
+            <p class="text-muted mb-0">
+                View Operator account information and permissions.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ url_for('users.list_users') }}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back
+            </a>
+
+            <a href="{{ url_for('users.edit_user', user_id=user.user_id) }}"
+               class="btn btn-primary">
+                <i class="bi bi-pencil me-2"></i>Edit Operator
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left Column -->
+        <div class="col-lg-4">
+
+            <!-- Profile Card -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-body text-center py-4">
+
+                    <div class="rounded-circle bg-primary-subtle text-primary
+                                d-flex align-items-center justify-content-center
+                                mx-auto mb-3"
+                         style="width: 85px; height: 85px; font-size: 32px;">
+
+                        <i class="bi bi-person-fill"></i>
+
+                    </div>
+
+                    <h5 class="fw-bold mb-1">
+                        {{ user.full_name }}
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        @{{ user.username }}
+                    </p>
+
+                    {% if user.is_active %}
+                        <span class="badge bg-success-subtle text-success px-3 py-2">
+                            <i class="bi bi-check-circle me-1"></i>Active
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                            <i class="bi bi-x-circle me-1"></i>Inactive
+                        </span>
+                    {% endif %}
+
+                    <hr>
+
+                    <div class="row text-center">
+
+                        <div class="col-6 border-end">
+
+                            <div class="text-muted small">
+                                User ID
+                            </div>
+
+                            <div class="fw-bold">
+                                #{{ user.user_id }}
+                            </div>
+
+                        </div>
+
+                        <div class="col-6">
+
+                            <div class="text-muted small">
+                                Role
+                            </div>
+
+                            <div class="fw-bold">
+                                {{ user.role }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Account Information -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>
+                        Account Information
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="mb-3">
+
+                        <small class="text-muted d-block">
+                            Created At
+                        </small>
+
+                        <strong>
+                            {% if user.created_at %}
+                                {{ user.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <small class="text-muted d-block">
+                            Last Updated
+                        </small>
+
+                        <strong>
+                            {% if user.updated_at %}
+                                {{ user.updated_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small class="text-muted d-block">
+                            Last Login
+                        </small>
+
+                        <strong>
+                            {% if user.last_login_at %}
+                                {{ user.last_login_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                Never logged in
+                            {% endif %}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-8">
+
+            <!-- Contact Information -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-person-lines-fill me-2 text-primary"></i>
+                        Contact Information
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Full Name
+                            </small>
+
+                            <strong>
+                                {{ user.full_name }}
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Username
+                            </small>
+
+                            <strong>
+                                {{ user.username }}
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Email Address
+                            </small>
+
+                            <strong>
+                                <i class="bi bi-envelope me-1 text-muted"></i>
+                                {{ user.email }}
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Phone Number
+                            </small>
+
+                            <strong>
+                                <i class="bi bi-telephone me-1 text-muted"></i>
+                                {{ user.phone_number or 'Not provided' }}
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Telegram
+                            </small>
+
+                            <strong>
+                                <i class="bi bi-telegram me-1 text-muted"></i>
+                                {{ user.telegram_display }}
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <small class="text-muted d-block mb-1">
+                                Account Role
+                            </small>
+
+                            <strong>
+                                {{ user.role }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Billing Settings -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-calendar-check me-2 text-primary"></i>
+                        Payment Billing Settings
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if user.payment_billing_method == 'calendar_month' %}
+
+                        <div class="d-flex align-items-start gap-3">
+
+                            <div class="rounded bg-info-subtle text-info p-3">
+                                <i class="bi bi-calendar-month fs-4"></i>
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    Calendar Month Billing
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+                                    The first billing period starts on the tenant's
+                                    move-in date and ends on the last day of that
+                                    calendar month. Following periods use calendar months.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% elif user.payment_billing_method == 'move_in_date' %}
+
+                        <div class="d-flex align-items-start gap-3">
+
+                            <div class="rounded bg-primary-subtle text-primary p-3">
+                                <i class="bi bi-calendar-range fs-4"></i>
+                            </div>
+
+                            <div>
+
+                                <h6 class="fw-bold mb-1">
+                                    Move-in Date Billing
+                                </h6>
+
+                                <p class="text-muted small mb-0">
+                                    Each tenant follows their own move-in date
+                                    as their monthly billing cycle.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <span class="badge bg-secondary-subtle text-secondary">
+                            Not Configured
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- Assigned Permissions -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-center gap-2">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-shield-lock me-2 text-primary"></i>
+                            Assigned Permissions
+                        </h5>
+
+                        <a href="{{ url_for('users.manage_permissions', user_id=user.user_id) }}"
+                           class="btn btn-sm btn-outline-primary">
+
+                            <i class="bi bi-pencil me-1"></i>
+                            Manage Permissions
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if permissions %}
+
+                        <div class="row g-3">
+
+                            {% for permission in permissions %}
+
+                                <div class="col-md-6">
+
+                                    <div class="d-flex align-items-start gap-2">
+
+                                        <i class="bi bi-check-circle-fill text-success mt-1"></i>
+
+                                        <div>
+
+                                            <div class="fw-semibold">
+                                                {{ permission.permission_name }}
+                                            </div>
+
+                                            <small class="text-muted">
+                                                {{ permission.description or 'No description available.' }}
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+
+                            <i class="bi bi-shield-lock fs-1 text-muted"></i>
+
+                            <h6 class="mt-3">
+                                No Permissions Assigned
+                            </h6>
+
+                            <p class="text-muted small mb-3">
+                                This Operator does not have any assigned permissions.
+                            </p>
+
+                            <a href="{{ url_for('users.manage_permissions', user_id=user.user_id) }}"
+                               class="btn btn-outline-primary btn-sm">
+
+                                Assign Permissions
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <!-- Account Actions -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white border-0 py-3">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-gear me-2 text-primary"></i>
+                        Account Actions
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-center gap-3">
+
+                        <div>
+
+                            <div class="fw-semibold">
+                                {% if user.is_active %}
+                                    Deactivate Operator
+                                {% else %}
+                                    Activate Operator
+                                {% endif %}
+                            </div>
+
+                            <small class="text-muted">
+                                {% if user.is_active %}
+                                    Prevent this Operator from logging in.
+                                {% else %}
+                                    Allow this Operator to log in again.
+                                {% endif %}
+                            </small>
+
+                        </div>
+
+                        <form method="POST"
+                              action="{{ url_for('users.toggle_user_status', user_id=user.user_id) }}"
+                              onsubmit="return confirm('Are you sure you want to change this account status?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="btn {% if user.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+
+                                {% if user.is_active %}
+                                    <i class="bi bi-person-x me-1"></i>
+                                    Deactivate
+                                {% else %}
+                                    <i class="bi bi-person-check me-1"></i>
+                                    Activate
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

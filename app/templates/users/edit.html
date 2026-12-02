@@ -1,1 +1,519 @@
-# edit.html
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">Edit Operator</h3>
+            <p class="text-muted mb-0">
+                Update Operator account information and settings.
+            </p>
+        </div>
+
+        <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Details
+        </a>
+
+    </div>
+
+    <!-- Form Errors -->
+    {% if form.errors %}
+    <div class="alert alert-danger alert-dismissible fade show">
+
+        <strong>Please check the following information:</strong>
+
+        <ul class="mb-0 mt-2">
+            {% for field_name, errors in form.errors.items() %}
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"></button>
+
+    </div>
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('users.edit_user', user_id=user.user_id) }}">
+
+        {{ form.hidden_tag() }}
+
+        <div class="row g-4">
+
+            <!-- Left Column -->
+            <div class="col-lg-8">
+
+                <!-- Account Information -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-person-circle me-2 text-primary"></i>
+                            Account Information
+                        </h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            <!-- Full Name -->
+                            <div class="col-md-6">
+
+                                {{ form.full_name.label(class="form-label fw-semibold") }}
+
+                                {{ form.full_name(
+                                    class="form-control",
+                                    placeholder="Enter full name"
+                                ) }}
+
+                                {% for error in form.full_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Username -->
+                            <div class="col-md-6">
+
+                                {{ form.username.label(class="form-label fw-semibold") }}
+
+                                {{ form.username(
+                                    class="form-control",
+                                    placeholder="Enter username",
+                                    autocomplete="username"
+                                ) }}
+
+                                {% for error in form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Email -->
+                            <div class="col-md-6">
+
+                                {{ form.email.label(class="form-label fw-semibold") }}
+
+                                {{ form.email(
+                                    class="form-control",
+                                    placeholder="example@email.com",
+                                    autocomplete="email"
+                                ) }}
+
+                                {% for error in form.email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="col-md-6">
+
+                                {{ form.phone_number.label(class="form-label fw-semibold") }}
+
+                                {{ form.phone_number(
+                                    class="form-control",
+                                    placeholder="Enter phone number"
+                                ) }}
+
+                                {% for error in form.phone_number.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Telegram -->
+                            <div class="col-md-6">
+
+                                {{ form.telegram_username.label(class="form-label fw-semibold") }}
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">@</span>
+
+                                    {{ form.telegram_username(
+                                        class="form-control",
+                                        placeholder="telegram_username"
+                                    ) }}
+
+                                </div>
+
+                                <small class="text-muted">
+                                    Enter the username without @.
+                                </small>
+
+                                {% for error in form.telegram_username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Role -->
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Account Role
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       value="Operator"
+                                       readonly>
+
+                                <small class="text-muted">
+                                    Operator role cannot be changed here.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Password -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-shield-lock me-2 text-primary"></i>
+                            Change Password
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="alert alert-info small">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Leave both password fields empty if you do not
+                            want to change the current password.
+                        </div>
+
+                        <div class="row g-3">
+
+                            <!-- New Password -->
+                            <div class="col-md-6">
+
+                                {{ form.password.label(class="form-label fw-semibold") }}
+
+                                {{ form.password(
+                                    class="form-control",
+                                    placeholder="Enter new password",
+                                    autocomplete="new-password"
+                                ) }}
+
+                                <small class="text-muted">
+                                    Minimum 8 characters.
+                                </small>
+
+                                {% for error in form.password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="col-md-6">
+
+                                {{ form.confirm_password.label(class="form-label fw-semibold") }}
+
+                                {{ form.confirm_password(
+                                    class="form-control",
+                                    placeholder="Confirm new password",
+                                    autocomplete="new-password"
+                                ) }}
+
+                                {% for error in form.confirm_password.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-lg-4">
+
+                <!-- Billing Settings -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-calendar-check me-2 text-primary"></i>
+                            Payment Billing Settings
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted small">
+                            Select the billing method for future tenant move-ins
+                            under this Operator.
+                        </p>
+
+                        <div class="mb-3">
+
+                            {{ form.payment_billing_method.label(
+                                class="form-label fw-semibold"
+                            ) }}
+
+                            {{ form.payment_billing_method(
+                                class="form-select",
+                                id="payment_billing_method"
+                            ) }}
+
+                            {% for error in form.payment_billing_method.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div id="calendarBillingInfo"
+                             class="alert alert-info small mb-3">
+
+                            <strong>
+                                <i class="bi bi-calendar-month me-1"></i>
+                                Calendar Month Billing
+                            </strong>
+
+                            <p class="mb-0 mt-2">
+                                The first billing period starts on the tenant's
+                                move-in date and ends on the last day of that
+                                calendar month. Following periods use calendar months.
+                            </p>
+
+                        </div>
+
+                        <div id="moveInBillingInfo"
+                             class="alert alert-primary small mb-0">
+
+                            <strong>
+                                <i class="bi bi-calendar-range me-1"></i>
+                                Move-in Date Billing
+                            </strong>
+
+                            <p class="mb-0 mt-2">
+                                Each tenant follows their own move-in date.
+                                For example, January 15 to February 15,
+                                then February 15 to March 15.
+                            </p>
+
+                        </div>
+
+                        <hr>
+
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Changing this setting must not change existing
+                            tenants' billing schedules or payment records.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Account Status -->
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-toggle-on me-2 text-primary"></i>
+                            Account Status
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="form-check form-switch">
+
+                            {{ form.is_active(
+                                class="form-check-input",
+                                role="switch",
+                                id="is_active"
+                            ) }}
+
+                            {{ form.is_active.label(
+                                class="form-check-label fw-semibold",
+                                for="is_active"
+                            ) }}
+
+                        </div>
+
+                        <small class="text-muted d-block mt-2">
+                            Active Operators can log in.
+                            Deactivated Operators cannot log in.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- Account Information -->
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-clock-history me-2 text-primary"></i>
+                            Account Information
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="mb-3">
+
+                            <small class="text-muted d-block">
+                                Operator ID
+                            </small>
+
+                            <strong>#{{ user.user_id }}</strong>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <small class="text-muted d-block">
+                                Created At
+                            </small>
+
+                            <strong>
+                                {% if user.created_at %}
+                                    {{ user.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <small class="text-muted d-block">
+                                Last Login
+                            </small>
+
+                            <strong>
+                                {% if user.last_login_at %}
+                                    {{ user.last_login_at.strftime('%d %b %Y, %I:%M %p') }}
+                                {% else %}
+                                    Never logged in
+                                {% endif %}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Form Actions -->
+        <div class="d-flex justify-content-end gap-2 mt-3">
+
+            <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            {{ form.submit(
+                class="btn btn-primary px-4",
+                value="Save Changes"
+            ) }}
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const billingSelect = document.getElementById(
+        "payment_billing_method"
+    );
+
+    const calendarInfo = document.getElementById(
+        "calendarBillingInfo"
+    );
+
+    const moveInInfo = document.getElementById(
+        "moveInBillingInfo"
+    );
+
+    function updateBillingInformation() {
+
+        const selectedMethod = billingSelect.value;
+
+        calendarInfo.classList.toggle(
+            "d-none",
+            selectedMethod !== "calendar_month"
+        );
+
+        moveInInfo.classList.toggle(
+            "d-none",
+            selectedMethod !== "move_in_date"
+        );
+    }
+
+    billingSelect.addEventListener(
+        "change",
+        updateBillingInformation
+    );
+
+    updateBillingInformation();
+
+});
+</script>
+
+{% endblock %}

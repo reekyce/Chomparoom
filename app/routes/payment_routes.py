@@ -1,5 +1,6 @@
 
-from datetime import date
+from calendar import monthrange
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from flask import (
@@ -9,15 +10,18 @@ from flask import (
     redirect,
     url_for,
     flash,
-    abort
+    abort,
+    current_app
 )
+
 from flask_login import login_required, current_user
-from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models.payment import Payment, PaymentTransaction
 from app.models.booking import Booking
 from app.models.utility_rate import UtilityRate
+from app.models.user import User
 
 from app.services.invoice_service import generate_invoice_number
 
@@ -41,13 +45,6 @@ payment_bp = Blueprint(
 # ==================================================
 
 def get_accessible_payment(payment_id):
-    """
-    Admin can access all invoices.
-
-    Operators can access invoices belonging to
-    bookings they own.
-    """
-
     query = Payment.query.join(
         Booking,
         Payment.booking_id == Booking.booking_id
@@ -69,13 +66,6 @@ def get_accessible_payment(payment_id):
 
 
 def get_accessible_transaction(transaction_id):
-    """
-    Admin can access all transactions.
-
-    Operators can access transactions belonging
-    to their own invoices.
-    """
-
     query = PaymentTransaction.query.join(
         Payment,
         PaymentTransaction.payment_id == Payment.payment_id
@@ -100,8 +90,6 @@ def get_accessible_transaction(transaction_id):
 
 
 def get_accessible_bookings():
-    """Return bookings accessible to the current user."""
-
     query = Booking.query
 
     if not current_user.is_admin():
@@ -115,8 +103,6 @@ def get_accessible_bookings():
 
 
 def get_accessible_booking(booking_id):
-    """Prevent Operators from creating invoices for another Operator's booking."""
-
     query = Booking.query.filter_by(
         booking_id=booking_id
     )
@@ -142,18 +128,18 @@ def get_accessible_booking(booking_id):
 
 
 # ==================================================
-# HELPER FUNCTIONS
+# GENERAL HELPERS
 # ==================================================
 
-def get_latest_rate(utility_type):
-    return UtilityRate.query.filter_by(
-        utility_type=utility_type
-    ).filter(
-        UtilityRate.effective_from <= date.today()
-    ).order_by(
-        UtilityRate.effective_from.desc(),
-        UtilityRate.rate_id.desc()
-    ).first()
+CENT = Decimal("0.01")
+ZERO = Decimal("0.00")
+
+
+def money_decimal(value):
+    return Decimal(str(value or 0)).quantize(
+        CENT,
+        rounding=ROUND_HALF_UP
+    )
 
 
 def get_decimal(field):
@@ -221,24 +207,6 @@ def get_optional_date(field):
         )
 
 
-def get_payment_owner(payment):
-    """
-    Get the Operator who owns the invoice.
-
-    Invoice ownership is based on Booking.created_by,
-    not Payment.created_by.
-    """
-
-    booking = payment.booking
-
-    if booking is None or booking.created_by is None:
-        raise ValueError(
-            "This invoice does not have an assigned Operator."
-        )
-
-    return booking.created_by
-
-
 def validate_payment_method(method):
     allowed_methods = {
         "Cash",
@@ -254,49 +222,486 @@ def validate_payment_method(method):
     return method
 
 
-def reopen_completed_booking(booking):
+# ==================================================
+# BILLING HELPERS
+# ==================================================
+
+def get_billing_method(operator_id):
     """
-    Reopen a completed booking when creating a new invoice.
+    Always use the billing preference of the Operator
+    who owns the booking.
 
-    The room must be available and must not have another
-    active booking.
+    Do not use current_user because Admin may create
+    an invoice for another Operator.
     """
 
-    if booking.booking_status != "Completed":
-        return False
+    operator = db.session.get(
+        User,
+        operator_id
+    )
 
-    room = booking.room
-
-    if room is None:
+    if operator is None:
         raise ValueError(
-            "Cannot reopen booking because its room was not found."
+            "The booking's Operator could not be found."
         )
 
-    other_active_booking = Booking.query.filter(
-        Booking.room_id == room.room_id,
-        Booking.booking_id != booking.booking_id,
-        Booking.booking_status.in_([
-            "Pending",
-            "Confirmed"
-        ])
-    ).first()
+    billing_method = operator.payment_billing_method
 
-    if other_active_booking:
+    allowed_methods = {
+        "calendar_month",
+        "move_in_date"
+    }
+
+    if billing_method not in allowed_methods:
         raise ValueError(
-            "Cannot reopen this booking. "
-            "Another active booking already uses this room."
+            "The Operator has an invalid billing method."
         )
 
-    if room.status != "Available":
+    return billing_method
+
+
+def add_months_clamped(original_date, months):
+    """
+    Add months while preserving the original day
+    whenever possible.
+
+    Example:
+        January 31 -> February 28 -> March 31
+        January 31 -> February 28 -> March 31 -> April 30
+    """
+
+    month_index = (
+        original_date.year * 12
+        + original_date.month - 1
+        + months
+    )
+
+    year = month_index // 12
+    month = month_index % 12 + 1
+
+    last_day = monthrange(
+        year,
+        month
+    )[1]
+
+    day = min(
+        original_date.day,
+        last_day
+    )
+
+    return date(
+        year,
+        month,
+        day
+    )
+
+
+def get_next_billing_period(booking, billing_method):
+    """
+    Calculate the next billing period automatically.
+
+    Calendar Month:
+        First period: actual move-in date to month-end.
+        Later periods: first day to last day of each month.
+
+    Move-in Date:
+        Periods follow the original move-in day.
+        Short months are clamped to their last day.
+    """
+
+    actual_move_in_date = booking.actual_move_in_date
+
+    if not actual_move_in_date:
         raise ValueError(
-            f"Room {room.room_number} is not available. "
-            "The booking cannot be reopened."
+            "Actual move-in date is required before billing."
         )
 
-    booking.booking_status = "Confirmed"
-    room.status = "Occupied"
+    latest_payment = (
+        Payment.query
+        .filter_by(
+            booking_id=booking.booking_id
+        )
+        .order_by(
+            Payment.period_end.desc(),
+            Payment.created_at.desc(),
+            Payment.payment_id.desc()
+        )
+        .first()
+    )
 
-    return True
+    if latest_payment:
+
+        if not latest_payment.period_end:
+            raise ValueError(
+                "Please issue the previous invoice before creating "
+                "the new billing period."
+            )
+        if not latest_payment.period_end:
+            raise ValueError(
+                "The previous invoice has an invalid billing period."
+            )
+
+        period_start = (
+            latest_payment.period_end
+            + timedelta(days=1)
+        )
+
+    else:
+        period_start = actual_move_in_date
+
+    if period_start < actual_move_in_date:
+        raise ValueError(
+            "The next billing period cannot start before move-in."
+        )
+
+    if billing_method == "calendar_month":
+
+        last_day = monthrange(
+            period_start.year,
+            period_start.month
+        )[1]
+
+        period_end = date(
+            period_start.year,
+            period_start.month,
+            last_day
+        )
+
+    elif billing_method == "move_in_date":
+
+        month_offset = (
+            (period_start.year - actual_move_in_date.year) * 12
+            + period_start.month
+            - actual_move_in_date.month
+        )
+
+        expected_start = add_months_clamped(
+            actual_move_in_date,
+            month_offset
+        )
+
+        if period_start != expected_start:
+            raise ValueError(
+                "The previous invoice does not match the "
+                "Move-in Date billing schedule. Please review "
+                "the existing billing history."
+            )
+
+        next_anniversary = add_months_clamped(
+            actual_move_in_date,
+            month_offset + 1
+        )
+
+        period_end = (
+            next_anniversary
+            - timedelta(days=1)
+        )
+
+    else:
+        raise ValueError(
+            "Unsupported billing method."
+        )
+
+    if period_end < period_start:
+        raise ValueError(
+            "The calculated billing period is invalid."
+        )
+    if period_start < date.today():
+        raise ValueError(
+            "The next billing period has not started yet."
+        )
+
+    return period_start, period_end
+
+
+def calculate_room_rent(
+    booking,
+    billing_method,
+    period_start,
+    period_end,
+    is_first_invoice
+):
+    """
+    Calculate rent using the Operator's monthly rent.
+
+    Calendar Month:
+        First invoice is prorated using actual calendar days.
+        Later invoices use full monthly rent.
+
+    Move-in Date:
+        Full monthly rent for every billing period.
+    """
+
+    monthly_rent = Decimal(
+        str(booking.monthly_rent or 0)
+    )
+
+    if not monthly_rent.is_finite() or monthly_rent < 0:
+        raise ValueError(
+            "The booking has an invalid monthly rent."
+        )
+
+    if (
+        billing_method == "calendar_month"
+        and is_first_invoice
+    ):
+        days_in_month = monthrange(
+            period_start.year,
+            period_start.month
+        )[1]
+
+        occupied_days = (
+            period_end - period_start
+        ).days + 1
+
+        room_rent = (
+            monthly_rent
+            * Decimal(occupied_days)
+            / Decimal(days_in_month)
+        )
+
+    else:
+        room_rent = monthly_rent
+
+    return room_rent.quantize(
+        CENT,
+        rounding=ROUND_HALF_UP
+    )
+
+
+# ==================================================
+# UTILITY RATE HELPERS
+# ==================================================
+
+def get_latest_rate(
+    utility_type,
+    operator_id,
+    effective_date
+):
+    """
+    Get the latest rate belonging to the booking's Operator.
+
+    Only rates effective on or before the billing
+    period start date are considered.
+    """
+
+    if not operator_id or not effective_date:
+        return None
+
+    return (
+        UtilityRate.query
+        .filter(
+            UtilityRate.operator_id == operator_id,
+            UtilityRate.utility_type == utility_type,
+            UtilityRate.effective_from <= effective_date
+        )
+        .order_by(
+            UtilityRate.effective_from.desc(),
+            UtilityRate.created_at.desc(),
+            UtilityRate.rate_id.desc()
+        )
+        .first()
+    )
+
+
+def get_previous_meter_readings(booking):
+    """
+    First invoice:
+        Use actual move-in readings.
+
+    Later invoices:
+        Use the previous invoice's current readings.
+    """
+
+    latest_payment = (
+        Payment.query
+        .filter_by(
+            booking_id=booking.booking_id
+        )
+        .order_by(
+            Payment.period_end.desc(),
+            Payment.created_at.desc(),
+            Payment.payment_id.desc()
+        )
+        .first()
+    )
+
+    if latest_payment:
+
+        water_previous = latest_payment.water_current
+
+        electricity_previous = (
+            latest_payment.electricity_current
+        )
+
+    else:
+
+        water_previous = booking.move_in_water_reading
+
+        electricity_previous = (
+            booking.move_in_electricity_reading
+        )
+
+    if (
+        water_previous is None
+        or electricity_previous is None
+    ):
+        raise ValueError(
+            "Move-in meter readings are missing. "
+            "Please check the Move-in record."
+        )
+
+    water_previous = Decimal(
+        str(water_previous)
+    )
+
+    electricity_previous = Decimal(
+        str(electricity_previous)
+    )
+
+    if (
+        not water_previous.is_finite()
+        or not electricity_previous.is_finite()
+        or water_previous < 0
+        or electricity_previous < 0
+    ):
+        raise ValueError(
+            "Previous meter readings are invalid."
+        )
+
+    return (
+        water_previous,
+        electricity_previous
+    )
+
+
+def get_booking_billing_data(booking):
+    """
+    Prepare billing information for the invoice form.
+    """
+
+    operator_id = booking.created_by
+
+    billing_method = get_billing_method(
+        operator_id
+    )
+
+    period_start, period_end = get_next_billing_period(
+        booking,
+        billing_method
+    )
+
+    latest_payment = (
+        Payment.query
+        .filter_by(
+            booking_id=booking.booking_id
+        )
+        .order_by(
+            Payment.period_end.desc(),
+            Payment.created_at.desc(),
+            Payment.payment_id.desc()
+        )
+        .first()
+    )
+
+    is_first_invoice = latest_payment is None
+
+    room_rent = calculate_room_rent(
+        booking=booking,
+        billing_method=billing_method,
+        period_start=period_start,
+        period_end=period_end,
+        is_first_invoice=is_first_invoice
+    )
+
+    water_previous, electricity_previous = (
+        get_previous_meter_readings(booking)
+    )
+
+    water_record = get_latest_rate(
+        "Water",
+        operator_id,
+        period_start
+    )
+
+    electricity_record = get_latest_rate(
+        "Electricity",
+        operator_id,
+        period_start
+    )
+
+    garbage_record = get_latest_rate(
+        "Garbage",
+        operator_id,
+        period_start
+    )
+
+    return {
+        "billing_method": billing_method,
+
+        "period_start": period_start.isoformat(),
+        "period_end": period_end.isoformat(),
+
+        "room_rent": str(room_rent),
+
+        "water_previous": str(water_previous),
+        "electricity_previous": str(electricity_previous),
+
+        "water_rate": (
+            str(water_record.price_per_unit)
+            if water_record else ""
+        ),
+
+        "electricity_rate": (
+            str(electricity_record.price_per_unit)
+            if electricity_record else ""
+        ),
+
+        "garbage_rate": (
+            str(garbage_record.price_per_unit)
+            if garbage_record else ""
+        )
+    }
+
+
+def validate_invoice_booking(booking):
+    """
+    An invoice can only be created after actual move-in.
+
+    Completed, cancelled and checked-out bookings
+    cannot receive new invoices.
+    """
+
+    if not booking.is_move_in_completed:
+        raise ValueError(
+            "Move-in must be completed before creating an invoice."
+        )
+
+    if not booking.actual_move_in_date:
+        raise ValueError(
+            "Actual move-in date is missing."
+        )
+
+    if booking.booking_status != "Confirmed":
+        raise ValueError(
+            "Only Confirmed bookings can receive invoices."
+        )
+
+    if not booking.is_active:
+        raise ValueError(
+            "This booking is no longer active."
+        )
+
+    if booking.move_out_date:
+        raise ValueError(
+            "This tenant has already checked out. "
+            "No new invoice can be created."
+        )
+
+    if booking.room is None:
+        raise ValueError(
+            "The room associated with this booking could not be found."
+        )
 
 
 # ==================================================
@@ -352,37 +757,23 @@ def list_payments():
 @login_required
 def create_payment():
 
-    bookings = get_accessible_bookings()
-
-    water_record = get_latest_rate("Water")
-    electricity_record = get_latest_rate("Electricity")
-    garbage_record = get_latest_rate("Garbage")
-
-    if not all([
-        water_record,
-        electricity_record,
-        garbage_record
-    ]):
-        flash(
-            "Please configure Water, Electricity and Garbage rates first.",
-            "warning"
+    # Only bookings that have completed actual move-in
+    # are available for invoice creation.
+    bookings = [
+        booking
+        for booking in get_accessible_bookings()
+        if (
+            booking.is_move_in_completed
+            and booking.actual_move_in_date
+            and booking.booking_status == "Confirmed"
+            and booking.is_active
+            and not booking.move_out_date
         )
+    ]
 
-        return redirect(
-            url_for("utilities.utility_management")
-        )
-
-    water_rate = Decimal(
-        str(water_record.price_per_unit)
-    )
-
-    electricity_rate = Decimal(
-        str(electricity_record.price_per_unit)
-    )
-
-    garbage_rate = Decimal(
-        str(garbage_record.price_per_unit)
-    )
+    # ==================================================
+    # POST: CREATE INVOICE
+    # ==================================================
 
     if request.method == "POST":
 
@@ -398,16 +789,119 @@ def create_payment():
                 booking_id
             )
 
-            water_previous = get_decimal(
-                "water_previous"
+            validate_invoice_booking(booking)
+
+            operator_id = booking.created_by
+
+            # Read billing method from the booking's Operator.
+            billing_method = get_billing_method(
+                operator_id
             )
 
+            # Calculate the next period automatically.
+            period_start, period_end = get_next_billing_period(
+                booking,
+                billing_method
+            )
+
+            # Check for an existing invoice for this period.
+            duplicate = Payment.query.filter(
+                Payment.booking_id == booking.booking_id,
+                Payment.period_start == period_start,
+                Payment.period_end == period_end
+            ).first()
+
+            if duplicate:
+                raise ValueError(
+                    "An invoice already exists for this billing period."
+                )
+
+            latest_payment = (
+                Payment.query
+                .filter_by(
+                    booking_id=booking.booking_id
+                )
+                .order_by(
+                    Payment.period_end.desc(),
+                    Payment.created_at.desc(),
+                    Payment.payment_id.desc()
+                )
+                .first()
+            )
+
+            is_first_invoice = latest_payment is None
+
+            # Calculate room rent.
+            room_rent = calculate_room_rent(
+                booking=booking,
+                billing_method=billing_method,
+                period_start=period_start,
+                period_end=period_end,
+                is_first_invoice=is_first_invoice
+            )
+
+            # Load utility rates effective for this period.
+            water_record = get_latest_rate(
+                "Water",
+                operator_id,
+                period_start
+            )
+
+            electricity_record = get_latest_rate(
+                "Electricity",
+                operator_id,
+                period_start
+            )
+
+            garbage_record = get_latest_rate(
+                "Garbage",
+                operator_id,
+                period_start
+            )
+
+            if not all([
+                water_record,
+                electricity_record,
+                garbage_record
+            ]):
+                raise ValueError(
+                    "The booking's Operator has not configured all "
+                    "Water, Electricity and Garbage rates effective "
+                    "for this billing period."
+                )
+
+            water_rate = Decimal(
+                str(water_record.price_per_unit)
+            )
+
+            electricity_rate = Decimal(
+                str(electricity_record.price_per_unit)
+            )
+
+            garbage_rate = Decimal(
+                str(garbage_record.price_per_unit)
+            )
+
+            if any(
+                not value.is_finite() or value < 0
+                for value in (
+                    water_rate,
+                    electricity_rate,
+                    garbage_rate
+                )
+            ):
+                raise ValueError(
+                    "One or more utility rates are invalid."
+                )
+
+            # Previous meter readings.
+            water_previous, electricity_previous = (
+                get_previous_meter_readings(booking)
+            )
+
+            # Current readings entered by the Operator.
             water_current = get_decimal(
                 "water_current"
-            )
-
-            electricity_previous = get_decimal(
-                "electricity_previous"
             )
 
             electricity_current = get_decimal(
@@ -416,23 +910,17 @@ def create_payment():
 
             if water_current < water_previous:
                 raise ValueError(
-                    "Current water reading cannot be lower than previous reading."
+                    "Current water reading cannot be lower "
+                    "than previous reading."
                 )
 
             if electricity_current < electricity_previous:
                 raise ValueError(
-                    "Current electricity reading cannot be lower than previous reading."
+                    "Current electricity reading cannot be lower "
+                    "than previous reading."
                 )
 
-            room_rent = Decimal(
-                str(booking.total_amount)
-            )
-
-            if not room_rent.is_finite() or room_rent < 0:
-                raise ValueError(
-                    "Invalid booking amount."
-                )
-
+            # Consumption.
             water_usage = (
                 water_current - water_previous
             )
@@ -441,21 +929,25 @@ def create_payment():
                 electricity_current - electricity_previous
             )
 
+            # Utility charges.
             water_charge = (
                 water_usage * water_rate
             ).quantize(
-                Decimal("0.01"),
+                CENT,
                 rounding=ROUND_HALF_UP
             )
 
             electricity_charge = (
                 electricity_usage * electricity_rate
             ).quantize(
-                Decimal("0.01"),
+                CENT,
                 rounding=ROUND_HALF_UP
             )
 
-            garbage_charge = garbage_rate
+            garbage_charge = garbage_rate.quantize(
+                CENT,
+                rounding=ROUND_HALF_UP
+            )
 
             total_amount = (
                 room_rent
@@ -463,7 +955,7 @@ def create_payment():
                 + electricity_charge
                 + garbage_charge
             ).quantize(
-                Decimal("0.01"),
+                CENT,
                 rounding=ROUND_HALF_UP
             )
 
@@ -473,42 +965,29 @@ def create_payment():
                 "due_date"
             )
 
-            period_start = get_optional_date(
-                "period_start"
-            )
-
-            period_end = get_optional_date(
-                "period_end"
-            )
-
-            if period_start and period_end:
-                if period_end <= period_start:
-                    raise ValueError(
-                        "Billing end date must be after start date."
-                    )
-
             if due_date and due_date < invoice_date:
                 raise ValueError(
                     "Due date cannot be before invoice date."
                 )
 
-            booking_reopened = reopen_completed_booking(
-                booking
-            )
-
             invoice_number = generate_invoice_number(
-                booking.created_by
+                operator_id
             )
 
             payment = Payment(
                 invoice_number=invoice_number,
                 booking_id=booking.booking_id,
 
-                # Actual user who created the invoice.
+                # Save the billing method used for this invoice.
+                billing_method=billing_method,
+
+                # Record who performed the action.
                 created_by=current_user.user_id,
 
                 invoice_date=invoice_date,
                 due_date=due_date,
+
+                # Automatically calculated billing period.
                 period_start=period_start,
                 period_end=period_end,
 
@@ -530,7 +1009,9 @@ def create_payment():
                 garbage_charge=garbage_charge,
 
                 total_amount=total_amount,
+
                 payment_status="Not Paid",
+                invoice_status="Draft",
                 is_completed=False,
 
                 notes=request.form.get(
@@ -542,23 +1023,27 @@ def create_payment():
             db.session.add(payment)
             db.session.commit()
 
-            if booking_reopened:
-                flash(
-                    f"Invoice {invoice_number} created successfully. "
-                    f"Booking {booking.booking_code} has been reopened.",
-                    "success"
-                )
-            else:
-                flash(
-                    f"Invoice {invoice_number} created successfully.",
-                    "success"
-                )
+            flash(
+                f"Invoice {invoice_number} created successfully. "
+                "Please review and issue the invoice.",
+                "success"
+            )
 
             return redirect(
                 url_for(
                     "payments.invoice_detail",
                     payment_id=payment.payment_id
                 )
+            )
+
+        except IntegrityError:
+
+            db.session.rollback()
+
+            flash(
+                "An invoice already exists for this billing period "
+                "or invoice number. Please refresh and try again.",
+                "warning"
             )
 
         except (
@@ -579,17 +1064,39 @@ def create_payment():
 
             db.session.rollback()
 
+            current_app.logger.exception(
+                "Unable to create invoice."
+            )
+
             flash(
-                "Unable to create invoice. Please check your data and try again.",
+                "Unable to create invoice. "
+                "Please check your data and try again.",
                 "danger"
             )
+
+    # ==================================================
+    # GET: PREPARE BILLING INFORMATION
+    # ==================================================
+
+    booking_billing_data = {}
+
+    for booking in bookings:
+
+        try:
+            booking_billing_data[booking.booking_id] = (
+                get_booking_billing_data(booking)
+            )
+
+        except ValueError as error:
+
+            booking_billing_data[booking.booking_id] = {
+                "error": str(error)
+            }
 
     return render_template(
         "payments/create.html",
         bookings=bookings,
-        water_rate=water_rate,
-        electricity_rate=electricity_rate,
-        garbage_rate=garbage_rate
+        booking_billing_data=booking_billing_data
     )
 
 
@@ -690,7 +1197,7 @@ def record_transaction(payment_id):
                 ).strip() or None
             )
 
-            operator_id = get_payment_owner(payment)
+            operator_id = payment.booking.created_by
 
             prepare_payment_transaction(
                 transaction=transaction,
@@ -732,7 +1239,8 @@ def record_transaction(payment_id):
             db.session.rollback()
 
             flash(
-                "Unable to record payment. Please check your data and try again.",
+                "Unable to record payment. "
+                "Please check your data and try again.",
                 "danger"
             )
 
@@ -880,6 +1388,20 @@ def edit_payment(payment_id):
         payment_id
     )
 
+    # Issued invoices must retain their original billing data.
+    if payment.invoice_status == "Issued":
+        flash(
+            "Issued invoices cannot be edited.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "payments.invoice_detail",
+                payment_id=payment_id
+            )
+        )
+
     if request.method == "POST":
 
         try:
@@ -887,23 +1409,7 @@ def edit_payment(payment_id):
                 "due_date"
             )
 
-            period_start = get_optional_date(
-                "period_start"
-            )
-
-            period_end = get_optional_date(
-                "period_end"
-            )
-
-            if period_start and period_end:
-                if period_end <= period_start:
-                    raise ValueError(
-                        "Period end must be after period start."
-                    )
-
             payment.due_date = due_date
-            payment.period_start = period_start
-            payment.period_end = period_end
 
             payment.notes = request.form.get(
                 "notes",
@@ -918,7 +1424,10 @@ def edit_payment(payment_id):
             )
 
             return redirect(
-                url_for("payments.list_payments")
+                url_for(
+                    "payments.invoice_detail",
+                    payment_id=payment_id
+                )
             )
 
         except (

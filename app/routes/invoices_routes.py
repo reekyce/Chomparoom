@@ -20,6 +20,7 @@ from app.extensions import db
 from app.models.payment import Payment
 from app.models.booking import Booking
 from app.models.invoice_template import InvoiceTemplate
+from app.services.invoice_snapshot_service import issue_invoice
 
 
 invoice_bp = Blueprint(
@@ -414,6 +415,68 @@ def preview_invoice(payment_id):
     )
 
 
+# ==========================================
+# ISSUE INVOICE
+# ==========================================
+
+@invoice_bp.route(
+    "/<int:payment_id>/issue",
+    methods=["POST"]
+)
+@login_required
+def issue_invoice_route(payment_id):
+
+    payment = get_accessible_payment(payment_id)
+
+    if payment.invoice_status == "Issued":
+        flash(
+            "This invoice has already been issued.",
+            "info"
+        )
+        return redirect(
+            url_for(
+                "invoices.preview_invoice",
+                payment_id=payment.payment_id
+            )
+        )
+
+    try:
+        issue_invoice(payment)
+
+        db.session.commit()
+
+        flash(
+            "Invoice issued successfully. Its original details and design have been saved.",
+            "success"
+        )
+
+    except ValueError as error:
+
+        db.session.rollback()
+
+        flash(str(error), "warning")
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Unable to issue invoice."
+        )
+
+        flash(
+            "Unable to issue this invoice. Please try again.",
+            "danger"
+        )
+
+    return redirect(
+        url_for(
+            "invoices.preview_invoice",
+            payment_id=payment.payment_id
+        )
+    )
+    
+    
 # ==========================================
 # PDF DOWNLOAD
 # ==========================================

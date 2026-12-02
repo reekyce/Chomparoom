@@ -1,110 +1,227 @@
- 
+
 {% extends "base.html" %}
 
 {% block content %}
+
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="mb-1">Room Checkout</h3>
-            <p class="text-muted mb-0">Record the tenant's final meter readings.</p>
+            <p class="text-muted mb-0">
+                Record the tenant's final meter readings.
+            </p>
         </div>
+
         <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
            class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
             Back to Booking
         </a>
     </div>
 
     <div class="row g-4">
+
+        <!-- BOOKING INFORMATION -->
         <div class="col-lg-5">
+
             <div class="card shadow-sm border-0">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Booking Information</h5>
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Booking Information</h5>
                 </div>
+
                 <div class="card-body">
-                    <p><strong>Booking Code:</strong> {{ booking.booking_code }}</p>
-                    <p><strong>Tenant:</strong>
-                        {{ booking.tenant.first_name }} {{ booking.tenant.last_name }}
-                    </p>
-                    <p><strong>Room:</strong> {{ booking.room.room_number }}</p>
-                    <p><strong>Move-in Date:</strong>
-                        {{ booking.move_in_date.strftime('%d %b %Y') }}
-                    </p>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Booking Code</small>
+                        <div class="fw-semibold">
+                            {{ booking.booking_code }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Tenant</small>
+                        <div class="fw-semibold">
+                            {{ booking.tenant.full_name }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Room</small>
+                        <div class="fw-semibold">
+                            {{ booking.room.room_number }}
+                            {% if booking.room.room_name %}
+                                ({{ booking.room.room_name }})
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Actual Move-in Date</small>
+                        <div class="fw-semibold">
+                            {{ booking.actual_move_in_date.strftime('%d %b %Y') if booking.actual_move_in_date else 'Not recorded' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Monthly Rent</small>
+                        <div class="fw-bold text-primary">
+                            ${{ "%.2f"|format(booking.monthly_rent) }}
+                        </div>
+                    </div>
+
                     <hr>
-                    <h6>Initial Meter Readings</h6>
-                    <p><strong>Water:</strong> {{ booking.move_in_water_reading }}</p>
-                    <p><strong>Electricity:</strong> {{ booking.move_in_electricity_reading }}</p>
+
+                    <h6 class="fw-bold mb-3">Initial Meter Readings</h6>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Water</span>
+                        <strong>
+                            {{ booking.move_in_water_reading }} m³
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Electricity</span>
+                        <strong>
+                            {{ booking.move_in_electricity_reading }} kWh
+                        </strong>
+                    </div>
+
                 </div>
             </div>
+
         </div>
 
+        <!-- CHECKOUT FORM -->
         <div class="col-lg-7">
+
             <div class="card shadow-sm border-0">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Checkout Details</h5>
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Checkout Details</h5>
                 </div>
+
                 <div class="card-body">
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Enter the final meter readings taken when the tenant moves out.
+                    </div>
+
                     <form method="POST"
                           action="{{ url_for('bookings.checkout', booking_id=booking.booking_id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <!-- CHECKOUT DATE -->
                         <div class="mb-3">
-                            <label for="move_out_date" class="form-label">Actual Checkout Date</label>
+                            <label for="move_out_date" class="form-label fw-semibold">
+                                Actual Checkout Date
+                                <span class="text-danger">*</span>
+                            </label>
+
                             <input type="date"
                                    class="form-control"
                                    id="move_out_date"
                                    name="move_out_date"
-                                   min="{{ booking.move_in_date.isoformat() }}"
+                                   value="{{ request.form.get('move_out_date', '') }}"
+                                   min="{{ booking.actual_move_in_date.isoformat() if booking.actual_move_in_date else '' }}"
                                    required>
                         </div>
 
+                        <!-- FINAL WATER READING -->
                         <div class="mb-3">
-                            <label for="final_water_reading" class="form-label">
+                            <label for="final_water_reading"
+                                   class="form-label fw-semibold">
                                 Final Water Meter Reading
+                                <span class="text-danger">*</span>
                             </label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="final_water_reading"
-                                   name="final_water_reading"
-                                   min="{{ booking.move_in_water_reading }}"
-                                   step="0.01"
-                                   required>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       class="form-control"
+                                       id="final_water_reading"
+                                       name="final_water_reading"
+                                       min="{{ booking.move_in_water_reading }}"
+                                       step="0.01"
+                                       value="{{ request.form.get('final_water_reading', '') }}"
+                                       placeholder="0.00"
+                                       required>
+
+                                <span class="input-group-text">m³</span>
+                            </div>
                         </div>
 
+                        <!-- FINAL ELECTRICITY READING -->
                         <div class="mb-3">
-                            <label for="final_electricity_reading" class="form-label">
+                            <label for="final_electricity_reading"
+                                   class="form-label fw-semibold">
                                 Final Electricity Meter Reading
+                                <span class="text-danger">*</span>
                             </label>
-                            <input type="number"
-                                   class="form-control"
-                                   id="final_electricity_reading"
-                                   name="final_electricity_reading"
-                                   min="{{ booking.move_in_electricity_reading }}"
-                                   step="0.01"
-                                   required>
+
+                            <div class="input-group">
+                                <input type="number"
+                                       class="form-control"
+                                       id="final_electricity_reading"
+                                       name="final_electricity_reading"
+                                       min="{{ booking.move_in_electricity_reading }}"
+                                       step="0.01"
+                                       value="{{ request.form.get('final_electricity_reading', '') }}"
+                                       placeholder="0.00"
+                                       required>
+
+                                <span class="input-group-text">kWh</span>
+                            </div>
                         </div>
 
+                        <!-- NOTES -->
                         <div class="mb-3">
-                            <label for="notes" class="form-label">Checkout Notes</label>
+                            <label for="notes" class="form-label fw-semibold">
+                                Checkout Notes
+                            </label>
+
                             <textarea class="form-control"
                                       id="notes"
                                       name="notes"
                                       rows="3"
-                                      placeholder="Optional notes..."></textarea>
+                                      placeholder="Optional notes...">{{ request.form.get('notes', '') }}</textarea>
                         </div>
 
                         <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
                             Please check the final meter readings carefully.
-                            Checkout will complete the booking and mark the room as Available.
+                            Confirming checkout will complete the booking,
+                            deactivate the tenant, and release the room.
                         </div>
 
-                        <button type="submit" class="btn btn-danger">
-                            Confirm Checkout
-                        </button>
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a href="{{ url_for('bookings.booking_detail', booking_id=booking.booking_id) }}"
+                               class="btn btn-light">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-check-circle"></i>
+                                Confirm Checkout
+                            </button>
+
+                        </div>
+
                     </form>
+
                 </div>
             </div>
+
         </div>
+
     </div>
+
 </div>
+
 {% endblock %}

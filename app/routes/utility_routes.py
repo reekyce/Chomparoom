@@ -34,8 +34,10 @@ def is_admin():
 
 def get_selected_operator_id():
     """
-    Operators manage their own rates.
-    Admin selects which Operator owns the rates.
+    Operators can only access their own utility rates.
+
+    Admin can select an Operator to view their rates.
+    Admin cannot create or edit utility rates.
     """
 
     if not is_admin():
@@ -82,6 +84,10 @@ def utility_management():
 
     operators = []
 
+    # ------------------------------------------------------
+    # LOAD OPERATORS FOR ADMIN
+    # ------------------------------------------------------
+
     if admin:
         operators = User.query.filter_by(
             role="Operator"
@@ -91,17 +97,34 @@ def utility_management():
 
     selected_operator_id = get_selected_operator_id()
 
+    # Select the first Operator by default for Admin.
     if admin and not selected_operator_id and operators:
         selected_operator_id = operators[0].user_id
 
+    # ======================================================
+    # CREATE NEW UTILITY RATES
+    # ======================================================
+
     if request.method == "POST":
 
-        if not selected_operator_id:
+        # Admin is view-only.
+        # Never allow Admin to create or modify rates.
+        if admin:
             flash(
-                "Please select an Operator first.",
+                "Administrators can only view utility rates. "
+                "Operators must manage their own rates.",
                 "danger"
             )
-            return redirect(url_for("utilities.utility_management"))
+
+            return redirect(
+                url_for(
+                    "utilities.utility_management",
+                    operator_id=selected_operator_id
+                )
+            )
+
+        # The Operator always owns their own rates.
+        operator_id = current_user.user_id
 
         try:
             water_price = validate_price(
@@ -124,20 +147,17 @@ def utility_management():
             )
 
             return redirect(
-                url_for(
-                    "utilities.utility_management",
-                    operator_id=selected_operator_id
-                    if admin else None
-                )
+                url_for("utilities.utility_management")
             )
 
-        today = datetime.now(timezone.utc).date()
         now = datetime.now(timezone.utc)
+        today = now.date()
 
         try:
             rates = [
                 UtilityRate(
-                    created_by=selected_operator_id,
+                    operator_id=operator_id,
+                    created_by=current_user.user_id,
                     utility_type="Water",
                     unit="m³",
                     price_per_unit=water_price,
@@ -146,7 +166,8 @@ def utility_management():
                 ),
 
                 UtilityRate(
-                    created_by=selected_operator_id,
+                    operator_id=operator_id,
+                    created_by=current_user.user_id,
                     utility_type="Electricity",
                     unit="kWh",
                     price_per_unit=electricity_price,
@@ -155,7 +176,8 @@ def utility_management():
                 ),
 
                 UtilityRate(
-                    created_by=selected_operator_id,
+                    operator_id=operator_id,
+                    created_by=current_user.user_id,
                     utility_type="Garbage",
                     unit="bag",
                     price_per_unit=garbage_price,
@@ -181,11 +203,7 @@ def utility_management():
             )
 
         return redirect(
-            url_for(
-                "utilities.utility_management",
-                operator_id=selected_operator_id
-                if admin else None
-            )
+            url_for("utilities.utility_management")
         )
 
     # ======================================================
@@ -193,6 +211,7 @@ def utility_management():
     # ======================================================
 
     latest_rates = {}
+    rate_history = []
 
     if selected_operator_id:
 
@@ -204,9 +223,12 @@ def utility_management():
 
             latest_rates[utility_type] = (
                 UtilityRate.query
-                .filter_by(
-                    created_by=selected_operator_id,
-                    utility_type=utility_type
+                .filter(
+                    UtilityRate.operator_id == selected_operator_id,
+                    UtilityRate.utility_type == utility_type,
+                    UtilityRate.effective_from <= datetime.now(
+                        timezone.utc
+                    ).date()
                 )
                 .order_by(
                     UtilityRate.effective_from.desc(),
@@ -219,7 +241,7 @@ def utility_management():
         rate_history = (
             UtilityRate.query
             .filter_by(
-                created_by=selected_operator_id
+                operator_id=selected_operator_id
             )
             .order_by(
                 UtilityRate.created_at.desc(),
@@ -228,8 +250,9 @@ def utility_management():
             .all()
         )
 
-    else:
-        rate_history = []
+    # ======================================================
+    # RENDER PAGE
+    # ======================================================
 
     return render_template(
         "utilities/index.html",

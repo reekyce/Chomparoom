@@ -1,117 +1,189 @@
 
 {% extends "base.html" %}
 
-{% block title %}Permission Management{% endblock %}
+{% block title %}Manage Operator Permissions{% endblock %}
 
 {% block content %}
 
 <div class="container-fluid">
 
-    <div class="mb-4">
-        <h2>Permission Management</h2>
-        <p class="text-muted">
-            Assign permissions to Operator accounts.
-        </p>
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="mb-1">Manage Permissions</h2>
+            <p class="text-muted mb-0">
+                Control which features this Operator can access.
+            </p>
+        </div>
+
+        <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Operator
+        </a>
     </div>
 
-    {% if not operators %}
-        <div class="alert alert-info">
-            No Operator accounts found. Create an Operator account first.
-        </div>
-    {% endif %}
-
-    {% if not permissions %}
-        <div class="alert alert-warning">
-            No permissions have been created yet.
-        </div>
-    {% endif %}
-
-    {% for operator in operators %}
-
+    <!-- Operator Information -->
     <div class="card border-0 shadow-sm mb-4">
-
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">{{ operator.full_name }}</h5>
-            <small class="text-muted">
-                Username: {{ operator.username }}
-            </small>
-        </div>
-
         <div class="card-body">
+            <div class="d-flex align-items-center gap-3">
 
-            <form method="POST"
-                  action="{{ url_for('permissions.index') }}"
-                  id="permissionForm_{{ operator.user_id }}">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                     style="width: 50px; height: 50px;">
+                    <i class="bi bi-person fs-4 text-secondary"></i>
+                </div>
 
-                <input type="hidden"
-                       name="csrf_token"
-                       value="{{ csrf_token() }}">
+                <div>
+                    <h5 class="mb-1">{{ user.full_name }}</h5>
+                    <div class="text-muted small">
+                        <span>@{{ user.username }}</span>
+                        <span class="mx-2">|</span>
+                        <span>Operator ID: {{ user.user_id }}</span>
+                    </div>
+                </div>
 
-                <input type="hidden"
-                       name="user_id"
-                       value="{{ operator.user_id }}">
+                <div class="ms-auto">
+                    {% if user.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </div>
 
-                <div class="row g-3">
+            </div>
+        </div>
+    </div>
 
-                    {% for permission in permissions %}
+    <!-- Permission Form -->
+    <form method="POST"
+          action="{{ url_for('users.manage_permissions', user_id=user.user_id) }}">
 
-                    <div class="col-md-6 col-lg-4">
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
 
-                        <div class="form-check border rounded p-3">
+        {% if permissions %}
 
-                            <input
-                                class="form-check-input ms-0 me-2"
-                                type="checkbox"
-                                name="permission_ids"
-                                value="{{ permission.permission_id }}"
-                                id="permission_{{ operator.user_id }}_{{ permission.permission_id }}"
-                                {% if permission.permission_id in operator.permission_assignments|map(attribute='permission_id')|list %}
-                                    checked
-                                {% endif %}
-                            >
+            {% set categories = [
+                ('room_', 'Room Management', 'bi-door-open'),
+                ('tenant_', 'Tenant Management', 'bi-people'),
+                ('booking_', 'Booking Management', 'bi-calendar-check'),
+                ('payment_', 'Payment Management', 'bi-cash-stack'),
+                ('invoice_', 'Invoice Management', 'bi-receipt'),
+                ('invoice_template_', 'Invoice Template Management', 'bi-file-earmark-richtext'),
+                ('expense_', 'Expense Management', 'bi-wallet2'),
+                ('utility_', 'Water & Electricity', 'bi-lightning-charge'),
+                ('report_', 'Reports', 'bi-bar-chart'),
+                ('settings_', 'Settings', 'bi-gear')
+            ] %}
 
-                            <label
-                                class="form-check-label"
-                                for="permission_{{ operator.user_id }}_{{ permission.permission_id }}">
+            {% for category_prefix, category_name, category_icon in categories %}
 
-                                <strong>
-                                    {{ permission.permission_name }}
-                                </strong>
+                {% set category_count = namespace(value=0) %}
 
-                                {% if permission.description %}
-                                    <br>
-                                    <small class="text-muted">
-                                        {{ permission.description }}
-                                    </small>
-                                {% endif %}
+                {% for permission in permissions %}
+                    {% if permission.permission_name.startswith(category_prefix) %}
+                        {% set category_count.value = category_count.value + 1 %}
+                    {% endif %}
+                {% endfor %}
 
-                            </label>
+                {% if category_count.value > 0 %}
 
+                    <div class="card border-0 shadow-sm mb-4">
+
+                        <div class="card-header bg-white py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi {{ category_icon }} text-primary fs-5"></i>
+                                <h5 class="mb-0">{{ category_name }}</h5>
+                                <span class="badge bg-light text-secondary ms-auto">
+                                    {{ category_count.value }} permissions
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-3">
+
+                                {% for permission in permissions %}
+
+                                    {% if permission.permission_name.startswith(category_prefix) %}
+
+                                        <div class="col-md-6 col-lg-4">
+
+                                            <label class="border rounded p-3 d-flex align-items-start gap-2 w-100 h-100"
+                                                   for="permission_{{ permission.permission_id }}"
+                                                   style="cursor: pointer;">
+
+                                                <input
+                                                    class="form-check-input mt-1"
+                                                    type="checkbox"
+                                                    name="permissions"
+                                                    value="{{ permission.permission_id }}"
+                                                    id="permission_{{ permission.permission_id }}"
+                                                    {% if permission.permission_id in assigned_ids %}
+                                                        checked
+                                                    {% endif %}
+                                                >
+
+                                                <span>
+                                                    <strong class="d-block">
+                                                        {{ permission.permission_name
+                                                            |replace(category_prefix, '', 1)
+                                                            |replace('_', ' ')
+                                                            |title
+                                                        }}
+                                                    </strong>
+
+                                                    {% if permission.description %}
+                                                        <small class="text-muted">
+                                                            {{ permission.description }}
+                                                        </small>
+                                                    {% endif %}
+                                                </span>
+
+                                            </label>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </div>
                         </div>
 
                     </div>
 
-                    {% endfor %}
-
-                </div>
-
-                {% if permissions %}
-
-                <div class="mt-4 text-end">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i>
-                        Save Permissions
-                    </button>
-                </div>
-
                 {% endif %}
 
-            </form>
+            {% endfor %}
 
-        </div>
-    </div>
+            <!-- Save Actions -->
+            <div class="d-flex justify-content-end gap-2 mb-4">
 
-    {% endfor %}
+                <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>
+                    Save Permissions
+                </button>
+
+            </div>
+
+        {% else %}
+
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                No permissions have been created yet.
+                Please create the permissions first.
+            </div>
+
+        {% endif %}
+
+    </form>
 
 </div>
 

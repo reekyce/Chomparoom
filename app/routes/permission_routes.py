@@ -32,12 +32,15 @@ permission_bp = Blueprint(
 @admin_required
 def index():
 
+    # ==================================================
+    # SAVE OPERATOR PERMISSIONS
+    # ==================================================
+
     if request.method == "POST":
 
         user_id = request.form.get("user_id", type=int)
         selected_ids = request.form.getlist("permission_ids")
 
-        # Validate Operator ID
         if not user_id:
             flash("Please select an Operator.", "danger")
             return redirect(url_for("permissions.index"))
@@ -49,7 +52,6 @@ def index():
             return redirect(url_for("permissions.index"))
 
         try:
-            # Convert permission IDs to integers and remove duplicates
             permission_ids = set()
 
             for permission_id in selected_ids:
@@ -58,28 +60,34 @@ def index():
                 except (ValueError, TypeError):
                     raise ValueError("Invalid permission selection.")
 
-            # Check that all selected permissions exist
-            valid_permissions = Permission.query.filter(
-                Permission.permission_id.in_(permission_ids)
-            ).all() if permission_ids else []
+            valid_permissions = (
+                Permission.query.filter(
+                    Permission.permission_id.in_(permission_ids)
+                ).all()
+                if permission_ids else []
+            )
 
             if len(valid_permissions) != len(permission_ids):
-                raise ValueError("One or more selected permissions do not exist.")
+                raise ValueError(
+                    "One or more selected permissions do not exist."
+                )
 
-            # Remove old permission assignments
+            # Delete only this Operator's previous assignments.
             UserPermission.query.filter_by(
                 user_id=operator.user_id
             ).delete(synchronize_session=False)
 
-            # Assign selected permissions
-            for permission in valid_permissions:
-
-                assignment = UserPermission(
+            # Save only the permissions selected for this Operator.
+            assignments = [
+                UserPermission(
                     user_id=operator.user_id,
                     permission_id=permission.permission_id
                 )
+                for permission in valid_permissions
+            ]
 
-                db.session.add(assignment)
+            if assignments:
+                db.session.add_all(assignments)
 
             db.session.commit()
 
@@ -89,22 +97,22 @@ def index():
             )
 
         except ValueError as error:
-
             db.session.rollback()
             flash(str(error), "danger")
 
         except Exception:
-
             db.session.rollback()
             flash(
                 "Unable to update permissions. Please try again.",
                 "danger"
             )
 
-        return redirect(url_for("permissions.index"))
+        return redirect(
+            url_for("permissions.index", user_id=operator.user_id)
+        )
 
     # ==================================================
-    # LOAD DATA
+    # LOAD OPERATORS
     # ==================================================
 
     operators = User.query.filter_by(
@@ -113,12 +121,50 @@ def index():
         User.full_name.asc()
     ).all()
 
+    # Get selected Operator from URL.
+    selected_user_id = request.args.get("user_id", type=int)
+
+    user = None
+
+    if selected_user_id:
+        user = next(
+            (
+                operator for operator in operators
+                if operator.user_id == selected_user_id
+            ),
+            None
+        )
+
+        if user is None:
+            flash("Selected Operator was not found.", "danger")
+
+    # If no Operator is selected, select the first one.
+    if user is None and operators:
+        user = operators[0]
+
+    # ==================================================
+    # LOAD PERMISSIONS
+    # ==================================================
+
     permissions = Permission.query.order_by(
         Permission.permission_id.asc()
     ).all()
 
+    # Load assignments belonging only to the selected Operator.
+    assigned_ids = set()
+
+    if user:
+        assigned_ids = {
+            assignment.permission_id
+            for assignment in UserPermission.query.filter_by(
+                user_id=user.user_id
+            ).all()
+        }
+
     return render_template(
         "permissions/index.html",
         operators=operators,
-        permissions=permissions
+        user=user,
+        permissions=permissions,
+        assigned_ids=assigned_ids
     )

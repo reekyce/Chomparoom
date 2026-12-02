@@ -7,6 +7,25 @@ from app.extensions import db
 class Checkout(db.Model):
     __tablename__ = "checkouts"
 
+    __table_args__ = (
+        db.CheckConstraint(
+            "final_water_reading >= 0",
+            name="ck_checkout_water_reading_nonnegative"
+        ),
+        db.CheckConstraint(
+            "final_electricity_reading >= 0",
+            name="ck_checkout_electricity_reading_nonnegative"
+        ),
+        db.CheckConstraint(
+            "water_usage >= 0",
+            name="ck_checkout_water_usage_nonnegative"
+        ),
+        db.CheckConstraint(
+            "electricity_usage >= 0",
+            name="ck_checkout_electricity_usage_nonnegative"
+        ),
+    )
+
     checkout_id = db.Column(
         db.Integer,
         primary_key=True
@@ -20,7 +39,7 @@ class Checkout(db.Model):
         unique=True
     )
 
-    # Final meter readings when the tenant checks out.
+    # Final meter readings.
     final_water_reading = db.Column(
         db.Numeric(10, 2),
         nullable=False
@@ -47,7 +66,7 @@ class Checkout(db.Model):
         nullable=True
     )
 
-    # User who processed the checkout.
+    # User who processed checkout.
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),

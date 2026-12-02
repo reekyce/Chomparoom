@@ -27,6 +27,15 @@ class Payment(db.Model):
             "invoice_number",
             name="uq_payment_operator_invoice"
         ),
+
+        # Prevent duplicate invoices for the same booking
+        # and billing period.
+        db.UniqueConstraint(
+            "booking_id",
+            "period_start",
+            "period_end",
+            name="uq_payment_booking_billing_period"
+        ),
     )
 
     payment_id = db.Column(
@@ -42,7 +51,18 @@ class Payment(db.Model):
     booking_id = db.Column(
         db.Integer,
         db.ForeignKey("bookings.booking_id"),
-        nullable=False
+        nullable=False,
+        index=True
+    )
+
+    # BILLING METHOD SNAPSHOT
+    # calendar_month or move_in_date
+    # Saves the method used when this payment was generated.
+    billing_method = db.Column(
+        db.String(30),
+        nullable=False,
+        default="move_in_date",
+        server_default="move_in_date"
     )
 
     invoice_date = db.Column(
@@ -56,14 +76,15 @@ class Payment(db.Model):
         nullable=True
     )
 
+    # BILLING PERIOD
     period_start = db.Column(
         db.Date,
-        nullable=True
+        nullable=False
     )
 
     period_end = db.Column(
         db.Date,
-        nullable=True
+        nullable=False
     )
 
     # ROOM RENT
@@ -202,11 +223,12 @@ class Payment(db.Model):
         index=True
     )
 
-    # INVOICE CREATOR
+    # INVOICE CREATOR / OPERATOR OWNER
     created_by = db.Column(
         db.Integer,
         db.ForeignKey("users.user_id"),
-        nullable=True
+        nullable=True,
+        index=True
     )
 
     creator = db.relationship(
@@ -253,7 +275,10 @@ class Payment(db.Model):
         cascade="save-update, merge"
     )
 
+    # =================================================
     # CALCULATED PAYMENT INFORMATION
+    # =================================================
+
     @property
     def amount_paid(self):
         """Return the total confirmed payments in USD."""
@@ -300,6 +325,8 @@ class Payment(db.Model):
 
     @property
     def remaining_balance(self):
+        """Return the outstanding invoice balance in USD."""
+
         balance = (
             to_decimal(self.total_amount)
             - self.amount_paid
@@ -311,6 +338,18 @@ class Payment(db.Model):
         ).quantize(
             Decimal("0.01"),
             rounding=ROUND_HALF_UP
+        )
+
+    @property
+    def billing_period_display(self):
+        """Return a readable billing period."""
+
+        if not self.period_start or not self.period_end:
+            return "Not specified"
+
+        return (
+            f"{self.period_start.strftime('%d %b %Y')} "
+            f"- {self.period_end.strftime('%d %b %Y')}"
         )
 
     def __repr__(self):
@@ -379,13 +418,13 @@ class PaymentTransaction(db.Model):
         default="USD"
     )
 
-    # KHR per 1 USD
+    # KHR PER 1 USD
     exchange_rate_khr = db.Column(
         db.Numeric(12, 2),
         nullable=True
     )
 
-    # USD equivalent saved when transaction is recorded
+    # USD EQUIVALENT SAVED WHEN TRANSACTION IS RECORDED
     amount_usd = db.Column(
         db.Numeric(12, 2),
         nullable=True

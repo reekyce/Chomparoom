@@ -1,3 +1,4 @@
+
 import csv
 import io
 
@@ -46,7 +47,7 @@ BOOKING_STATUSES = [
 # ACCESS CONTROL
 # =========================
 
-def get_accessible_booking(booking_id):
+def get_accessible_booking(booking_id, lock=False):
 
     query = Booking.query.filter_by(
         booking_id=booking_id
@@ -56,6 +57,9 @@ def get_accessible_booking(booking_id):
         query = query.filter_by(
             created_by=current_user.user_id
         )
+
+    if lock:
+        query = query.with_for_update()
 
     booking = query.first()
 
@@ -158,7 +162,6 @@ def generate_operator_code(model, prefix, user_id, field_name):
     Codes are unique within each operator.
     """
 
-    # Lock the operator row to reduce concurrent code collisions.
     user = User.query.filter_by(
         user_id=user_id
     ).with_for_update().first()
@@ -205,16 +208,30 @@ def generate_operator_code(model, prefix, user_id, field_name):
     return f"{prefix}{highest_number + 1}"
 
 
-def get_active_booking_for_room(room_id):
+def get_active_booking_for_room(room_id, exclude_booking_id=None):
+    """
+    Find an active booking that reserves this room.
 
-    return Booking.query.filter(
+    A confirmed booking reserves the room even before
+    the tenant actually moves in.
+    """
+
+    query = Booking.query.filter(
         Booking.room_id == room_id,
         Booking.is_active.is_(True),
         Booking.booking_status.in_(
             ["Pending", "Confirmed"]
         ),
         Booking.move_out_date.is_(None)
-    ).first()
+    )
+
+    if exclude_booking_id is not None:
+        query = query.filter(
+            Booking.booking_id != exclude_booking_id
+        )
+
+    return query.first()
+
 
 # =========================
 # BOOKING LIST
@@ -224,10 +241,21 @@ def get_active_booking_for_room(room_id):
 @login_required
 def list_bookings():
 
-    search = request.args.get("search", "").strip()
-    status = request.args.get("status", "").strip()
-    from_date = request.args.get("from_date", "").strip()
-    to_date = request.args.get("to_date", "").strip()
+    search = request.args.get(
+        "search", ""
+    ).strip()
+
+    status = request.args.get(
+        "status", ""
+    ).strip()
+
+    from_date = request.args.get(
+        "from_date", ""
+    ).strip()
+
+    to_date = request.args.get(
+        "to_date", ""
+    ).strip()
 
     query = Booking.query.join(
         Tenant,
@@ -237,13 +265,11 @@ def list_bookings():
         Booking.room_id == Room.room_id
     )
 
-    # Operator access control
     if not current_user.is_admin():
         query = query.filter(
             Booking.created_by == current_user.user_id
         )
 
-    # Search filter
     if search:
         query = query.filter(
             or_(
@@ -253,13 +279,11 @@ def list_bookings():
             )
         )
 
-    # Status filter
     if status in BOOKING_STATUSES:
         query = query.filter(
             Booking.booking_status == status
         )
 
-    # Date filters
     try:
 
         start_date_filter = None
@@ -307,7 +331,6 @@ def list_bookings():
         Booking.created_at.desc()
     ).all()
 
-    # Dashboard statistics
     stats_query = Booking.query
 
     if not current_user.is_admin():
@@ -322,17 +345,13 @@ def list_bookings():
         selected_status=status,
         from_date=from_date,
         to_date=to_date,
-
         total_bookings=stats_query.count(),
-
         pending_bookings=stats_query.filter_by(
             booking_status="Pending"
         ).count(),
-
         confirmed_bookings=stats_query.filter_by(
             booking_status="Confirmed"
         ).count(),
-
         completed_bookings=stats_query.filter_by(
             booking_status="Completed"
         ).count()
@@ -349,7 +368,6 @@ def add_booking():
 
     selected_room = None
 
-    # Get room ID from URL or submitted form.
     if request.method == "POST":
 
         selected_room_id = request.form.get(
@@ -364,21 +382,30 @@ def add_booking():
             type=int
         )
 
-    # Load available rooms.
-    room_query = Room.query.filter_by(
-        status="Available"
+    reserved_room_ids = db.session.query(
+        Booking.room_id
+    ).filter(
+        Booking.is_active.is_(True),
+        Booking.booking_status.in_(["Pending", "Confirmed"]),
+        Booking.move_out_date.is_(None)
+    ).subquery()
+
+    room_query = Room.query.filter(
+        Room.status == "Available",
+        ~Room.room_id.in_(
+            db.session.query(reserved_room_ids.c.room_id)
+        )
     )
 
     if not current_user.is_admin():
-        room_query = room_query.filter_by(
-            created_by=current_user.user_id
+        room_query = room_query.filter(
+            Room.created_by == current_user.user_id
         )
 
     rooms = room_query.order_by(
         Room.room_number
     ).all()
 
-    # Load selected room.
     if selected_room_id:
 
         try:
@@ -407,14 +434,7 @@ def add_booking():
 
         except ValueError as error:
 
-            flash(
-                str(error),
-                "danger"
-            )
-
-    # =========================
-    # SAVE BOOKING
-    # =========================
+            flash(str(error), "danger")
 
     if request.method == "POST":
 
@@ -450,7 +470,6 @@ def add_booking():
 
         try:
 
-            # Validate required fields.
             if not all([
                 room_id,
                 full_name,
@@ -467,19 +486,16 @@ def add_booking():
                     "Please select a valid gender."
                 )
 
-            # Lock selected room during booking creation.
             room = get_accessible_room(
                 room_id,
                 lock=True
             )
 
-            # Check room availability again.
             if room.status != "Available":
                 raise ValueError(
                     "This room is no longer available."
                 )
 
-            # Prevent duplicate active bookings.
             existing_booking = get_active_booking_for_room(
                 room.room_id
             )
@@ -489,30 +505,25 @@ def add_booking():
                     "This room already has an active booking."
                 )
 
-            # Validate move-in date.
-            move_in_date = parse_date(
+            planned_move_in_date = parse_date(
                 move_in_input,
-                "check-in date"
+                "planned move-in date"
             )
 
-            if move_in_date < date.today():
+            if planned_move_in_date < date.today():
                 raise ValueError(
-                    "Check-in date cannot be in the past."
+                    "Planned move-in date cannot be in the past."
                 )
 
-            # Validate deposit.
             deposit_amount = parse_amount(
                 deposit_input or "0",
                 "Deposit"
             )
 
-            # Use the room owner's ID as the record owner.
-            # This supports Admin creating a booking for an Operator.
             record_owner_id = (
                 room.created_by or current_user.user_id
             )
 
-            # Check ID card uniqueness within this operator.
             if id_card_number:
 
                 duplicate_id = Tenant.query.filter_by(
@@ -525,7 +536,6 @@ def add_booking():
                         "This ID card number is already registered."
                     )
 
-            # Generate operator-specific codes.
             tenant_code = generate_operator_code(
                 Tenant,
                 "T",
@@ -544,7 +554,9 @@ def add_booking():
                 str(room.monthly_rent)
             )
 
-            # Get initial room meter readings.
+            # These are provisional readings.
+            # They will be replaced with actual readings
+            # when the tenant completes the move-in process.
             initial_water = Decimal(
                 str(room.water_meter_reading or 0)
             )
@@ -553,28 +565,30 @@ def add_booking():
                 str(room.electricity_meter_reading or 0)
             )
 
-            # Create tenant.
+            # Create tenant as Inactive.
+            # The tenant becomes Active after actual move-in.
             tenant = Tenant(
                 tenant_code=tenant_code,
                 full_name=full_name,
                 gender=gender,
                 id_card_number=id_card_number or None,
                 phone=phone,
-                status="Active",
+                status="Inactive",
                 created_by=record_owner_id
             )
 
             db.session.add(tenant)
             db.session.flush()
 
-            # Create booking.
             booking = Booking(
                 booking_code=booking_code,
                 tenant_id=tenant.tenant_id,
                 room_id=room.room_id,
                 start_date=date.today(),
-                move_in_date=move_in_date,
+                move_in_date=planned_move_in_date,
                 move_out_date=None,
+                actual_move_in_date=None,
+                is_move_in_completed=False,
                 monthly_rent=monthly_rent,
                 total_amount=Decimal("0.00"),
                 deposit_amount=deposit_amount,
@@ -588,14 +602,15 @@ def add_booking():
 
             db.session.add(booking)
 
-            # Update room status.
-            room.status = "Occupied"
+            # IMPORTANT:
+            # Do not mark the room Occupied here.
+            # The room is only occupied after actual move-in.
 
-            # Save tenant, booking, and room status together.
             db.session.commit()
 
             flash(
-                f"Booking {booking.booking_code} created successfully.",
+                f"Booking {booking.booking_code} created successfully. "
+                "Complete the move-in process when the tenant arrives.",
                 "success"
             )
 
@@ -620,27 +635,19 @@ def add_booking():
 
             else:
 
-                flash(
-                    str(error),
-                    "danger"
-                )
+                flash(str(error), "danger")
 
-            # Reload selected room after rollback.
             selected_room = None
 
             if room_id:
 
                 try:
-
                     selected_room = get_accessible_room(
                         room_id
                     )
-
                 except (ValueError, TypeError):
-
                     selected_room = None
 
-            # Reload available room list.
             room_query = Room.query.filter_by(
                 status="Available"
             )
@@ -660,6 +667,7 @@ def add_booking():
         selected_room=selected_room
     )
 
+
 # =========================
 # EXPORT BOOKINGS
 # =========================
@@ -668,10 +676,21 @@ def add_booking():
 @login_required
 def export_bookings():
 
-    search = request.args.get("search", "").strip()
-    status = request.args.get("status", "").strip()
-    from_date = request.args.get("from_date", "").strip()
-    to_date = request.args.get("to_date", "").strip()
+    search = request.args.get(
+        "search", ""
+    ).strip()
+
+    status = request.args.get(
+        "status", ""
+    ).strip()
+
+    from_date = request.args.get(
+        "from_date", ""
+    ).strip()
+
+    to_date = request.args.get(
+        "to_date", ""
+    ).strip()
 
     query = Booking.query.join(
         Tenant,
@@ -681,13 +700,11 @@ def export_bookings():
         Booking.room_id == Room.room_id
     )
 
-    # Operator access control
     if not current_user.is_admin():
         query = query.filter(
             Booking.created_by == current_user.user_id
         )
 
-    # Search filter
     if search:
         query = query.filter(
             or_(
@@ -697,13 +714,11 @@ def export_bookings():
             )
         )
 
-    # Status filter
     if status in BOOKING_STATUSES:
         query = query.filter(
             Booking.booking_status == status
         )
 
-    # Date filters
     try:
 
         start_date_filter = None
@@ -752,11 +767,9 @@ def export_bookings():
         Booking.created_at.desc()
     ).all()
 
-    # Create CSV file
     output = io.StringIO()
     writer = csv.writer(output)
 
-    # CSV headings
     writer.writerow([
         "Booking Code",
         "Tenant Code",
@@ -766,15 +779,16 @@ def export_bookings():
         "ID Card Number",
         "Room Number",
         "Booking Date",
-        "Move-in Date",
+        "Planned Move-in Date",
+        "Actual Move-in Date",
         "Move-out Date",
         "Monthly Rent",
         "Deposit Amount",
         "Booking Status",
+        "Move-in Completed",
         "Notes"
     ])
 
-    # CSV records
     for booking in bookings:
 
         writer.writerow([
@@ -792,12 +806,16 @@ def export_bookings():
             booking.move_in_date.strftime("%Y-%m-%d")
             if booking.move_in_date else "",
 
+            booking.actual_move_in_date.strftime("%Y-%m-%d")
+            if booking.actual_move_in_date else "",
+
             booking.move_out_date.strftime("%Y-%m-%d")
             if booking.move_out_date else "",
 
             booking.monthly_rent,
             booking.deposit_amount,
             booking.booking_status,
+            "Yes" if booking.is_move_in_completed else "No",
             booking.notes or ""
         ])
 
@@ -832,6 +850,216 @@ def booking_detail(booking_id):
 
 
 # =========================
+# COMPLETE MOVE-IN
+# =========================
+
+@booking_bp.route(
+    "/<int:booking_id>/move-in",
+    methods=["GET", "POST"]
+)
+@login_required
+def move_in(booking_id):
+
+    booking = get_accessible_booking(
+        booking_id
+    )
+
+    room = booking.room
+
+    # Only confirmed bookings can move in.
+    if booking.booking_status != "Confirmed":
+
+        flash(
+            "Only confirmed bookings can complete move-in.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
+    # Prevent completing move-in more than once.
+    if booking.is_move_in_completed:
+
+        flash(
+            "Move-in has already been completed for this booking.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
+    if booking.move_out_date is not None:
+
+        flash(
+            "This booking has already been checked out.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
+    if room.status != "Available":
+
+        flash(
+            "The room is not available for move-in.",
+            "danger"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
+    if request.method == "POST":
+
+        try:
+
+            # Lock booking and room before saving.
+            booking = get_accessible_booking(
+                booking_id,
+                lock=True
+            )
+
+            room = get_accessible_room(
+                booking.room_id,
+                lock=True
+            )
+
+            # Check again after acquiring locks.
+            if booking.booking_status != "Confirmed":
+                raise ValueError(
+                    "Only confirmed bookings can complete move-in."
+                )
+
+            if booking.is_move_in_completed:
+                raise ValueError(
+                    "Move-in has already been completed."
+                )
+
+            if booking.move_out_date is not None:
+                raise ValueError(
+                    "This booking has already been checked out."
+                )
+
+            if room.status != "Available":
+                raise ValueError(
+                    "The room is not available for move-in."
+                )
+
+            # Make sure another active booking does not
+            # reserve the same room.
+            other_booking = get_active_booking_for_room(
+                room.room_id,
+                exclude_booking_id=booking.booking_id
+            )
+
+            if other_booking:
+                raise ValueError(
+                    "Another active booking already reserves this room."
+                )
+
+            actual_move_in_date = parse_date(
+                request.form.get("actual_move_in_date"),
+                "actual move-in date"
+            )
+
+            if actual_move_in_date > date.today():
+                raise ValueError(
+                    "Actual move-in date cannot be in the future."
+                )
+
+            if actual_move_in_date < booking.start_date:
+                raise ValueError(
+                    "Actual move-in date cannot be before the booking date."
+                )
+
+            initial_water = parse_meter_reading(
+                request.form.get("move_in_water_reading"),
+                "Starting water reading"
+            )
+
+            initial_electricity = parse_meter_reading(
+                request.form.get("move_in_electricity_reading"),
+                "Starting electricity reading"
+            )
+
+            # Save actual move-in information.
+            booking.actual_move_in_date = actual_move_in_date
+
+            booking.move_in_water_reading = initial_water
+
+            booking.move_in_electricity_reading = (
+                initial_electricity
+            )
+
+            booking.is_move_in_completed = True
+
+            # Activate tenant only after actual move-in.
+            booking.tenant.status = "Active"
+
+            # Update room starting meter readings.
+            room.water_meter_reading = initial_water
+
+            room.electricity_meter_reading = (
+                initial_electricity
+            )
+
+            # The room is now occupied.
+            room.status = "Occupied"
+
+            db.session.commit()
+
+            flash(
+                "Move-in completed successfully. "
+                "The tenant is now active and the room is occupied.",
+                "success"
+            )
+
+            return redirect(
+                url_for(
+                    "bookings.booking_detail",
+                    booking_id=booking.booking_id
+                )
+            )
+
+        except (ValueError, TypeError, IntegrityError) as error:
+
+            db.session.rollback()
+
+            if isinstance(error, IntegrityError):
+
+                flash(
+                    "Unable to complete move-in. "
+                    "Please check the information and try again.",
+                    "danger"
+                )
+
+            else:
+
+                flash(str(error), "danger")
+
+    return render_template(
+        "bookings/move_in.html",
+        booking=booking,
+        room=room
+    )
+
+
+# =========================
 # CHECKOUT
 # =========================
 
@@ -852,6 +1080,21 @@ def checkout(booking_id):
 
         flash(
             "Only active confirmed bookings can check out.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
+    # Checkout requires completed actual move-in.
+    if not booking.is_move_in_completed or not booking.actual_move_in_date:
+
+        flash(
+            "Please complete the actual move-in process before checkout.",
             "warning"
         )
 
@@ -894,6 +1137,40 @@ def checkout(booking_id):
 
         try:
 
+            # Lock booking and room before checkout.
+            booking = get_accessible_booking(
+                booking_id,
+                lock=True
+            )
+
+            room = get_accessible_room(
+                booking.room_id,
+                lock=True
+            )
+
+            if booking.booking_status != "Confirmed":
+                raise ValueError(
+                    "Only active confirmed bookings can check out."
+                )
+
+            if (
+                not booking.is_move_in_completed
+                or not booking.actual_move_in_date
+            ):
+                raise ValueError(
+                    "Move-in must be completed before checkout."
+                )
+
+            if booking.move_out_date is not None:
+                raise ValueError(
+                    "This booking has already been checked out."
+                )
+
+            if room.status not in ["Occupied", "Maintenance"]:
+                raise ValueError(
+                    "This room is not currently occupied."
+                )
+
             move_out_date = parse_date(
                 request.form.get("move_out_date"),
                 "checkout date"
@@ -909,9 +1186,11 @@ def checkout(booking_id):
                 "Final electricity reading"
             )
 
-            if move_out_date < booking.move_in_date:
+            # Compare against actual move-in date,
+            # not the planned move-in date.
+            if move_out_date < booking.actual_move_in_date:
                 raise ValueError(
-                    "Checkout date cannot be before the check-in date."
+                    "Checkout date cannot be before the actual move-in date."
                 )
 
             if (
@@ -919,7 +1198,7 @@ def checkout(booking_id):
                 or booking.move_in_electricity_reading is None
             ):
                 raise ValueError(
-                    "Initial meter readings are missing."
+                    "Actual starting meter readings are missing."
                 )
 
             initial_water = Decimal(
@@ -933,13 +1212,13 @@ def checkout(booking_id):
             if final_water < initial_water:
                 raise ValueError(
                     "Final water reading cannot be lower "
-                    "than the initial reading."
+                    "than the actual starting reading."
                 )
 
             if final_electricity < initial_electricity:
                 raise ValueError(
                     "Final electricity reading cannot be lower "
-                    "than the initial reading."
+                    "than the actual starting reading."
                 )
 
             water_usage = final_water - initial_water
@@ -948,7 +1227,6 @@ def checkout(booking_id):
                 final_electricity - initial_electricity
             )
 
-            # Prevent duplicate checkout records.
             existing_checkout = Checkout.query.filter_by(
                 booking_id=booking.booking_id
             ).first()
@@ -970,23 +1248,22 @@ def checkout(booking_id):
                 created_by=booking.created_by
             )
 
-            # Save actual checkout date.
             booking.move_out_date = move_out_date
             booking.booking_status = "Completed"
             booking.is_active = False
 
-            # Update room meter readings.
+            # Save final meter readings on the room.
             room.water_meter_reading = final_water
 
             room.electricity_meter_reading = (
                 final_electricity
             )
 
-            # Keep Maintenance status if room is under repair.
+            # Preserve Maintenance status.
             if room.status != "Maintenance":
                 room.status = "Available"
 
-            # Mark tenant inactive after checkout.
+            # Tenant becomes inactive after checkout.
             booking.tenant.status = "Inactive"
 
             db.session.add(checkout_record)
@@ -1017,10 +1294,7 @@ def checkout(booking_id):
 
             else:
 
-                flash(
-                    str(error),
-                    "danger"
-                )
+                flash(str(error), "danger")
 
     return render_template(
         "bookings/checkout.html",
@@ -1057,6 +1331,22 @@ def edit_booking(booking_id):
             )
         )
 
+    # Do not change planned booking information after
+    # the tenant has actually moved in.
+    if booking.is_move_in_completed:
+
+        flash(
+            "A booking cannot be edited after move-in is completed.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
     if request.method == "POST":
 
         move_in_input = request.form.get(
@@ -1075,17 +1365,17 @@ def edit_booking(booking_id):
 
             if not move_in_input:
                 raise ValueError(
-                    "Please enter the check-in date."
+                    "Please enter the planned move-in date."
                 )
 
             move_in_date = parse_date(
                 move_in_input,
-                "check-in date"
+                "planned move-in date"
             )
 
             if move_in_date < date.today():
                 raise ValueError(
-                    "Check-in date cannot be in the past."
+                    "Planned move-in date cannot be in the past."
                 )
 
             deposit_amount = parse_amount(
@@ -1124,10 +1414,7 @@ def edit_booking(booking_id):
 
             else:
 
-                flash(
-                    str(error),
-                    "danger"
-                )
+                flash(str(error), "danger")
 
     return render_template(
         "bookings/edit.html",
@@ -1164,6 +1451,21 @@ def delete_booking(booking_id):
             )
         )
 
+    if booking.is_move_in_completed:
+
+        flash(
+            "A booking cannot be deleted after move-in. "
+            "Please complete the checkout process first.",
+            "warning"
+        )
+
+        return redirect(
+            url_for(
+                "bookings.booking_detail",
+                booking_id=booking.booking_id
+            )
+        )
+
     if booking.booking_status == "Confirmed":
 
         flash(
@@ -1182,7 +1484,6 @@ def delete_booking(booking_id):
     try:
 
         db.session.delete(booking)
-
         db.session.commit()
 
         flash(

@@ -11,7 +11,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1">Create Invoice</h2>
-            <p class="text-muted mb-0">Create a new tenant invoice.</p>
+            <p class="text-muted mb-0">
+                Create an invoice using the booking's billing settings.
+            </p>
         </div>
 
         <a href="{{ url_for('payments.list_payments') }}"
@@ -25,11 +27,14 @@
         {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show">
                 {{ message }}
-                <button type="button" class="btn-close"
+                <button type="button"
+                        class="btn-close"
                         data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}
     {% endwith %}
+
+    {% set selected_booking_id = request.form.get('booking_id', '') %}
 
     <form method="POST" id="invoiceForm">
 
@@ -66,36 +71,41 @@
                             <option value="">Choose booking...</option>
 
                             {% for booking in bookings %}
+                                {% set billing = booking_billing_data.get(booking.booking_id, {}) %}
+
                                 <option value="{{ booking.booking_id }}"
-                                        data-total="{{ booking.total_amount }}">
+                                    {% if billing.get('error') %}disabled{% endif %}
+                                    {% if selected_booking_id == booking.booking_id|string %}selected{% endif %}>
+
                                     {{ booking.booking_code }}
                                     | {{ booking.tenant.full_name }}
                                     | Room {{ booking.room.room_number }}
+
+                                    {% if billing.get('error') %}
+                                        | Billing information unavailable
+                                    {% endif %}
+
                                 </option>
                             {% endfor %}
 
                         </select>
 
-                        <div class="row mt-3">
+                        <div id="bookingError"
+                             class="alert alert-warning mt-3 d-none">
+                        </div>
 
-                            <div class="col-md-6 mb-3">
+                        <div class="row mt-3 g-3">
+
+                            <div class="col-md-6">
                                 <label class="form-label">
-                                    Billing Period Start
+                                    Billing Method
                                 </label>
 
-                                <input type="date"
-                                       name="period_start"
-                                       class="form-control">
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">
-                                    Billing Period End
-                                </label>
-
-                                <input type="date"
-                                       name="period_end"
-                                       class="form-control">
+                                <input type="text"
+                                       id="billingMethod"
+                                       class="form-control bg-light"
+                                       value="Not selected"
+                                       readonly>
                             </div>
 
                             <div class="col-md-6">
@@ -105,9 +115,41 @@
 
                                 <input type="date"
                                        name="due_date"
-                                       class="form-control">
+                                       id="dueDate"
+                                       class="form-control"
+                                       value="{{ request.form.get('due_date', '') }}">
                             </div>
 
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Billing Period Start
+                                </label>
+
+                                <input type="text"
+                                       id="periodStart"
+                                       class="form-control bg-light"
+                                       value="Not selected"
+                                       readonly>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    Billing Period End
+                                </label>
+
+                                <input type="text"
+                                       id="periodEnd"
+                                       class="form-control bg-light"
+                                       value="Not selected"
+                                       readonly>
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Billing periods are calculated automatically.
+                            You cannot manually change the period dates.
                         </div>
 
                     </div>
@@ -126,7 +168,7 @@
                     <div class="card-body">
 
                         <label class="form-label">
-                            Booking Total Amount ($)
+                            Calculated Room Rent ($)
                         </label>
 
                         <input type="text"
@@ -135,8 +177,9 @@
                                value="0.00"
                                readonly>
 
-                        <small class="text-muted">
-                            Automatically loaded from Booking Management.
+                        <small id="rentDescription"
+                               class="text-muted">
+                            Select a booking to calculate rent.
                         </small>
 
                     </div>
@@ -162,13 +205,10 @@
                                 </label>
 
                                 <input type="number"
-                                       name="water_previous"
                                        id="waterPrevious"
-                                       class="form-control"
-                                       min="0"
-                                       step="0.001"
+                                       class="form-control bg-light"
                                        value="0"
-                                       required>
+                                       readonly>
                             </div>
 
                             <div class="col-md-4">
@@ -182,7 +222,7 @@
                                        class="form-control"
                                        min="0"
                                        step="0.001"
-                                       value="0"
+                                       value="{{ request.form.get('water_current', '') }}"
                                        required>
                             </div>
 
@@ -194,7 +234,7 @@
                                 <input type="text"
                                        id="waterRate"
                                        class="form-control bg-light"
-                                       value="{{ water_rate }}"
+                                       value="Not selected"
                                        readonly>
                             </div>
 
@@ -243,13 +283,10 @@
                                 </label>
 
                                 <input type="number"
-                                       name="electricity_previous"
                                        id="electricityPrevious"
-                                       class="form-control"
-                                       min="0"
-                                       step="0.01"
+                                       class="form-control bg-light"
                                        value="0"
-                                       required>
+                                       readonly>
                             </div>
 
                             <div class="col-md-4">
@@ -263,7 +300,7 @@
                                        class="form-control"
                                        min="0"
                                        step="0.01"
-                                       value="0"
+                                       value="{{ request.form.get('electricity_current', '') }}"
                                        required>
                             </div>
 
@@ -275,7 +312,7 @@
                                 <input type="text"
                                        id="electricityRate"
                                        class="form-control bg-light"
-                                       value="{{ electricity_rate }}"
+                                       value="Not selected"
                                        readonly>
                             </div>
 
@@ -323,11 +360,12 @@
                         <input type="text"
                                id="garbageRate"
                                class="form-control bg-light"
-                               value="{{ garbage_rate }}"
+                               value="Not selected"
                                readonly>
 
                         <small class="text-muted">
-                            Automatically loaded from Utility Management.
+                            Automatically loaded from the booking
+                            Operator's utility rates.
                         </small>
 
                     </div>
@@ -345,7 +383,7 @@
                         <textarea name="notes"
                                   class="form-control"
                                   rows="3"
-                                  placeholder="Additional invoice information..."></textarea>
+                                  placeholder="Additional invoice information...">{{ request.form.get('notes', '') }}</textarea>
 
                     </div>
                 </div>
@@ -404,7 +442,9 @@
                         </div>
 
                         <button type="submit"
-                                class="btn btn-primary w-100 mt-4">
+                                id="submitButton"
+                                class="btn btn-primary w-100 mt-4"
+                                disabled>
                             <i class="bi bi-receipt me-2"></i>
                             Create Invoice
                         </button>
@@ -434,22 +474,93 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     const bookingSelect = document.getElementById("bookingSelect");
+    const invoiceForm = document.getElementById("invoiceForm");
+    const submitButton = document.getElementById("submitButton");
+    const bookingError = document.getElementById("bookingError");
+
+    const bookingBillingData = {{ booking_billing_data|tojson }};
 
     const fields = [
-        "waterPrevious",
         "waterCurrent",
-        "electricityPrevious",
         "electricityCurrent"
     ];
 
+    let selectedBillingData = null;
+
     function number(id) {
-        return parseFloat(
+        const value = parseFloat(
             document.getElementById(id).value
-        ) || 0;
+        );
+
+        return Number.isFinite(value) ? value : 0;
     }
 
     function money(value) {
         return "$" + value.toFixed(2);
+    }
+
+    function roundMoney(value) {
+        return Math.round(
+            (value + Number.EPSILON) * 100
+        ) / 100;
+    }
+
+    function getRate(id) {
+        const value = document.getElementById(id).value;
+
+        if (
+            !value ||
+            value === "Not selected" ||
+            value === "Not configured"
+        ) {
+            return null;
+        }
+
+        const parsed = parseFloat(value);
+
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function resetFormInformation() {
+
+        selectedBillingData = null;
+
+        document.getElementById("billingMethod").value =
+            "Not selected";
+
+        document.getElementById("periodStart").value =
+            "Not selected";
+
+        document.getElementById("periodEnd").value =
+            "Not selected";
+
+        document.getElementById("roomRent").value =
+            "0.00";
+
+        document.getElementById("rentDescription").textContent =
+            "Select a booking to calculate rent.";
+
+        document.getElementById("waterPrevious").value = "";
+        document.getElementById("electricityPrevious").value = "";
+
+        document.getElementById("waterCurrent").value = "";
+        document.getElementById("electricityCurrent").value = "";
+
+        document.getElementById("waterRate").value =
+            "Not selected";
+
+        document.getElementById("electricityRate").value =
+            "Not selected";
+
+        document.getElementById("garbageRate").value =
+            "Not selected";
+
+        bookingError.classList.add("d-none");
+        bookingError.textContent = "";
+
+        submitButton.disabled = true;
+
+        calculateInvoice();
     }
 
     function calculateInvoice() {
@@ -458,13 +569,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const waterPrevious = number("waterPrevious");
         const waterCurrent = number("waterCurrent");
-        const waterRate = number("waterRate");
 
         const electricityPrevious = number("electricityPrevious");
         const electricityCurrent = number("electricityCurrent");
-        const electricityRate = number("electricityRate");
-
-        const garbage = number("garbageRate");
 
         const waterUsage = Math.max(
             0,
@@ -476,16 +583,28 @@ document.addEventListener("DOMContentLoaded", function () {
             electricityCurrent - electricityPrevious
         );
 
-        const waterCharge = waterUsage * waterRate;
+        const waterRate = getRate("waterRate");
+        const electricityRate = getRate("electricityRate");
+        const garbageRate = getRate("garbageRate");
 
-        const electricityCharge =
-            electricityUsage * electricityRate;
+        const waterCharge = waterRate === null
+            ? 0
+            : roundMoney(waterUsage * waterRate);
 
-        const total =
+        const electricityCharge = electricityRate === null
+            ? 0
+            : roundMoney(electricityUsage * electricityRate);
+
+        const garbageCharge = garbageRate === null
+            ? 0
+            : roundMoney(garbageRate);
+
+        const total = roundMoney(
             rent +
             waterCharge +
             electricityCharge +
-            garbage;
+            garbageCharge
+        );
 
         document.getElementById("waterUsageDisplay").textContent =
             waterUsage.toFixed(3) + " m³";
@@ -509,28 +628,104 @@ document.addEventListener("DOMContentLoaded", function () {
             money(electricityCharge);
 
         document.getElementById("garbageSummary").textContent =
-            money(garbage);
+            money(garbageCharge);
 
         document.getElementById("totalSummary").textContent =
             money(total);
     }
 
-    // Load booking total amount
-    bookingSelect.addEventListener("change", function () {
+    function updateBookingInformation() {
 
-        const selected = this.options[this.selectedIndex];
+        resetFormInformation();
 
-        const totalAmount = parseFloat(
-            selected.dataset.total
-        ) || 0;
+        const bookingId = bookingSelect.value;
+
+        if (!bookingId) {
+            return;
+        }
+
+        const billing = bookingBillingData[bookingId];
+
+        if (!billing) {
+            bookingError.textContent =
+                "Billing information could not be loaded.";
+
+            bookingError.classList.remove("d-none");
+            return;
+        }
+
+        if (billing.error) {
+            bookingError.textContent = billing.error;
+            bookingError.classList.remove("d-none");
+            return;
+        }
+
+        selectedBillingData = billing;
+
+        const billingMethodLabels = {
+            calendar_month: "Calendar Month Billing",
+            move_in_date: "Move-in Date Billing"
+        };
+
+        document.getElementById("billingMethod").value =
+            billingMethodLabels[billing.billing_method] ||
+            billing.billing_method;
+
+        document.getElementById("periodStart").value =
+            billing.period_start;
+
+        document.getElementById("periodEnd").value =
+            billing.period_end;
 
         document.getElementById("roomRent").value =
-            totalAmount.toFixed(2);
+            parseFloat(billing.room_rent).toFixed(2);
+
+        document.getElementById("waterPrevious").value =
+            billing.water_previous;
+
+        document.getElementById("electricityPrevious").value =
+            billing.electricity_previous;
+
+        document.getElementById("waterRate").value =
+            billing.water_rate || "Not configured";
+
+        document.getElementById("electricityRate").value =
+            billing.electricity_rate || "Not configured";
+
+        document.getElementById("garbageRate").value =
+            billing.garbage_rate || "Not configured";
+
+        if (billing.billing_method === "calendar_month") {
+            document.getElementById("rentDescription").textContent =
+                "Calendar Month Billing. The first month's rent is prorated by actual calendar days.";
+        } else {
+            document.getElementById("rentDescription").textContent =
+                "Move-in Date Billing. Each billing period uses the full monthly rent.";
+        }
+
+        const ratesAvailable = (
+            billing.water_rate &&
+            billing.electricity_rate &&
+            billing.garbage_rate
+        );
+
+        if (!ratesAvailable) {
+            bookingError.textContent =
+                "The Operator has not configured all utility rates effective for this billing period.";
+
+            bookingError.classList.remove("d-none");
+        } else {
+            submitButton.disabled = false;
+        }
 
         calculateInvoice();
-    });
+    }
 
-    // Recalculate when meter readings change
+    bookingSelect.addEventListener(
+        "change",
+        updateBookingInformation
+    );
+
     fields.forEach(function (id) {
 
         document.getElementById(id).addEventListener(
@@ -540,14 +735,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Validate meter readings before submission
-    document.getElementById("invoiceForm").addEventListener(
+    invoiceForm.addEventListener(
         "submit",
         function (event) {
 
-            if (!bookingSelect.value) {
+            if (!bookingSelect.value || !selectedBillingData) {
                 event.preventDefault();
-                alert("Please select a booking.");
+                alert("Please select a valid booking.");
+                return;
+            }
+
+            if (
+                !selectedBillingData.water_rate ||
+                !selectedBillingData.electricity_rate ||
+                !selectedBillingData.garbage_rate
+            ) {
+                event.preventDefault();
+                alert(
+                    "The selected Operator has not configured all utility rates."
+                );
                 return;
             }
 
@@ -573,10 +779,20 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
+            submitButton.disabled = true;
+            submitButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-2"></span>Creating...';
         }
     );
 
-    calculateInvoice();
+    const previousBookingId = {{ request.form.get('booking_id', '')|tojson }};
+
+    if (previousBookingId) {
+        bookingSelect.value = previousBookingId;
+        updateBookingInformation();
+    } else {
+        resetFormInformation();
+    }
 
 });
 </script>

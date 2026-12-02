@@ -9,7 +9,7 @@
         <div>
             <h2 class="fw-bold mb-1">Move In</h2>
             <p class="text-muted mb-0">
-                Record the tenant's move-in date and initial meter readings.
+                Record the tenant's actual move-in date and initial meter readings.
             </p>
         </div>
 
@@ -56,11 +56,16 @@
                     </div>
 
                     <div class="mb-3">
-                        <small class="text-muted">Booking Period</small>
+                        <small class="text-muted">Booking Date</small>
                         <div class="fw-semibold">
                             {{ booking.start_date.strftime('%d %b %Y') }}
-                            to
-                            {{ booking.move_out_date.strftime('%d %B %Y') if booking.move_out_date else 'Not checked out' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Planned Move-in Date</small>
+                        <div class="fw-semibold">
+                            {{ booking.move_in_date.strftime('%d %b %Y') if booking.move_in_date else 'Not specified' }}
                         </div>
                     </div>
 
@@ -93,26 +98,27 @@
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle"></i>
                         Enter the actual meter readings on the day the tenant moves in.
-                        These readings will be used to calculate utility usage at checkout.
+                        These readings will be used to calculate utility usage.
                     </div>
 
                     <form method="POST"
                           action="{{ url_for('bookings.move_in', booking_id=booking.booking_id) }}">
 
-                        <input type="hidden" name="csrf_token"
+                        <input type="hidden"
+                               name="csrf_token"
                                value="{{ csrf_token() }}">
 
-                        <!-- MOVE IN DATE -->
+                        <!-- ACTUAL MOVE-IN DATE -->
                         <div class="mb-4">
-                            <label for="move_in_date" class="form-label fw-semibold">
-                                Actual Move In Date <span class="text-danger">*</span>
+                            <label for="actual_move_in_date" class="form-label fw-semibold">
+                                Actual Move-in Date <span class="text-danger">*</span>
                             </label>
 
                             <input type="date"
                                    class="form-control"
-                                   id="move_in_date"
-                                   name="move_in_date"
-                                   value="{{ request.form.get('move_in_date', booking.start_date.isoformat()) }}"
+                                   id="actual_move_in_date"
+                                   name="actual_move_in_date"
+                                   value="{{ request.form.get('actual_move_in_date', booking.move_in_date.isoformat() if booking.move_in_date else '') }}"
                                    min="{{ booking.start_date.isoformat() }}"
                                    max="{{ booking.move_out_date.isoformat() if booking.move_out_date else '' }}"
                                    required>
@@ -126,7 +132,7 @@
 
                             <!-- WATER -->
                             <div class="col-md-6">
-                                <label for="water_meter_reading"
+                                <label for="move_in_water_reading"
                                        class="form-label fw-semibold">
                                     Water Meter Reading <span class="text-danger">*</span>
                                 </label>
@@ -134,13 +140,14 @@
                                 <div class="input-group">
                                     <input type="number"
                                            class="form-control"
-                                           id="water_meter_reading"
-                                           name="water_meter_reading"
+                                           id="move_in_water_reading"
+                                           name="move_in_water_reading"
                                            step="0.01"
                                            min="0"
-                                           value="{{ request.form.get('water_meter_reading', '') }}"
+                                           value="{{ request.form.get('move_in_water_reading', '') }}"
                                            placeholder="0.00"
                                            required>
+
                                     <span class="input-group-text">m³</span>
                                 </div>
 
@@ -151,7 +158,7 @@
 
                             <!-- ELECTRICITY -->
                             <div class="col-md-6">
-                                <label for="electricity_meter_reading"
+                                <label for="move_in_electricity_reading"
                                        class="form-label fw-semibold">
                                     Electricity Meter Reading <span class="text-danger">*</span>
                                 </label>
@@ -159,13 +166,14 @@
                                 <div class="input-group">
                                     <input type="number"
                                            class="form-control"
-                                           id="electricity_meter_reading"
-                                           name="electricity_meter_reading"
+                                           id="move_in_electricity_reading"
+                                           name="move_in_electricity_reading"
                                            step="0.01"
                                            min="0"
-                                           value="{{ request.form.get('electricity_meter_reading', '') }}"
+                                           value="{{ request.form.get('move_in_electricity_reading', '') }}"
                                            placeholder="0.00"
                                            required>
+
                                     <span class="input-group-text">kWh</span>
                                 </div>
 
