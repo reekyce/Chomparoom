@@ -57,12 +57,21 @@ class Payment(db.Model):
 
     # BILLING METHOD SNAPSHOT
     # calendar_month or move_in_date
-    # Saves the method used when this payment was generated.
+    # Saves the normal billing method used when this invoice was generated.
     billing_method = db.Column(
         db.String(30),
         nullable=False,
         default="move_in_date",
         server_default="move_in_date"
+    )
+
+    # EARLY CHECKOUT BILLING POLICY SNAPSHOT
+    # daily_prorated or full_monthly
+    # Only populated for invoices generated during early checkout.
+    # NULL means this invoice does not use an early checkout policy.
+    early_checkout_billing_policy = db.Column(
+        db.String(30),
+        nullable=True
     )
 
     invoice_date = db.Column(
