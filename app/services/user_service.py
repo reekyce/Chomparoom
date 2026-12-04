@@ -14,6 +14,11 @@ class UserService:
         "move_in_date"
     }
 
+    ALLOWED_EARLY_CHECKOUT_POLICIES = {
+        "daily_prorated",
+        "full_monthly"
+    }
+
     @staticmethod
     def get_all_users(search=None, status=None):
         """Return users with optional search and status filters."""
@@ -63,6 +68,11 @@ class UserService:
         ):
             return False, "Invalid payment billing method."
 
+        if form.early_checkout_billing_policy.data not in (
+            UserService.ALLOWED_EARLY_CHECKOUT_POLICIES
+        ):
+            return False, "Invalid early checkout billing policy."
+
         user = User(
             full_name=form.full_name.data.strip(),
             username=form.username.data.strip(),
@@ -79,6 +89,9 @@ class UserService:
             ),
             role="Operator",
             payment_billing_method=form.payment_billing_method.data,
+            early_checkout_billing_policy=(
+                form.early_checkout_billing_policy.data
+            ),
             is_active=bool(form.is_active.data)
         )
 
@@ -115,6 +128,11 @@ class UserService:
         ):
             return False, "Invalid payment billing method."
 
+        if form.early_checkout_billing_policy.data not in (
+            UserService.ALLOWED_EARLY_CHECKOUT_POLICIES
+        ):
+            return False, "Invalid early checkout billing policy."
+
         user.full_name = form.full_name.data.strip()
         user.username = form.username.data.strip()
         user.email = form.email.data.strip().lower()
@@ -133,6 +151,10 @@ class UserService:
 
         user.payment_billing_method = (
             form.payment_billing_method.data
+        )
+
+        user.early_checkout_billing_policy = (
+            form.early_checkout_billing_policy.data
         )
 
         user.is_active = bool(form.is_active.data)

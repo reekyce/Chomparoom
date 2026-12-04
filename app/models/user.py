@@ -15,6 +15,11 @@ class User(UserMixin, db.Model):
         ("move_in_date", "Move-in Date Billing"),
     )
 
+    EARLY_CHECKOUT_BILLING_POLICIES = (
+        ("daily_prorated", "Daily Prorated Rent"),
+        ("full_monthly", "Full Monthly Rent"),
+    )
+
     user_id = db.Column(
         db.Integer,
         primary_key=True
@@ -58,11 +63,20 @@ class User(UserMixin, db.Model):
         default="Operator"
     )
 
+    # Normal payment billing method
     payment_billing_method = db.Column(
         db.String(30),
         nullable=False,
         default="move_in_date",
         server_default="move_in_date"
+    )
+
+    # Early checkout billing policy
+    early_checkout_billing_policy = db.Column(
+        db.String(30),
+        nullable=False,
+        default="daily_prorated",
+        server_default="daily_prorated"
     )
 
     is_active = db.Column(
@@ -154,7 +168,7 @@ class User(UserMixin, db.Model):
         return "Not linked"
 
     # ==========================================
-    # BILLING METHOD
+    # NORMAL BILLING METHOD
     # ==========================================
 
     @property
@@ -166,6 +180,22 @@ class User(UserMixin, db.Model):
 
         return methods.get(
             self.payment_billing_method,
+            "Not configured"
+        )
+
+    # ==========================================
+    # EARLY CHECKOUT BILLING POLICY
+    # ==========================================
+
+    @property
+    def early_checkout_billing_policy_display(self):
+        policies = {
+            "daily_prorated": "Daily Prorated Rent",
+            "full_monthly": "Full Monthly Rent",
+        }
+
+        return policies.get(
+            self.early_checkout_billing_policy,
             "Not configured"
         )
 

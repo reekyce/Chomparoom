@@ -74,6 +74,7 @@ class UserForm(FlaskForm):
         ]
     )
 
+    # Normal monthly billing method
     payment_billing_method = SelectField(
         "Payment Billing Method",
         choices=[
@@ -82,6 +83,20 @@ class UserForm(FlaskForm):
         ],
         validators=[
             DataRequired(message="Please select a billing method.")
+        ]
+    )
+
+    # Rent calculation policy for early checkout only
+    early_checkout_billing_policy = SelectField(
+        "Early Checkout Billing Policy",
+        choices=[
+            ("daily_prorated", "Daily Prorated Rent"),
+            ("full_monthly", "Full Monthly Rent")
+        ],
+        validators=[
+            DataRequired(
+                message="Please select an early checkout billing policy."
+            )
         ]
     )
 
@@ -95,40 +110,6 @@ class UserForm(FlaskForm):
     def __init__(self, original_user=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.original_user = original_user
-
-    def validate_username(self, field):
-        username = field.data.strip()
-
-        existing_user = User.query.filter(
-            User.username == username
-        ).first()
-
-        if existing_user and (
-            self.original_user is None
-            or existing_user.user_id != self.original_user.user_id
-        ):
-            raise ValidationError(
-                "This username is already registered."
-            )
-
-    def validate_email(self, field):
-        email = field.data.strip().lower()
-
-        existing_user = User.query.filter(
-            User.email == email
-        ).first()
-
-        if existing_user and (
-            self.original_user is None
-            or existing_user.user_id != self.original_user.user_id
-        ):
-            raise ValidationError(
-                "This email address is already registered."
-            )
-
-    def validate_telegram_username(self, field):
-        if field.data:
-            field.data = field.data.strip().lstrip("@")
 
     def validate_username(self, field):
         field.data = field.data.strip()
@@ -159,6 +140,10 @@ class UserForm(FlaskForm):
             raise ValidationError(
                 "This email address is already registered."
             )
+
+    def validate_telegram_username(self, field):
+        if field.data:
+            field.data = field.data.strip().lstrip("@")
 
 
 class AddUserForm(UserForm):

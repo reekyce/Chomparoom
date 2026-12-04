@@ -257,7 +257,7 @@
             <!-- Settings -->
             <div class="col-lg-4">
 
-                <!-- Billing Settings -->
+                <!-- Payment Billing Settings -->
                 <div class="card border-0 shadow-sm mb-4">
 
                     <div class="card-header bg-white border-0 py-3">
@@ -269,11 +269,17 @@
 
                     <div class="card-body">
 
-                        <p class="text-muted small mb-3">
-                            Select the payment billing method for this Operator.
-                        </p>
+                        <!-- Normal Billing Method -->
+                        <div class="mb-4">
 
-                        <div class="mb-3">
+                            <h6 class="fw-bold mb-2">
+                                Normal Billing Method
+                            </h6>
+
+                            <p class="text-muted small mb-3">
+                                Determines how regular monthly billing periods
+                                and rent are calculated.
+                            </p>
 
                             {{ form.payment_billing_method.label(class="form-label fw-semibold") }}
 
@@ -288,38 +294,123 @@
                                 </div>
                             {% endfor %}
 
+                            <div id="calendarBillingInfo"
+                                 class="alert alert-info small mt-3 mb-2">
+
+                                <strong>
+                                    <i class="bi bi-calendar-month me-1"></i>
+                                    Calendar Month Billing
+                                </strong>
+
+                                <p class="mb-0 mt-2">
+                                    The first billing period starts from the
+                                    tenant's move-in date and ends on the last
+                                    day of that month. Following periods use
+                                    calendar months.
+                                </p>
+
+                            </div>
+
+                            <div id="moveInBillingInfo"
+                                 class="alert alert-primary small mt-3 mb-2">
+
+                                <strong>
+                                    <i class="bi bi-calendar-range me-1"></i>
+                                    Move-in Date Billing
+                                </strong>
+
+                                <p class="mb-0 mt-2">
+                                    Each tenant follows their own move-in date.
+                                    For example, January 15 to February 15,
+                                    then February 15 to March 15.
+                                </p>
+
+                            </div>
+
                         </div>
 
-                        <div id="calendarBillingInfo"
-                             class="alert alert-info small mb-3">
+                        <hr>
 
-                            <strong>
-                                <i class="bi bi-calendar-month me-1"></i>
-                                Calendar Month Billing
-                            </strong>
+                        <!-- Early Checkout Billing Policy -->
+                        <div class="mb-2">
 
-                            <p class="mb-0 mt-2">
-                                The first billing period starts from the tenant's
-                                move-in date and ends on the last day of that month.
-                                Following periods use calendar months.
+                            <h6 class="fw-bold mb-2">
+                                Early Checkout Billing Policy
+                            </h6>
+
+                            <p class="text-muted small mb-3">
+                                Determines how monthly rent is charged when
+                                a tenant checks out before the end of a
+                                billing period.
                             </p>
+
+                            {{ form.early_checkout_billing_policy.label(
+                                class="form-label fw-semibold"
+                            ) }}
+
+                            {{ form.early_checkout_billing_policy(
+                                class="form-select",
+                                id="early_checkout_billing_policy"
+                            ) }}
+
+                            {% for error in form.early_checkout_billing_policy.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                            <!-- Daily Prorated Information -->
+                            <div id="dailyProratedInfo"
+                                 class="alert alert-success small mt-3 mb-2">
+
+                                <strong>
+                                    <i class="bi bi-calculator me-1"></i>
+                                    Daily Prorated Rent
+                                </strong>
+
+                                <p class="mb-2 mt-2">
+                                    Rent is calculated based on the actual
+                                    occupied days within the billing period.
+                                </p>
+
+                                <div class="bg-white rounded p-2 text-center">
+                                    <strong>
+                                        Monthly Rent ÷ Billing Period Days
+                                        × Occupied Days
+                                    </strong>
+                                </div>
+
+                                <p class="mb-0 mt-2">
+                                    Example: If monthly rent is $200 and the
+                                    tenant occupies only 5 days in a 28-day
+                                    billing period, rent is $35.71.
+                                </p>
+
+                            </div>
+
+                            <!-- Full Monthly Information -->
+                            <div id="fullMonthlyInfo"
+                                 class="alert alert-warning small mt-3 mb-2">
+
+                                <strong>
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    Full Monthly Rent
+                                </strong>
+
+                                <p class="mb-0 mt-2">
+                                    The tenant is charged the full monthly rent
+                                    even when checking out before the billing
+                                    period ends.
+                                </p>
+
+                            </div>
 
                         </div>
 
-                        <div id="moveInBillingInfo"
-                             class="alert alert-primary small mb-0">
-
-                            <strong>
-                                <i class="bi bi-calendar-range me-1"></i>
-                                Move-in Date Billing
-                            </strong>
-
-                            <p class="mb-0 mt-2">
-                                Each tenant follows their own move-in date.
-                                For example, January 15 to February 15,
-                                then February 15 to March 15.
-                            </p>
-
+                        <div class="alert alert-secondary small mb-0 mt-3">
+                            <i class="bi bi-info-circle me-1"></i>
+                            These settings are assigned to this Operator.
+                            Admin can change them later.
                         </div>
 
                     </div>
@@ -392,6 +483,7 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
+    // Normal billing method
     const billingSelect = document.getElementById(
         "payment_billing_method"
     );
@@ -425,6 +517,42 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     updateBillingInformation();
+
+
+    // Early checkout billing policy
+    const earlyCheckoutSelect = document.getElementById(
+        "early_checkout_billing_policy"
+    );
+
+    const dailyProratedInfo = document.getElementById(
+        "dailyProratedInfo"
+    );
+
+    const fullMonthlyInfo = document.getElementById(
+        "fullMonthlyInfo"
+    );
+
+    function updateEarlyCheckoutInformation() {
+
+        const selectedPolicy = earlyCheckoutSelect.value;
+
+        dailyProratedInfo.classList.toggle(
+            "d-none",
+            selectedPolicy !== "daily_prorated"
+        );
+
+        fullMonthlyInfo.classList.toggle(
+            "d-none",
+            selectedPolicy !== "full_monthly"
+        );
+    }
+
+    earlyCheckoutSelect.addEventListener(
+        "change",
+        updateEarlyCheckoutInformation
+    );
+
+    updateEarlyCheckoutInformation();
 
 });
 </script>
