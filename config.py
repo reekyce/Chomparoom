@@ -4,10 +4,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import URL
 
-# Project root directory
 BASE_DIR = Path(__file__).resolve().parent
 
-# Load .env from the project root
 load_dotenv(BASE_DIR / ".env", override=True)
 
 
