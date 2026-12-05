@@ -30,3 +30,6 @@ htmlcov/
 # IDE
 .vscode/
 .idea/
+
+
+.requirements.txt/
