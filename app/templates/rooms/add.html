@@ -18,7 +18,6 @@
         </a>
     </div>
 
-    <!-- Add Room Form -->
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white py-3">
@@ -31,15 +30,19 @@
         <div class="card-body p-4">
 
             <form method="POST"
-                  action="{{ url_for('rooms.add_room') }}">
+                  action="{{ url_for('rooms.add_room') }}"
+                  id="addRoomForm">
 
                 <input type="hidden"
                        name="csrf_token"
                        value="{{ csrf_token() }}">
 
+                <!-- ====================================== -->
+                <!-- 1. ROOM INFORMATION                    -->
+                <!-- ====================================== -->
+
                 <div class="row g-4">
 
-                    <!-- Room Number -->
                     <div class="col-md-6">
                         <label for="room_number" class="form-label fw-semibold">
                             Room Number <span class="text-danger">*</span>
@@ -54,7 +57,6 @@
                                required>
                     </div>
 
-                    <!-- Room Name -->
                     <div class="col-md-6">
                         <label for="room_name" class="form-label fw-semibold">
                             Room Name <span class="text-danger">*</span>
@@ -69,7 +71,6 @@
                                required>
                     </div>
 
-                    <!-- Floor -->
                     <div class="col-md-6">
                         <label for="floor" class="form-label fw-semibold">
                             Floor <span class="text-danger">*</span>
@@ -85,7 +86,6 @@
                                required>
                     </div>
 
-                    <!-- Capacity -->
                     <div class="col-md-6">
                         <label for="capacity" class="form-label fw-semibold">
                             Capacity <span class="text-danger">*</span>
@@ -104,7 +104,7 @@
                     <!-- Monthly Rent -->
                     <div class="col-md-6">
                         <label for="monthly_rent" class="form-label fw-semibold">
-                            Monthly Rent ($) <span class="text-danger">*</span>
+                            Monthly Rent (USD) <span class="text-danger">*</span>
                         </label>
 
                         <div class="input-group">
@@ -129,7 +129,11 @@
                             Room Status <span class="text-danger">*</span>
                         </label>
 
-                        <select class="form-select" id="status" name="status" required>
+                        <select class="form-select"
+                                id="status"
+                                name="status"
+                                required>
+
                             <option value="Available"
                                 {% if request.form.get('status', 'Available') == 'Available' %}
                                     selected
@@ -150,27 +154,27 @@
                                 {% endif %}>
                                 Maintenance
                             </option>
+
                         </select>
                     </div>
 
-                    <!-- Meter Readings Section -->
+                    <!-- Current Meter Readings -->
                     <div class="col-12">
                         <hr class="my-2">
 
                         <div class="mb-3">
                             <h5 class="fw-bold mb-1">
                                 <i class="bi bi-speedometer2 me-2 text-primary"></i>
-                                Initial Meter Readings
+                                Current Meter Readings
                             </h5>
 
                             <p class="text-muted small mb-0">
-                                Enter the current meter values when creating this room.
-                                These values will be used as the starting readings for future billing.
+                                Enter the latest water and electricity meter values
+                                for this room.
                             </p>
                         </div>
                     </div>
 
-                    <!-- Water Meter -->
                     <div class="col-md-6">
                         <label for="water_meter_reading"
                                class="form-label fw-semibold">
@@ -191,11 +195,10 @@
                                required>
 
                         <div class="form-text">
-                            Enter the current water meter value in cubic meters.
+                            Current water meter value in cubic meters.
                         </div>
                     </div>
 
-                    <!-- Electricity Meter -->
                     <div class="col-md-6">
                         <label for="electricity_meter_reading"
                                class="form-label fw-semibold">
@@ -211,12 +214,12 @@
                                min="0"
                                max="99999999.99"
                                step="0.01"
-                               placeholder="Example: 250.75"
+                               placeholder="Example: 870.00"
                                value="{{ request.form.get('electricity_meter_reading', '0') }}"
                                required>
 
                         <div class="form-text">
-                            Enter the current electricity meter value in kilowatt-hours.
+                            Current electricity meter value in kilowatt-hours.
                         </div>
                     </div>
 
@@ -231,15 +234,295 @@
                         <textarea class="form-control"
                                   id="description"
                                   name="description"
-                                  rows="4"
+                                  rows="3"
                                   placeholder="Enter room details, facilities, or other information...">{{ request.form.get('description', '') }}</textarea>
                     </div>
 
                 </div>
 
+
+                <!-- ====================================== -->
+                <!-- 2. EXISTING OCCUPIED ROOM INFORMATION  -->
+                <!-- ====================================== -->
+
+                <div id="occupiedRoomSection"
+                     class="mt-4 d-none">
+
+                    <hr class="my-4">
+
+                    <div class="alert alert-info border-0">
+                        <div class="d-flex gap-2">
+                            <i class="bi bi-info-circle fs-5"></i>
+
+                            <div>
+                                <strong>Existing Occupied Room</strong>
+                                <p class="mb-0 small">
+                                    Use this section when a tenant is already living
+                                    in the room before you register it in the system.
+                                    Enter the tenant's original move-in date and
+                                    previous meter readings.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- TENANT INFORMATION -->
+                    <div class="card border mb-4">
+
+                        <div class="card-header bg-white py-3">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-person-badge me-2 text-primary"></i>
+                                Tenant Information
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-4">
+
+                                <div class="col-md-6">
+                                    <label for="tenant_full_name"
+                                           class="form-label fw-semibold">
+                                        Tenant Full Name
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control occupied-required"
+                                           id="tenant_full_name"
+                                           name="tenant_full_name"
+                                           value="{{ request.form.get('tenant_full_name', '') }}"
+                                           placeholder="Enter tenant full name">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="tenant_gender"
+                                           class="form-label fw-semibold">
+                                        Gender
+                                    </label>
+
+                                    <select class="form-select"
+                                            id="tenant_gender"
+                                            name="tenant_gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male"
+                                            {% if request.form.get('tenant_gender') == 'Male' %}selected{% endif %}>
+                                            Male
+                                        </option>
+                                        <option value="Female"
+                                            {% if request.form.get('tenant_gender') == 'Female' %}selected{% endif %}>
+                                            Female
+                                        </option>
+                                        <option value="Other"
+                                            {% if request.form.get('tenant_gender') == 'Other' %}selected{% endif %}>
+                                            Other
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="tenant_phone"
+                                           class="form-label fw-semibold">
+                                        Phone Number
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control occupied-required"
+                                           id="tenant_phone"
+                                           name="tenant_phone"
+                                           value="{{ request.form.get('tenant_phone', '') }}"
+                                           placeholder="Enter phone number">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="tenant_id_card_number"
+                                           class="form-label fw-semibold">
+                                        ID Card Number
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="tenant_id_card_number"
+                                           name="tenant_id_card_number"
+                                           value="{{ request.form.get('tenant_id_card_number', '') }}"
+                                           placeholder="Enter ID card number">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="tenant_email"
+                                           class="form-label fw-semibold">
+                                        Email
+                                    </label>
+
+                                    <input type="email"
+                                           class="form-control"
+                                           id="tenant_email"
+                                           name="tenant_email"
+                                           value="{{ request.form.get('tenant_email', '') }}"
+                                           placeholder="Enter email address">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="tenant_address"
+                                           class="form-label fw-semibold">
+                                        Address
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           id="tenant_address"
+                                           name="tenant_address"
+                                           value="{{ request.form.get('tenant_address', '') }}"
+                                           placeholder="Enter tenant address">
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- EXISTING BOOKING INFORMATION -->
+                    <div class="card border mb-4">
+
+                        <div class="card-header bg-white py-3">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-calendar-check me-2 text-primary"></i>
+                                Existing Booking Information
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="row g-4">
+
+                                <div class="col-md-6">
+                                    <label for="original_move_in_date"
+                                           class="form-label fw-semibold">
+                                        Original Move-in Date
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="date"
+                                           class="form-control occupied-required"
+                                           id="original_move_in_date"
+                                           name="original_move_in_date"
+                                           value="{{ request.form.get('original_move_in_date', '') }}">
+
+                                    <div class="form-text">
+                                        Enter the date the tenant actually started
+                                        living in this room, not today's registration date.
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- PREVIOUS METER READINGS -->
+                    <div class="card border mb-4">
+
+                        <div class="card-header bg-white py-3">
+                            <h5 class="fw-bold mb-0">
+                                <i class="bi bi-clock-history me-2 text-primary"></i>
+                                Previous Meter Readings
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+
+                            <p class="text-muted small mb-3">
+                                Enter the previous recorded meter values.
+                                The system will compare these values with the
+                                current readings in Room Information.
+                            </p>
+
+                            <div class="row g-4">
+
+                                <div class="col-md-6">
+                                    <label for="previous_reading_date"
+                                           class="form-label fw-semibold">
+                                        Previous Reading Date
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="date"
+                                           class="form-control occupied-required"
+                                           id="previous_reading_date"
+                                           name="previous_reading_date"
+                                           value="{{ request.form.get('previous_reading_date', '') }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="previous_water_reading"
+                                           class="form-label fw-semibold">
+                                        <i class="bi bi-droplet me-1 text-primary"></i>
+                                        Previous Water Reading (m³)
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control occupied-required"
+                                           id="previous_water_reading"
+                                           name="previous_water_reading"
+                                           min="0"
+                                           max="99999999.99"
+                                           step="0.01"
+                                           value="{{ request.form.get('previous_water_reading', '') }}"
+                                           placeholder="Example: 120.00">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="previous_electricity_reading"
+                                           class="form-label fw-semibold">
+                                        <i class="bi bi-lightning-charge me-1 text-warning"></i>
+                                        Previous Electricity Reading (kWh)
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           class="form-control occupied-required"
+                                           id="previous_electricity_reading"
+                                           name="previous_electricity_reading"
+                                           min="0"
+                                           max="99999999.99"
+                                           step="0.01"
+                                           value="{{ request.form.get('previous_electricity_reading', '') }}"
+                                           placeholder="Example: 850.00">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="current_reading_date"
+                                           class="form-label fw-semibold">
+                                        Current Reading Date
+                                        <span class="text-danger">*</span>
+                                    </label>
+
+                                    <input type="date"
+                                           class="form-control occupied-required"
+                                           id="current_reading_date"
+                                           name="current_reading_date"
+                                           value="{{ request.form.get('current_reading_date', '') }}">
+
+                                    <div class="form-text">
+                                        Date when the current meter values in
+                                        Room Information were recorded.
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- ====================================== -->
+                <!-- FORM BUTTONS                           -->
+                <!-- ====================================== -->
+
                 <hr class="my-4">
 
-                <!-- Form Buttons -->
                 <div class="d-flex justify-content-end gap-2">
 
                     <a href="{{ url_for('rooms.list_rooms') }}"
@@ -247,12 +530,14 @@
                         Cancel
                     </a>
 
-                    <button type="reset" class="btn btn-outline-secondary">
+                    <button type="reset"
+                            class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>
                         Clear
                     </button>
 
-                    <button type="submit" class="btn btn-primary px-4">
+                    <button type="submit"
+                            class="btn btn-primary px-4">
                         <i class="bi bi-check-lg me-2"></i>
                         Save Room
                     </button>
@@ -265,5 +550,42 @@
     </div>
 
 </div>
+
+
+<!-- ====================================== -->
+<!-- SHOW / HIDE OCCUPIED ROOM FORM         -->
+<!-- ====================================== -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusSelect = document.getElementById("status");
+    const occupiedSection = document.getElementById("occupiedRoomSection");
+    const occupiedFields = document.querySelectorAll(".occupied-required");
+    const form = document.getElementById("addRoomForm");
+
+    function toggleOccupiedSection() {
+
+        const isOccupied = statusSelect.value === "Occupied";
+
+        occupiedSection.classList.toggle("d-none", !isOccupied);
+
+        occupiedFields.forEach(function (field) {
+            field.required = isOccupied;
+            field.disabled = !isOccupied;
+        });
+    }
+
+    statusSelect.addEventListener("change", toggleOccupiedSection);
+
+    form.addEventListener("reset", function () {
+        setTimeout(toggleOccupiedSection, 0);
+    });
+
+    // Check the selected status when the page first loads.
+    toggleOccupiedSection();
+
+});
+</script>
 
 {% endblock %}
