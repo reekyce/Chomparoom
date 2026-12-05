@@ -9,6 +9,7 @@
         "tenants": "Tenant Management",
         "bookings": "Booking Management",
         "payments": "Payment Management",
+        "invoices": "Invoice Management",
         "utilities": "Utility Management",
         "notifications": "Notifications",
         "administration": "Administration",

@@ -1,8 +1,15 @@
+
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from sqlalchemy import URL
 
-load_dotenv()
+# Project root directory
+BASE_DIR = Path(__file__).resolve().parent
+
+# Load .env from the project root
+load_dotenv(BASE_DIR / ".env", override=True)
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-key")
