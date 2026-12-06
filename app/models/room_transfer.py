@@ -30,3 +30,33 @@ class RoomTransfer(db.Model):
     to_room = db.relationship("Room", foreign_keys=[to_room_id])
     invoice = db.relationship("Payment", foreign_keys=[invoice_payment_id])
     operator = db.relationship("User", foreign_keys=[transferred_by])
+
+opening_water = db.Column(
+    db.Numeric(12, 3),
+    nullable=False,
+    default=Decimal("0.000")
+)
+
+opening_electric = db.Column(
+    db.Numeric(12, 3),
+    nullable=False,
+    default=Decimal("0.000")
+)
+
+old_booking_id = db.Column(
+    db.Integer,
+    db.ForeignKey("bookings.booking_id"),
+    nullable=True
+)
+
+new_booking_id = db.Column(
+    db.Integer,
+    db.ForeignKey("bookings.booking_id"),
+    nullable=True
+)
+
+status = db.Column(
+    db.String(20),
+    nullable=False,
+    default="Pending"
+)

@@ -184,6 +184,13 @@ class Payment(db.Model):
         nullable=False,
         default=Decimal("0.00")
     )
+    
+    room_transfer_adjustment = db.Column(
+        db.Numeric(10, 2),
+        nullable=False,
+        default=Decimal("0.00"),
+        server_default="0.00"
+    )
 
     # PAYMENT SUMMARY
     payment_method = db.Column(
