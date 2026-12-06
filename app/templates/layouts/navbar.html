@@ -146,7 +146,9 @@
             <button class="topbar-language-button"
                     type="button"
                     data-bs-toggle="dropdown"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                    aria-label="Select language"
+                    title="Select language">
 
                 <i class="bi bi-translate"></i>
                 <span id="currentLanguageLabel">EN</span>
@@ -154,28 +156,40 @@
 
             </button>
 
-            <ul class="dropdown-menu dropdown-menu-end language-menu">
+            <ul class="dropdown-menu dropdown-menu-end language-menu"
+                role="menu"
+                aria-label="Language selection">
 
                 <li>
                     <button class="dropdown-item language-choice"
                             type="button"
-                            data-language="en">
-                        English
+                            data-language="en"
+                            role="menuitemradio"
+                            aria-checked="false">
+
+                        <span>🇬🇧 English</span>
                         <span class="language-check">✓</span>
+
                     </button>
                 </li>
 
                 <li>
                     <button class="dropdown-item language-choice"
                             type="button"
-                            data-language="km">
-                        ខ្មែរ
+                            data-language="km"
+                            role="menuitemradio"
+                            aria-checked="false">
+
+                        <span>🇰🇭 ភាសាខ្មែរ</span>
                         <span class="language-check">✓</span>
+
                     </button>
                 </li>
 
             </ul>
+
         </div>
+
 
 
         <!-- PROFILE -->

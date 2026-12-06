@@ -1,6 +1,6 @@
 
 import os
-from flask import Flask, redirect, url_for
+from flask import Flask, redirect, url_for, session, request
 
 from config import Config
 from app.extensions import db, login_manager, migrate, csrf
@@ -19,6 +19,30 @@ def create_app():
     migrate.init_app(app, db)
     csrf.init_app(app)
 
+    # Language settings
+    SUPPORTED_LANGUAGES = ["en", "km"]
+
+    @app.before_request
+    def set_language():
+        language = session.get("language", "en")
+
+        if language not in SUPPORTED_LANGUAGES:
+            session["language"] = "en"
+
+    @app.context_processor
+    def inject_language():
+        return {
+            "current_language": session.get("language", "en")
+        }
+
+    @app.route("/set-language/<language>")
+    def set_language_route(language):
+        if language in SUPPORTED_LANGUAGES:
+            session["language"] = language
+
+        return redirect(request.referrer or url_for("dashboard.index"))
+
+    # Navbar notifications
     @app.context_processor
     def inject_navbar_notifications():
         from flask_login import current_user
