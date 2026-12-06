@@ -26,6 +26,10 @@ from app.models.room import Room
 from app.models.tenant import Tenant
 from app.models.checkout import Checkout
 from app.models.user import User
+from app.models.room_transfer import RoomTransfer
+from app.models.meter_reading import MeterReading
+from app.models.payment import Payment
+from app.models.utility_rate import UtilityRate
 
 
 booking_bp = Blueprint(
@@ -846,6 +850,453 @@ def booking_detail(booking_id):
     return render_template(
         "bookings/detail.html",
         booking=booking
+    )
+
+
+# =========================
+# CHANGE ROOM
+# =========================
+
+@booking_bp.route(
+    "/<int:booking_id>/change-room",
+    methods=["GET", "POST"]
+)
+@login_required
+def change_room(booking_id):
+
+    booking = get_accessible_booking(booking_id)
+
+    if (
+        not booking.is_move_in_completed
+        or not booking.actual_move_in_date
+        or booking.booking_status != "Confirmed"
+        or not booking.is_active
+        or booking.move_out_date is not None
+    ):
+        flash(
+            "Only active tenants who have completed move-in can change rooms.",
+            "warning"
+        )
+        return redirect(
+            url_for("bookings.booking_detail", booking_id=booking_id)
+        )
+
+    operator_id = booking.created_by
+
+    if not operator_id:
+        flash("This booking has no assigned Operator.", "danger")
+        return redirect(
+            url_for("bookings.booking_detail", booking_id=booking_id)
+        )
+
+    old_room = booking.room
+
+    if old_room is None or old_room.created_by != operator_id:
+        flash("The current room does not belong to this Operator.", "danger")
+        return redirect(
+            url_for("bookings.booking_detail", booking_id=booking_id)
+        )
+
+    # Only rooms belonging to the booking's Operator.
+    reserved_rooms = db.session.query(
+        Booking.room_id
+    ).filter(
+        Booking.is_active.is_(True),
+        Booking.booking_status.in_(["Pending", "Confirmed"]),
+        Booking.move_out_date.is_(None),
+        Booking.booking_id != booking.booking_id
+    ).subquery()
+
+    available_rooms = Room.query.filter(
+        Room.created_by == operator_id,
+        Room.status == "Available",
+        ~Room.room_id.in_(
+            db.session.query(reserved_rooms.c.room_id)
+        ),
+        Room.room_id != old_room.room_id
+    ).order_by(
+        Room.room_number
+    ).all()
+
+    if request.method == "POST":
+
+        try:
+            # Lock the booking before processing the transfer.
+            booking = get_accessible_booking(
+                booking_id,
+                lock=True
+            )
+
+            if (
+                not booking.is_move_in_completed
+                or booking.booking_status != "Confirmed"
+                or not booking.is_active
+                or booking.move_out_date is not None
+            ):
+                raise ValueError(
+                    "This booking is no longer eligible for a room transfer."
+                )
+
+            old_room = get_accessible_room(
+                booking.room_id,
+                lock=True
+            )
+
+            if old_room.created_by != booking.created_by:
+                raise ValueError(
+                    "The current room does not belong to this Operator."
+                )
+
+            if old_room.status != "Occupied":
+                raise ValueError(
+                    "The current room is not occupied."
+                )
+
+            new_room_id = request.form.get(
+                "new_room_id",
+                type=int
+            )
+
+            if not new_room_id:
+                raise ValueError(
+                    "Please select a new room."
+                )
+
+            new_room = get_accessible_room(
+                new_room_id,
+                lock=True
+            )
+
+            if new_room.room_id == old_room.room_id:
+                raise ValueError(
+                    "Please select a different room."
+                )
+
+            if new_room.created_by != booking.created_by:
+                raise ValueError(
+                    "You can only transfer tenants to rooms belonging to the same Operator."
+                )
+
+            if new_room.status != "Available":
+                raise ValueError(
+                    "The selected room is no longer available."
+                )
+
+            other_booking = get_active_booking_for_room(
+                new_room.room_id,
+                exclude_booking_id=booking.booking_id
+            )
+
+            if other_booking:
+                raise ValueError(
+                    "Another active booking already reserves this room."
+                )
+
+            transfer_date = parse_date(
+                request.form.get("transfer_date", ""),
+                "transfer date"
+            )
+
+            if transfer_date < booking.actual_move_in_date:
+                raise ValueError(
+                    "Transfer date cannot be before actual move-in."
+                )
+
+            if transfer_date > date.today():
+                raise ValueError(
+                    "Transfer date cannot be in the future."
+                )
+
+            if RoomTransfer.query.filter_by(
+                booking_id=booking.booking_id,
+                transfer_date=transfer_date
+            ).first():
+                raise ValueError(
+                    "A room transfer already exists for this booking on this date."
+                )
+
+            closing_water = parse_meter_reading(
+                request.form.get("closing_water", ""),
+                "Old room final water reading"
+            )
+
+            closing_electric = parse_meter_reading(
+                request.form.get("closing_electric", ""),
+                "Old room final electricity reading"
+            )
+
+            opening_water = parse_meter_reading(
+                request.form.get("opening_water", ""),
+                "New room opening water reading"
+            )
+
+            opening_electric = parse_meter_reading(
+                request.form.get("opening_electric", ""),
+                "New room opening electricity reading"
+            )
+
+            # Find the previous reading for the old room.
+            previous_reading = (
+                MeterReading.query
+                .filter(
+                    MeterReading.booking_id == booking.booking_id,
+                    MeterReading.room_id == old_room.room_id,
+                    MeterReading.reading_date <= transfer_date
+                )
+                .order_by(
+                    MeterReading.reading_date.desc(),
+                    MeterReading.reading_id.desc()
+                )
+                .first()
+            )
+
+            if previous_reading:
+
+                previous_water = Decimal(
+                    str(previous_reading.water_reading)
+                )
+
+                previous_electric = Decimal(
+                    str(previous_reading.electricity_reading)
+                )
+
+            else:
+
+                # For a booking that has never transferred,
+                # use the latest invoice readings if available.
+                previous_payment = (
+                    Payment.query
+                    .filter_by(booking_id=booking.booking_id)
+                    .order_by(
+                        Payment.period_end.desc(),
+                        Payment.created_at.desc(),
+                        Payment.payment_id.desc()
+                    )
+                    .first()
+                )
+
+                previous_transfer = (
+                    RoomTransfer.query
+                    .filter_by(booking_id=booking.booking_id)
+                    .first()
+                )
+
+                if previous_transfer:
+                    raise ValueError(
+                        "Previous room meter history is incomplete. "
+                        "Please review the previous transfer readings."
+                    )
+
+                if previous_payment:
+
+                    previous_water = Decimal(
+                        str(previous_payment.water_current)
+                    )
+
+                    previous_electric = Decimal(
+                        str(previous_payment.electricity_current)
+                    )
+
+                else:
+
+                    previous_water = Decimal(
+                        str(booking.move_in_water_reading)
+                    )
+
+                    previous_electric = Decimal(
+                        str(booking.move_in_electricity_reading)
+                    )
+
+            if closing_water < previous_water:
+                raise ValueError(
+                    "Old room final water reading cannot be lower than its previous reading."
+                )
+
+            if closing_electric < previous_electric:
+                raise ValueError(
+                    "Old room final electricity reading cannot be lower than its previous reading."
+                )
+
+            # Calculate old room consumption.
+            water_usage = closing_water - previous_water
+            electricity_usage = closing_electric - previous_electric
+
+            # Use the Operator's utility rates effective on transfer date.
+            def get_transfer_rate(utility_type):
+
+                return (
+                    UtilityRate.query
+                    .filter(
+                        UtilityRate.operator_id == operator_id,
+                        UtilityRate.utility_type.ilike(utility_type),
+                        UtilityRate.effective_from <= transfer_date
+                    )
+                    .order_by(
+                        UtilityRate.effective_from.desc(),
+                        UtilityRate.created_at.desc(),
+                        UtilityRate.rate_id.desc()
+                    )
+                    .first()
+                )
+
+            water_rate = get_transfer_rate("Water")
+            electricity_rate = get_transfer_rate("Electricity")
+
+            if not water_rate or not electricity_rate:
+                raise ValueError(
+                    "Water and Electricity rates must be configured "
+                    "before transferring this tenant."
+                )
+
+            water_charge = (
+                water_usage * Decimal(str(water_rate.price_per_unit))
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            electricity_charge = (
+                electricity_usage * Decimal(str(electricity_rate.price_per_unit))
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            utility_charge = (
+                water_charge + electricity_charge
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
+            old_monthly_rent = Decimal(
+                str(booking.monthly_rent)
+            )
+
+            new_monthly_rent = Decimal(
+                str(new_room.monthly_rent)
+            )
+
+            # Save transfer history.
+            transfer = RoomTransfer(
+                booking_id=booking.booking_id,
+                from_room_id=old_room.room_id,
+                to_room_id=new_room.room_id,
+                transfer_date=transfer_date,
+
+                closing_water=closing_water,
+                closing_electric=closing_electric,
+
+                opening_water=opening_water,
+                opening_electric=opening_electric,
+
+                old_monthly_rent=old_monthly_rent,
+                new_monthly_rent=new_monthly_rent,
+
+                water_charge_usd=water_charge,
+                electric_charge_usd=electricity_charge,
+                utility_charge_usd=utility_charge,
+
+                transferred_by=current_user.user_id,
+
+                notes=request.form.get(
+                    "notes", ""
+                ).strip() or None
+            )
+
+            db.session.add(transfer)
+
+            # Save the old room's closing readings.
+            db.session.add(
+                MeterReading(
+                    booking_id=booking.booking_id,
+                    room_id=old_room.room_id,
+                    reading_date=transfer_date,
+                    water_reading=closing_water,
+                    electricity_reading=closing_electric,
+                    reading_type="Transfer Closing",
+                    recorded_by=current_user.user_id
+                )
+            )
+
+            # Save the new room's opening readings.
+            db.session.add(
+                MeterReading(
+                    booking_id=booking.booking_id,
+                    room_id=new_room.room_id,
+                    reading_date=transfer_date,
+                    water_reading=opening_water,
+                    electricity_reading=opening_electric,
+                    reading_type="Transfer Opening",
+                    recorded_by=current_user.user_id
+                )
+            )
+
+            # Update room meter readings and statuses.
+            old_room.water_meter_reading = closing_water
+            old_room.electricity_meter_reading = closing_electric
+
+            old_room.status = "Available"
+
+            new_room.water_meter_reading = opening_water
+            new_room.electricity_meter_reading = opening_electric
+
+            new_room.status = "Occupied"
+
+            # Keep the same booking and tenant.
+            booking.room_id = new_room.room_id
+            booking.monthly_rent = new_monthly_rent
+
+            # Do not modify:
+            # actual_move_in_date
+            # move_in_date
+            # move_in_water_reading
+            # move_in_electricity_reading
+            # booking_id
+            # billing schedule
+
+            db.session.commit()
+
+            flash(
+                f"Tenant successfully transferred from Room "
+                f"{old_room.room_number} to Room {new_room.room_number}.",
+                "success"
+            )
+
+            return redirect(
+                url_for(
+                    "bookings.booking_detail",
+                    booking_id=booking.booking_id
+                )
+            )
+
+        except (ValueError, TypeError, IntegrityError) as error:
+
+            db.session.rollback()
+
+            if isinstance(error, IntegrityError):
+                flash(
+                    "Unable to complete the room transfer. "
+                    "Please refresh and try again.",
+                    "danger"
+                )
+            else:
+                flash(str(error), "danger")
+
+        except Exception:
+
+            db.session.rollback()
+
+            flash(
+                "An unexpected error occurred during room transfer.",
+                "danger"
+            )
+
+    return render_template(
+        "bookings/change_room.html",
+        booking=booking,
+        old_room=old_room,
+        available_rooms=available_rooms
     )
 
 
