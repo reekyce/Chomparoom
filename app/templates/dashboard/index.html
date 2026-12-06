@@ -2,8 +2,8 @@
 {% extends "base.html" %}
 
 {% block title %}Dashboard | Room Rental{% endblock %}
-{% block page_heading %}Dashboard{% endblock %}
-{% block page_description %}Welcome back. Here is an overview of your rental business.{% endblock %}
+{% block page_heading %}<span data-i18n="dashboard.title">Dashboard</span>{% endblock %}
+{% block page_description %}<span data-i18n="dashboard.description">Welcome back. Here is an overview of your rental business.</span>{% endblock %}
 
 {% block content %}
 
@@ -13,18 +13,21 @@
     <div class="dashboard-header mb-4">
 
         <div class="visually-hidden">
-            <h3 class="fw-bold mb-1">Dashboard</h3>
-            <p class="text-muted">Welcome to your Room Rental Management System.</p>
+            <h3 class="fw-bold mb-1" data-i18n="dashboard.title">Dashboard</h3>
+            <p class="text-muted" data-i18n="dashboard.welcome">
+                Welcome to your Room Rental Management System.
+            </p>
         </div>
 
         <!-- Admin Operator Filter -->
         {% if current_user.role|lower == 'admin' %}
         <div class="operator-filter-wrapper">
             <form method="GET"
-                action="{{ url_for('dashboard.index') }}"
-                class="operator-filter-form">
+                  action="{{ url_for('dashboard.index') }}"
+                  class="operator-filter-form">
 
-                <label for="operator_id" class="form-label">
+                <label for="operator_id" class="form-label"
+                       data-i18n="dashboard.filter_operator">
                     Filter by Operator
                 </label>
 
@@ -34,7 +37,8 @@
                         onchange="this.form.submit()">
 
                     <option value="all"
-                        {% if selected_operator == 'all' %}selected{% endif %}>
+                        {% if selected_operator == 'all' %}selected{% endif %}
+                        data-i18n="dashboard.all_operators">
                         All Operators
                     </option>
 
@@ -42,7 +46,7 @@
                     <option value="{{ operator.user_id }}"
                         {% if selected_operator|string == operator.user_id|string %}selected{% endif %}>
                         {{ operator.full_name }}
-                    </option>   
+                    </option>
                     {% endfor %}
 
                 </select>
@@ -60,7 +64,8 @@
             <div class="card dashboard-stat shadow-sm p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted stat-label mb-1">Total Rooms</p>
+                        <p class="text-muted stat-label mb-1"
+                           data-i18n="dashboard.total_rooms">Total Rooms</p>
                         <h3 class="stat-value">{{ stats.total_rooms }}</h3>
                     </div>
                     <div class="stat-icon bg-primary-subtle text-primary">
@@ -75,7 +80,8 @@
             <div class="card dashboard-stat shadow-sm p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted stat-label mb-1">Available</p>
+                        <p class="text-muted stat-label mb-1"
+                           data-i18n="dashboard.available">Available</p>
                         <h3 class="stat-value">{{ stats.available_rooms }}</h3>
                     </div>
                     <div class="stat-icon bg-success-subtle text-success">
@@ -90,7 +96,8 @@
             <div class="card dashboard-stat shadow-sm p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted stat-label mb-1">Occupied</p>
+                        <p class="text-muted stat-label mb-1"
+                           data-i18n="dashboard.occupied">Occupied</p>
                         <h3 class="stat-value">{{ stats.occupied_rooms }}</h3>
                     </div>
                     <div class="stat-icon bg-warning-subtle text-warning">
@@ -105,7 +112,8 @@
             <div class="card dashboard-stat shadow-sm p-3">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="text-muted stat-label mb-1">Monthly Revenue</p>
+                        <p class="text-muted stat-label mb-1"
+                           data-i18n="dashboard.monthly_revenue">Monthly Revenue</p>
                         <h3 class="stat-value">
                             ${{ "%.2f"|format(stats.monthly_revenue) }}
                         </h3>
@@ -123,7 +131,9 @@
     <div class="card dashboard-section shadow-sm mb-4">
 
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold mb-0">Recent Bookings</h5>
+            <h5 class="fw-bold mb-0" data-i18n="dashboard.recent_bookings">
+                Recent Bookings
+            </h5>
             <i class="bi bi-calendar-check text-primary fs-5"></i>
         </div>
 
@@ -136,11 +146,11 @@
                 <table class="table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Booking ID</th>
-                            <th>Customer</th>
-                            <th>Room</th>
-                            <th>Check In</th>
-                            <th>Status</th>
+                            <th data-i18n="dashboard.booking_id">Booking ID</th>
+                            <th data-i18n="dashboard.customer">Customer</th>
+                            <th data-i18n="dashboard.room">Room</th>
+                            <th data-i18n="dashboard.check_in">Check In</th>
+                            <th data-i18n="dashboard.status">Status</th>
                         </tr>
                     </thead>
 
@@ -176,7 +186,8 @@
 
                         <div>
                             <div class="fw-semibold">
-                                Room {{ booking.room_number }}
+                                <span data-i18n="dashboard.room">Room</span>
+                                {{ booking.room_number }}
                             </div>
 
                             <small class="text-muted">
@@ -210,7 +221,8 @@
 
             <div class="text-center py-4">
                 <i class="bi bi-calendar-x fs-1 text-muted"></i>
-                <p class="text-muted mt-2 mb-0">
+                <p class="text-muted mt-2 mb-0"
+                   data-i18n="dashboard.no_bookings">
                     No bookings available yet.
                 </p>
             </div>
@@ -224,7 +236,9 @@
     <div class="card dashboard-section shadow-sm">
 
         <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="fw-bold mb-0">Recent Payments</h5>
+            <h5 class="fw-bold mb-0" data-i18n="dashboard.recent_payments">
+                Recent Payments
+            </h5>
             <i class="bi bi-wallet2 text-success fs-5"></i>
         </div>
 
@@ -237,11 +251,11 @@
                 <table class="table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Payment ID</th>
-                            <th>Customer</th>
-                            <th>Amount</th>
-                            <th>Payment Date</th>
-                            <th>Status</th>
+                            <th data-i18n="dashboard.payment_id">Payment ID</th>
+                            <th data-i18n="dashboard.customer">Customer</th>
+                            <th data-i18n="dashboard.amount">Amount</th>
+                            <th data-i18n="dashboard.payment_date">Payment Date</th>
+                            <th data-i18n="dashboard.status">Status</th>
                         </tr>
                     </thead>
 
@@ -283,7 +297,8 @@
                             </div>
 
                             <small class="text-muted">
-                                Payment #{{ payment.payment_id }}
+                                <span data-i18n="dashboard.payment">Payment</span>
+                                #{{ payment.payment_id }}
                             </small>
 
                             <div>
@@ -314,7 +329,8 @@
 
             <div class="text-center py-4">
                 <i class="bi bi-wallet2 fs-1 text-muted"></i>
-                <p class="text-muted mt-2 mb-0">
+                <p class="text-muted mt-2 mb-0"
+                   data-i18n="dashboard.no_payments">
                     No payments available yet.
                 </p>
             </div>

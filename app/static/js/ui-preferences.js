@@ -24,14 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             localStorage.setItem("room-rental-theme", selected);
         } catch (error) {
-            console.warn("Unable to save theme preference:", error);
+            console.warn("Unable to save theme:", error);
         }
 
         if (themeIcon) {
-            themeIcon.className =
-                selected === "dark"
-                    ? "bi bi-sun-fill"
-                    : "bi bi-moon-stars-fill";
+            themeIcon.className = selected === "dark"
+                ? "bi bi-sun-fill"
+                : "bi bi-moon-stars-fill";
         }
 
         if (themeButton) {
@@ -58,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     /* =====================================
-       TRANSLATION
+       TRANSLATION HELPERS
     ===================================== */
 
     function getTranslation(key) {
@@ -73,16 +72,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function translatePage() {
 
-        // Translate text without removing nested icons or HTML.
+        // Regular text
         document.querySelectorAll("[data-i18n]").forEach(element => {
 
             const translation = getTranslation(element.dataset.i18n);
 
             if (translation === undefined) return;
 
-            let textNode = Array.from(element.childNodes).find(
-                node => node.nodeType === Node.TEXT_NODE &&
-                        node.textContent.trim() !== ""
+            const textNode = Array.from(element.childNodes).find(
+                node =>
+                    node.nodeType === Node.TEXT_NODE &&
+                    node.textContent.trim() !== ""
             );
 
             if (textNode) {
@@ -95,7 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        // Placeholders
+        // Input placeholders
         document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
 
             const translation = getTranslation(
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        // Titles
+        // Tooltips and titles
         document.querySelectorAll("[data-i18n-title]").forEach(element => {
 
             const translation = getTranslation(
@@ -132,11 +132,42 @@ document.addEventListener("DOMContentLoaded", () => {
                 element.setAttribute("aria-label", translation);
             }
         });
+
+
+        // Document language
+        root.setAttribute(
+            "lang",
+            localStorage.getItem("room-rental-language") || "en"
+        );
     }
 
 
     /* =====================================
-       LANGUAGE
+       LANGUAGE CONTROLS
+    ===================================== */
+
+    function updateLanguageControls(language) {
+
+        if (languageLabel) {
+            languageLabel.textContent = language.toUpperCase();
+        }
+
+        document.querySelectorAll(".language-choice").forEach(button => {
+
+            const isActive = button.dataset.language === language;
+
+            button.classList.toggle("active", isActive);
+
+            button.setAttribute(
+                "aria-checked",
+                isActive ? "true" : "false"
+            );
+        });
+    }
+
+
+    /* =====================================
+       LOAD LANGUAGE
     ===================================== */
 
     async function applyLanguage(language) {
@@ -147,35 +178,42 @@ document.addEventListener("DOMContentLoaded", () => {
         const fileName = selected === "km" ? "kh" : "en";
         const cacheKey = `room-rental-translations-${selected}`;
 
+        // Save preference immediately.
+        try {
+            localStorage.setItem(
+                "room-rental-language",
+                selected
+            );
+        } catch (error) {
+            console.warn("Unable to save language preference:", error);
+        }
+
+        root.setAttribute("lang", selected);
+
+        updateLanguageControls(selected);
+
+        // Apply cached translations immediately.
+        try {
+            const cached = localStorage.getItem(cacheKey);
+
+            if (cached) {
+                const translations = JSON.parse(cached);
+
+                if (requestId === languageRequestId) {
+                    currentTranslations = translations;
+                    translatePage();
+                }
+            }
+        } catch (error) {
+            console.warn("Translation cache unavailable:", error);
+        }
+
+        // Load the latest translation file.
         try {
 
-            let translations = null;
-
-            // First, try cached translations.
-            try {
-                const cached = localStorage.getItem(cacheKey);
-
-                if (cached) {
-                    translations = JSON.parse(cached);
-                }
-            } catch (error) {
-                console.warn("Translation cache unavailable:", error);
-            }
-
-            // Use cached translations immediately.
-            if (translations && requestId === languageRequestId) {
-
-                currentTranslations = translations;
-
-                root.setAttribute("lang", selected);
-
-                translatePage();
-                updateLanguageControls(selected);
-            }
-
-            // Fetch latest translation file.
             const response = await fetch(
-                `/static/lang/${fileName}.json`
+                `/static/lang/${fileName}.json`,
+                { cache: "no-cache" }
             );
 
             if (!response.ok) {
@@ -184,30 +222,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            const latestTranslations = await response.json();
+            const translations = await response.json();
 
             if (requestId !== languageRequestId) return;
 
-            currentTranslations = latestTranslations;
-
-            root.setAttribute("lang", selected);
+            currentTranslations = translations;
 
             translatePage();
             updateLanguageControls(selected);
 
-            // Save translations for the next page navigation.
             try {
                 localStorage.setItem(
                     cacheKey,
-                    JSON.stringify(latestTranslations)
-                );
-
-                localStorage.setItem(
-                    "room-rental-language",
-                    selected
+                    JSON.stringify(translations)
                 );
             } catch (error) {
-                console.warn("Unable to save translations:", error);
+                console.warn("Unable to cache translations:", error);
             }
 
             document.dispatchEvent(
@@ -222,30 +252,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.error("Language loading error:", error);
             }
         }
-    }
-
-
-    /* =====================================
-       LANGUAGE CONTROLS
-    ===================================== */
-
-    function updateLanguageControls(selected) {
-
-        if (languageLabel) {
-            languageLabel.textContent = selected.toUpperCase();
-        }
-
-        document.querySelectorAll(".language-choice").forEach(button => {
-
-            const isActive = button.dataset.language === selected;
-
-            button.classList.toggle("active", isActive);
-
-            button.setAttribute(
-                "aria-checked",
-                isActive ? "true" : "false"
-            );
-        });
     }
 
 
@@ -267,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
             localStorage.getItem("room-rental-language") || "en";
 
     } catch (error) {
-        console.warn("Unable to read saved preferences:", error);
+        console.warn("Unable to read preferences:", error);
     }
 
     applyTheme(savedTheme, false);
@@ -306,5 +312,17 @@ document.addEventListener("DOMContentLoaded", () => {
             applyLanguage(button.dataset.language);
         });
     });
+
+
+    /* =====================================
+       DYNAMIC CONTENT SUPPORT
+    ===================================== */
+
+    window.roomRentalTranslatePage = translatePage;
+
+    document.addEventListener(
+        "room-rental:content-updated",
+        translatePage
+    );
 
 });
