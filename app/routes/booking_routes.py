@@ -136,11 +136,9 @@ def parse_amount(value, field_name):
 
 
 def parse_meter_reading(value, field_name):
-
     try:
-
         reading = Decimal(value).quantize(
-            Decimal("0.01"),
+            Decimal("0.001"),
             rounding=ROUND_HALF_UP
         )
 
@@ -153,7 +151,7 @@ def parse_meter_reading(value, field_name):
         raise ValueError(
             f"{field_name} must be a valid non-negative number."
         )
-
+        
 
 def generate_operator_code(model, prefix, user_id, field_name):
     """
@@ -843,16 +841,24 @@ def export_bookings():
 @login_required
 def booking_detail(booking_id):
 
-    booking = get_accessible_booking(
-        booking_id
+    booking = get_accessible_booking(booking_id)
+
+    room_transfers = (
+        RoomTransfer.query
+        .filter_by(booking_id=booking.booking_id)
+        .order_by(
+            RoomTransfer.transfer_date.desc(),
+            RoomTransfer.transfer_id.desc()
+        )
+        .all()
     )
 
     return render_template(
         "bookings/detail.html",
-        booking=booking
-    )
-
-
+        booking=booking,
+        room_transfers=room_transfers
+    )   
+    
 # =========================
 # CHANGE ROOM
 # =========================
@@ -897,7 +903,6 @@ def change_room(booking_id):
             url_for("bookings.booking_detail", booking_id=booking_id)
         )
 
-    # Only rooms belonging to the booking's Operator.
     reserved_rooms = db.session.query(
         Booking.room_id
     ).filter(
@@ -921,7 +926,6 @@ def change_room(booking_id):
     if request.method == "POST":
 
         try:
-            # Lock the booking before processing the transfer.
             booking = get_accessible_booking(
                 booking_id,
                 lock=True
@@ -929,6 +933,7 @@ def change_room(booking_id):
 
             if (
                 not booking.is_move_in_completed
+                or not booking.actual_move_in_date
                 or booking.booking_status != "Confirmed"
                 or not booking.is_active
                 or booking.move_out_date is not None
@@ -937,12 +942,19 @@ def change_room(booking_id):
                     "This booking is no longer eligible for a room transfer."
                 )
 
+            operator_id = booking.created_by
+
+            if not operator_id:
+                raise ValueError(
+                    "This booking has no assigned Operator."
+                )
+
             old_room = get_accessible_room(
                 booking.room_id,
                 lock=True
             )
 
-            if old_room.created_by != booking.created_by:
+            if old_room.created_by != operator_id:
                 raise ValueError(
                     "The current room does not belong to this Operator."
                 )
@@ -972,7 +984,7 @@ def change_room(booking_id):
                     "Please select a different room."
                 )
 
-            if new_room.created_by != booking.created_by:
+            if new_room.created_by != operator_id:
                 raise ValueError(
                     "You can only transfer tenants to rooms belonging to the same Operator."
                 )
@@ -1007,14 +1019,30 @@ def change_room(booking_id):
                     "Transfer date cannot be in the future."
                 )
 
-            if RoomTransfer.query.filter_by(
+            existing_transfer = RoomTransfer.query.filter_by(
                 booking_id=booking.booking_id,
                 transfer_date=transfer_date
-            ).first():
+            ).first()
+
+            if existing_transfer:
                 raise ValueError(
                     "A room transfer already exists for this booking on this date."
                 )
 
+            # Do not allow a backdated transfer to change
+            # a period that already has an invoice.
+            overlapping_payment = Payment.query.filter(
+                Payment.booking_id == booking.booking_id,
+                Payment.period_end >= transfer_date
+            ).first()
+
+            if overlapping_payment:
+                raise ValueError(
+                    "A room transfer cannot be made on or before an existing "
+                    "invoice period. Please review the existing invoices first."
+                )
+
+            # The Operator enters only the old room's final readings.
             closing_water = parse_meter_reading(
                 request.form.get("closing_water", ""),
                 "Old room final water reading"
@@ -1025,23 +1053,25 @@ def change_room(booking_id):
                 "Old room final electricity reading"
             )
 
+            # Automatically retrieve the new room's saved readings.
             opening_water = parse_meter_reading(
-                request.form.get("opening_water", ""),
-                "New room opening water reading"
+                str(new_room.water_meter_reading or 0),
+                "New room saved water reading"
             )
 
             opening_electric = parse_meter_reading(
-                request.form.get("opening_electric", ""),
-                "New room opening electricity reading"
+                str(new_room.electricity_meter_reading or 0),
+                "New room saved electricity reading"
             )
 
-            # Find the previous reading for the old room.
+            # Find the latest previous reading for this booking
+            # and old room, strictly before the transfer date.
             previous_reading = (
                 MeterReading.query
                 .filter(
                     MeterReading.booking_id == booking.booking_id,
                     MeterReading.room_id == old_room.room_id,
-                    MeterReading.reading_date <= transfer_date
+                    MeterReading.reading_date < transfer_date
                 )
                 .order_by(
                     MeterReading.reading_date.desc(),
@@ -1061,12 +1091,14 @@ def change_room(booking_id):
                 )
 
             else:
-
-                # For a booking that has never transferred,
-                # use the latest invoice readings if available.
+                # Legacy fallback for bookings created before
+                # meter-reading history was introduced.
                 previous_payment = (
                     Payment.query
-                    .filter_by(booking_id=booking.booking_id)
+                    .filter(
+                        Payment.booking_id == booking.booking_id,
+                        Payment.period_end < transfer_date
+                    )
                     .order_by(
                         Payment.period_end.desc(),
                         Payment.created_at.desc(),
@@ -1074,18 +1106,6 @@ def change_room(booking_id):
                     )
                     .first()
                 )
-
-                previous_transfer = (
-                    RoomTransfer.query
-                    .filter_by(booking_id=booking.booking_id)
-                    .first()
-                )
-
-                if previous_transfer:
-                    raise ValueError(
-                        "Previous room meter history is incomplete. "
-                        "Please review the previous transfer readings."
-                    )
 
                 if previous_payment:
 
@@ -1097,7 +1117,9 @@ def change_room(booking_id):
                         str(previous_payment.electricity_current)
                     )
 
-                else:
+                elif not RoomTransfer.query.filter_by(
+                    booking_id=booking.booking_id
+                ).first():
 
                     previous_water = Decimal(
                         str(booking.move_in_water_reading)
@@ -1105,6 +1127,12 @@ def change_room(booking_id):
 
                     previous_electric = Decimal(
                         str(booking.move_in_electricity_reading)
+                    )
+
+                else:
+                    raise ValueError(
+                        "Previous room meter history is incomplete. "
+                        "Please review the previous transfer readings."
                     )
 
             if closing_water < previous_water:
@@ -1117,11 +1145,10 @@ def change_room(booking_id):
                     "Old room final electricity reading cannot be lower than its previous reading."
                 )
 
-            # Calculate old room consumption.
+            # Calculate the old room's utility consumption.
             water_usage = closing_water - previous_water
             electricity_usage = closing_electric - previous_electric
 
-            # Use the Operator's utility rates effective on transfer date.
             def get_transfer_rate(utility_type):
 
                 return (
@@ -1171,13 +1198,28 @@ def change_room(booking_id):
 
             old_monthly_rent = Decimal(
                 str(booking.monthly_rent)
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
             )
 
             new_monthly_rent = Decimal(
                 str(new_room.monthly_rent)
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
             )
 
-            # Save transfer history.
+            # Full positive rent difference.
+            # This is intended for the first invoice after transfer only.
+            rent_adjustment = max(
+                new_monthly_rent - old_monthly_rent,
+                Decimal("0.00")
+            ).quantize(
+                Decimal("0.01"),
+                rounding=ROUND_HALF_UP
+            )
+
             transfer = RoomTransfer(
                 booking_id=booking.booking_id,
                 from_room_id=old_room.room_id,
@@ -1197,6 +1239,19 @@ def change_room(booking_id):
                 electric_charge_usd=electricity_charge,
                 utility_charge_usd=utility_charge,
 
+                # Store the full positive difference.
+                rent_adjustment_usd=rent_adjustment,
+
+                # True means there is a rent adjustment
+                # waiting to be applied by invoice creation.
+                apply_prorated_adjustment=(
+                    rent_adjustment > Decimal("0.00")
+                ),
+
+                # This is not a prorated calculation.
+                remaining_days=0,
+                prorated_days=0,
+
                 transferred_by=current_user.user_id,
 
                 notes=request.form.get(
@@ -1205,8 +1260,9 @@ def change_room(booking_id):
             )
 
             db.session.add(transfer)
+            db.session.flush()
 
-            # Save the old room's closing readings.
+            # Save old room closing meter history.
             db.session.add(
                 MeterReading(
                     booking_id=booking.booking_id,
@@ -1219,7 +1275,7 @@ def change_room(booking_id):
                 )
             )
 
-            # Save the new room's opening readings.
+            # Save new room opening meter history.
             db.session.add(
                 MeterReading(
                     booking_id=booking.booking_id,
@@ -1232,28 +1288,26 @@ def change_room(booking_id):
                 )
             )
 
-            # Update room meter readings and statuses.
+            # Update the old room.
             old_room.water_meter_reading = closing_water
             old_room.electricity_meter_reading = closing_electric
-
             old_room.status = "Available"
 
+            # Update the new room.
             new_room.water_meter_reading = opening_water
             new_room.electricity_meter_reading = opening_electric
-
             new_room.status = "Occupied"
 
             # Keep the same booking and tenant.
             booking.room_id = new_room.room_id
             booking.monthly_rent = new_monthly_rent
 
-            # Do not modify:
-            # actual_move_in_date
-            # move_in_date
-            # move_in_water_reading
-            # move_in_electricity_reading
-            # booking_id
-            # billing schedule
+            # Preserve:
+            # - Original move-in date
+            # - Actual move-in date
+            # - Original move-in readings
+            # - Booking ID and Tenant ID
+            # - Existing billing schedule
 
             db.session.commit()
 
@@ -1262,6 +1316,13 @@ def change_room(booking_id):
                 f"{old_room.room_number} to Room {new_room.room_number}.",
                 "success"
             )
+
+            if rent_adjustment > Decimal("0.00"):
+                flash(
+                    f"A one-time rent adjustment of ${rent_adjustment:.2f} "
+                    "has been recorded for the first invoice after transfer.",
+                    "info"
+                )
 
             return redirect(
                 url_for(
@@ -1296,9 +1357,9 @@ def change_room(booking_id):
         "bookings/change_room.html",
         booking=booking,
         old_room=old_room,
-        available_rooms=available_rooms
+        available_rooms=available_rooms,
+        date=date
     )
-
 
 # =========================
 # COMPLETE MOVE-IN
@@ -1471,6 +1532,20 @@ def move_in(booking_id):
 
             # The room is now occupied.
             room.status = "Occupied"
+
+            # Save the actual move-in readings as the first
+            # room-specific meter history record.
+            db.session.add(
+                MeterReading(
+                    booking_id=booking.booking_id,
+                    room_id=room.room_id,
+                    reading_date=actual_move_in_date,
+                    water_reading=initial_water,
+                    electricity_reading=initial_electricity,
+                    reading_type="Move-in Opening",
+                    recorded_by=current_user.user_id
+                )
+            )
 
             db.session.commit()
 

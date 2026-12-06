@@ -51,6 +51,12 @@
                     Checkout
                 </a>
 
+                <a href="{{ url_for('bookings.change_room', booking_id=booking.booking_id) }}"
+                   class="btn btn-info text-white">
+                    <i class="bi bi-arrow-left-right"></i>
+                    Change Room
+                </a>
+
             {% endif %}
 
             <a href="{{ url_for('bookings.list_bookings') }}"
@@ -339,6 +345,123 @@
 
                 </div>
             </div>
+
+
+            <!-- ROOM TRANSFER HISTORY -->
+            {% if room_transfers %}
+
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-arrow-left-right text-info"></i>
+                        Room Transfer History
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% for transfer in room_transfers %}
+
+                    <div class="{% if not loop.last %}border-bottom pb-3 mb-3{% endif %}">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                            <strong>
+                                Transfer #{{ loop.index }}
+                            </strong>
+
+                            <span class="badge bg-info text-dark">
+                                {{ transfer.transfer_date.strftime('%d %B %Y') if transfer.transfer_date else '-' }}
+                            </span>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <small class="text-muted">Previous Room</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.from_room.room_number if transfer.from_room else '-' }}
+                                </div>
+                                <small class="text-muted">
+                                    Previous Rent:
+                                    ${{ "%.2f"|format(transfer.old_monthly_rent or 0) }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">New Room</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.to_room.room_number if transfer.to_room else '-' }}
+                                </div>
+                                <small class="text-muted">
+                                    New Rent:
+                                    ${{ "%.2f"|format(transfer.new_monthly_rent or 0) }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">Old Room Closing Water</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.closing_water }} m³
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">Old Room Closing Electricity</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.closing_electric }} kWh
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">New Room Opening Water</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.opening_water }} m³
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">New Room Opening Electricity</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ transfer.opening_electric }} kWh
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">Old Room Utility Charges</small>
+                                <div class="fw-semibold mt-1">
+                                    ${{ "%.2f"|format(transfer.utility_charge_usd or 0) }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-muted">Rent Adjustment</small>
+                                <div class="fw-semibold mt-1">
+                                    ${{ "%.2f"|format(transfer.rent_adjustment_usd or 0) }}
+                                </div>
+                            </div>
+
+                            {% if transfer.notes %}
+                            <div class="col-12">
+                                <small class="text-muted">Notes</small>
+                                <div class="mt-1">
+                                    {{ transfer.notes }}
+                                </div>
+                            </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            {% endif %}
 
 
             <!-- MOVE-IN INFORMATION -->
