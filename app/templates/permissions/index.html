@@ -10,8 +10,11 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="mb-1">Manage Permissions</h2>
-            <p class="text-muted mb-0">
+            <h2 class="mb-1" data-i18n="users.manage_permissions">
+                Manage Permissions
+            </h2>
+            <p class="text-muted mb-0"
+               data-i18n="users.manage_permissions_subtitle">
                 Control which features this Operator can access.
             </p>
         </div>
@@ -19,7 +22,7 @@
         <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
            class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i>
-            Back to Operator
+            <span data-i18n="users.back_to_operator">Back to Operator</span>
         </a>
     </div>
 
@@ -38,15 +41,20 @@
                     <div class="text-muted small">
                         <span>@{{ user.username }}</span>
                         <span class="mx-2">|</span>
-                        <span>Operator ID: {{ user.user_id }}</span>
+                        <span>
+                            <span data-i18n="users.operator_id">Operator ID:</span>
+                            {{ user.user_id }}
+                        </span>
                     </div>
                 </div>
 
                 <div class="ms-auto">
                     {% if user.is_active %}
-                        <span class="badge bg-success">Active</span>
+                        <span class="badge bg-success"
+                              data-i18n="users.active">Active</span>
                     {% else %}
-                        <span class="badge bg-secondary">Inactive</span>
+                        <span class="badge bg-secondary"
+                              data-i18n="users.inactive">Inactive</span>
                     {% endif %}
                 </div>
 
@@ -94,9 +102,15 @@
                         <div class="card-header bg-white py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <i class="bi {{ category_icon }} text-primary fs-5"></i>
-                                <h5 class="mb-0">{{ category_name }}</h5>
+
+                                <h5 class="mb-0"
+                                    data-i18n="users.permission_categories.{{ category_prefix }}">
+                                    {{ category_name }}
+                                </h5>
+
                                 <span class="badge bg-light text-secondary ms-auto">
-                                    {{ category_count.value }} permissions
+                                    {{ category_count.value }}
+                                    <span data-i18n="users.permissions_count">permissions</span>
                                 </span>
                             </div>
                         </div>
@@ -163,12 +177,12 @@
 
                 <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
                    class="btn btn-outline-secondary">
-                    Cancel
+                    <span data-i18n="users.cancel">Cancel</span>
                 </a>
 
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-save me-1"></i>
-                    Save Permissions
+                    <span data-i18n="users.save_permissions">Save Permissions</span>
                 </button>
 
             </div>
@@ -177,8 +191,10 @@
 
             <div class="alert alert-warning">
                 <i class="bi bi-exclamation-triangle me-2"></i>
-                No permissions have been created yet.
-                Please create the permissions first.
+                <span data-i18n="users.no_permissions_created">
+                    No permissions have been created yet.
+                    Please create the permissions first.
+                </span>
             </div>
 
         {% endif %}

@@ -8,13 +8,14 @@
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h3 class="fw-bold mb-1">Add New Room</h3>
-            <p class="text-muted mb-0">Create a new rental room.</p>
+            <h3 class="fw-bold mb-1" data-i18n="rooms.add_title">Add New Room</h3>
+            <p class="text-muted mb-0" data-i18n="rooms.add_subtitle">Create a new rental room.</p>
         </div>
 
         <a href="{{ url_for('rooms.list_rooms') }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>Back to Rooms
+            <i class="bi bi-arrow-left me-2"></i>
+            <span data-i18n="rooms.back_to_rooms">Back to Rooms</span>
         </a>
     </div>
 
@@ -23,7 +24,7 @@
         <div class="card-header bg-white py-3">
             <h5 class="fw-bold mb-0">
                 <i class="bi bi-door-open me-2 text-primary"></i>
-                Room Information
+                <span data-i18n="rooms.room_information">Room Information</span>
             </h5>
         </div>
 
@@ -37,15 +38,13 @@
                        name="csrf_token"
                        value="{{ csrf_token() }}">
 
-                <!-- ====================================== -->
-                <!-- 1. ROOM INFORMATION                    -->
-                <!-- ====================================== -->
-
+                <!-- ROOM INFORMATION -->
                 <div class="row g-4">
 
                     <div class="col-md-6">
                         <label for="room_number" class="form-label fw-semibold">
-                            Room Number <span class="text-danger">*</span>
+                            <span data-i18n="rooms.room_number">Room Number</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <input type="text"
@@ -53,13 +52,15 @@
                                id="room_number"
                                name="room_number"
                                placeholder="Example: R001"
+                               data-i18n-placeholder="rooms.room_number_placeholder"
                                value="{{ request.form.get('room_number', '') }}"
                                required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="room_name" class="form-label fw-semibold">
-                            Room Name <span class="text-danger">*</span>
+                            <span data-i18n="rooms.room_name">Room Name</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <input type="text"
@@ -67,13 +68,15 @@
                                id="room_name"
                                name="room_name"
                                placeholder="Example: Standard Room"
+                               data-i18n-placeholder="rooms.room_name_placeholder"
                                value="{{ request.form.get('room_name', '') }}"
                                required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="floor" class="form-label fw-semibold">
-                            Floor <span class="text-danger">*</span>
+                            <span data-i18n="rooms.floor">Floor</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <input type="number"
@@ -82,13 +85,15 @@
                                name="floor"
                                min="0"
                                placeholder="Example: 1"
+                               data-i18n-placeholder="rooms.floor_placeholder"
                                value="{{ request.form.get('floor', '') }}"
                                required>
                     </div>
 
                     <div class="col-md-6">
                         <label for="capacity" class="form-label fw-semibold">
-                            Capacity <span class="text-danger">*</span>
+                            <span data-i18n="rooms.capacity">Capacity</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <input type="number"
@@ -97,6 +102,7 @@
                                name="capacity"
                                min="1"
                                placeholder="Number of people"
+                               data-i18n-placeholder="rooms.capacity_placeholder"
                                value="{{ request.form.get('capacity', '1') }}"
                                required>
                     </div>
@@ -104,7 +110,8 @@
                     <!-- Monthly Rent -->
                     <div class="col-md-6">
                         <label for="monthly_rent" class="form-label fw-semibold">
-                            Monthly Rent (USD) <span class="text-danger">*</span>
+                            <span data-i18n="rooms.monthly_rent">Monthly Rent (USD)</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <div class="input-group">
@@ -118,6 +125,7 @@
                                    max="99999999.99"
                                    step="0.01"
                                    placeholder="Example: 150.00"
+                                   data-i18n-placeholder="rooms.rent_placeholder"
                                    value="{{ request.form.get('monthly_rent', '') }}"
                                    required>
                         </div>
@@ -126,7 +134,8 @@
                     <!-- Room Status -->
                     <div class="col-md-6">
                         <label for="status" class="form-label fw-semibold">
-                            Room Status <span class="text-danger">*</span>
+                            <span data-i18n="rooms.room_status">Room Status</span>
+                            <span class="text-danger">*</span>
                         </label>
 
                         <select class="form-select"
@@ -137,21 +146,24 @@
                             <option value="Available"
                                 {% if request.form.get('status', 'Available') == 'Available' %}
                                     selected
-                                {% endif %}>
+                                {% endif %}
+                                data-i18n="rooms.status_available">
                                 Available
                             </option>
 
                             <option value="Occupied"
                                 {% if request.form.get('status') == 'Occupied' %}
                                     selected
-                                {% endif %}>
+                                {% endif %}
+                                data-i18n="rooms.status_occupied">
                                 Occupied
                             </option>
 
                             <option value="Maintenance"
                                 {% if request.form.get('status') == 'Maintenance' %}
                                     selected
-                                {% endif %}>
+                                {% endif %}
+                                data-i18n="rooms.status_maintenance">
                                 Maintenance
                             </option>
 
@@ -165,12 +177,12 @@
                         <div class="mb-3">
                             <h5 class="fw-bold mb-1">
                                 <i class="bi bi-speedometer2 me-2 text-primary"></i>
-                                Current Meter Readings
+                                <span data-i18n="rooms.current_meter_readings">Current Meter Readings</span>
                             </h5>
 
-                            <p class="text-muted small mb-0">
-                                Enter the latest water and electricity meter values
-                                for this room.
+                            <p class="text-muted small mb-0"
+                               data-i18n="rooms.current_meter_description">
+                                Enter the latest water and electricity meter values for this room.
                             </p>
                         </div>
                     </div>
@@ -179,7 +191,7 @@
                         <label for="water_meter_reading"
                                class="form-label fw-semibold">
                             <i class="bi bi-droplet me-1 text-primary"></i>
-                            Water Meter Reading (m³)
+                            <span data-i18n="rooms.water_meter_reading">Water Meter Reading (m³)</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -191,10 +203,12 @@
                                max="99999999.99"
                                step="0.01"
                                placeholder="Example: 125.50"
+                               data-i18n-placeholder="rooms.water_reading_placeholder"
                                value="{{ request.form.get('water_meter_reading', '0') }}"
                                required>
 
-                        <div class="form-text">
+                        <div class="form-text"
+                             data-i18n="rooms.current_water_reading_help">
                             Current water meter value in cubic meters.
                         </div>
                     </div>
@@ -203,7 +217,7 @@
                         <label for="electricity_meter_reading"
                                class="form-label fw-semibold">
                             <i class="bi bi-lightning-charge me-1 text-warning"></i>
-                            Electricity Meter Reading (kWh)
+                            <span data-i18n="rooms.electricity_meter_reading">Electricity Meter Reading (kWh)</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -215,10 +229,12 @@
                                max="99999999.99"
                                step="0.01"
                                placeholder="Example: 870.00"
+                               data-i18n-placeholder="rooms.electricity_reading_placeholder"
                                value="{{ request.form.get('electricity_meter_reading', '0') }}"
                                required>
 
-                        <div class="form-text">
+                        <div class="form-text"
+                             data-i18n="rooms.current_electricity_reading_help">
                             Current electricity meter value in kilowatt-hours.
                         </div>
                     </div>
@@ -227,7 +243,8 @@
                     <div class="col-12">
                         <hr class="my-2">
 
-                        <label for="description" class="form-label fw-semibold">
+                        <label for="description" class="form-label fw-semibold"
+                               data-i18n="rooms.description">
                             Description
                         </label>
 
@@ -235,16 +252,14 @@
                                   id="description"
                                   name="description"
                                   rows="3"
-                                  placeholder="Enter room details, facilities, or other information...">{{ request.form.get('description', '') }}</textarea>
+                                  placeholder="Enter room details, facilities, or other information..."
+                                  data-i18n-placeholder="rooms.description_placeholder">{{ request.form.get('description', '') }}</textarea>
                     </div>
 
                 </div>
 
 
-                <!-- ====================================== -->
-                <!-- 2. EXISTING OCCUPIED ROOM INFORMATION  -->
-                <!-- ====================================== -->
-
+                <!-- EXISTING OCCUPIED ROOM INFORMATION -->
                 <div id="occupiedRoomSection"
                      class="mt-4 d-none">
 
@@ -255,8 +270,11 @@
                             <i class="bi bi-info-circle fs-5"></i>
 
                             <div>
-                                <strong>Existing Occupied Room</strong>
-                                <p class="mb-0 small">
+                                <strong data-i18n="rooms.existing_occupied_room">
+                                    Existing Occupied Room
+                                </strong>
+                                <p class="mb-0 small"
+                                   data-i18n="rooms.existing_occupied_description">
                                     Use this section when a tenant is already living
                                     in the room before you register it in the system.
                                     Enter the tenant's original move-in date and
@@ -273,7 +291,7 @@
                         <div class="card-header bg-white py-3">
                             <h5 class="fw-bold mb-0">
                                 <i class="bi bi-person-badge me-2 text-primary"></i>
-                                Tenant Information
+                                <span data-i18n="rooms.tenant_information">Tenant Information</span>
                             </h5>
                         </div>
 
@@ -283,7 +301,7 @@
                                 <div class="col-md-6">
                                     <label for="tenant_full_name"
                                            class="form-label fw-semibold">
-                                        Tenant Full Name
+                                        <span data-i18n="rooms.tenant_full_name">Tenant Full Name</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -292,29 +310,34 @@
                                            id="tenant_full_name"
                                            name="tenant_full_name"
                                            value="{{ request.form.get('tenant_full_name', '') }}"
-                                           placeholder="Enter tenant full name">
+                                           placeholder="Enter tenant full name"
+                                           data-i18n-placeholder="rooms.tenant_name_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="tenant_gender"
-                                           class="form-label fw-semibold">
+                                           class="form-label fw-semibold"
+                                           data-i18n="rooms.gender">
                                         Gender
                                     </label>
 
                                     <select class="form-select"
                                             id="tenant_gender"
                                             name="tenant_gender">
-                                        <option value="">Select Gender</option>
+                                        <option value="" data-i18n="rooms.select_gender">Select Gender</option>
                                         <option value="Male"
-                                            {% if request.form.get('tenant_gender') == 'Male' %}selected{% endif %}>
+                                            {% if request.form.get('tenant_gender') == 'Male' %}selected{% endif %}
+                                            data-i18n="rooms.male">
                                             Male
                                         </option>
                                         <option value="Female"
-                                            {% if request.form.get('tenant_gender') == 'Female' %}selected{% endif %}>
+                                            {% if request.form.get('tenant_gender') == 'Female' %}selected{% endif %}
+                                            data-i18n="rooms.female">
                                             Female
                                         </option>
                                         <option value="Other"
-                                            {% if request.form.get('tenant_gender') == 'Other' %}selected{% endif %}>
+                                            {% if request.form.get('tenant_gender') == 'Other' %}selected{% endif %}
+                                            data-i18n="rooms.other">
                                             Other
                                         </option>
                                     </select>
@@ -323,7 +346,7 @@
                                 <div class="col-md-6">
                                     <label for="tenant_phone"
                                            class="form-label fw-semibold">
-                                        Phone Number
+                                        <span data-i18n="rooms.phone_number">Phone Number</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -332,12 +355,14 @@
                                            id="tenant_phone"
                                            name="tenant_phone"
                                            value="{{ request.form.get('tenant_phone', '') }}"
-                                           placeholder="Enter phone number">
+                                           placeholder="Enter phone number"
+                                           data-i18n-placeholder="rooms.phone_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="tenant_id_card_number"
-                                           class="form-label fw-semibold">
+                                           class="form-label fw-semibold"
+                                           data-i18n="rooms.id_card_number">
                                         ID Card Number
                                     </label>
 
@@ -346,12 +371,14 @@
                                            id="tenant_id_card_number"
                                            name="tenant_id_card_number"
                                            value="{{ request.form.get('tenant_id_card_number', '') }}"
-                                           placeholder="Enter ID card number">
+                                           placeholder="Enter ID card number"
+                                           data-i18n-placeholder="rooms.id_card_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="tenant_email"
-                                           class="form-label fw-semibold">
+                                           class="form-label fw-semibold"
+                                           data-i18n="rooms.email">
                                         Email
                                     </label>
 
@@ -360,12 +387,14 @@
                                            id="tenant_email"
                                            name="tenant_email"
                                            value="{{ request.form.get('tenant_email', '') }}"
-                                           placeholder="Enter email address">
+                                           placeholder="Enter email address"
+                                           data-i18n-placeholder="rooms.email_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="tenant_address"
-                                           class="form-label fw-semibold">
+                                           class="form-label fw-semibold"
+                                           data-i18n="rooms.address">
                                         Address
                                     </label>
 
@@ -374,7 +403,8 @@
                                            id="tenant_address"
                                            name="tenant_address"
                                            value="{{ request.form.get('tenant_address', '') }}"
-                                           placeholder="Enter tenant address">
+                                           placeholder="Enter tenant address"
+                                           data-i18n-placeholder="rooms.address_placeholder">
                                 </div>
 
                             </div>
@@ -388,7 +418,7 @@
                         <div class="card-header bg-white py-3">
                             <h5 class="fw-bold mb-0">
                                 <i class="bi bi-calendar-check me-2 text-primary"></i>
-                                Existing Booking Information
+                                <span data-i18n="rooms.existing_booking_information">Existing Booking Information</span>
                             </h5>
                         </div>
 
@@ -398,7 +428,7 @@
                                 <div class="col-md-6">
                                     <label for="original_move_in_date"
                                            class="form-label fw-semibold">
-                                        Original Move-in Date
+                                        <span data-i18n="rooms.original_move_in_date">Original Move-in Date</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -408,7 +438,8 @@
                                            name="original_move_in_date"
                                            value="{{ request.form.get('original_move_in_date', '') }}">
 
-                                    <div class="form-text">
+                                    <div class="form-text"
+                                         data-i18n="rooms.original_move_in_help">
                                         Enter the date the tenant actually started
                                         living in this room, not today's registration date.
                                     </div>
@@ -425,13 +456,14 @@
                         <div class="card-header bg-white py-3">
                             <h5 class="fw-bold mb-0">
                                 <i class="bi bi-clock-history me-2 text-primary"></i>
-                                Previous Meter Readings
+                                <span data-i18n="rooms.previous_meter_readings">Previous Meter Readings</span>
                             </h5>
                         </div>
 
                         <div class="card-body">
 
-                            <p class="text-muted small mb-3">
+                            <p class="text-muted small mb-3"
+                               data-i18n="rooms.previous_meter_description">
                                 Enter the previous recorded meter values.
                                 The system will compare these values with the
                                 current readings in Room Information.
@@ -442,7 +474,7 @@
                                 <div class="col-md-6">
                                     <label for="previous_reading_date"
                                            class="form-label fw-semibold">
-                                        Previous Reading Date
+                                        <span data-i18n="rooms.previous_reading_date">Previous Reading Date</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -457,7 +489,7 @@
                                     <label for="previous_water_reading"
                                            class="form-label fw-semibold">
                                         <i class="bi bi-droplet me-1 text-primary"></i>
-                                        Previous Water Reading (m³)
+                                        <span data-i18n="rooms.previous_water_reading">Previous Water Reading (m³)</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -469,14 +501,15 @@
                                            max="99999999.99"
                                            step="0.01"
                                            value="{{ request.form.get('previous_water_reading', '') }}"
-                                           placeholder="Example: 120.00">
+                                           placeholder="Example: 120.00"
+                                           data-i18n-placeholder="rooms.previous_water_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="previous_electricity_reading"
                                            class="form-label fw-semibold">
                                         <i class="bi bi-lightning-charge me-1 text-warning"></i>
-                                        Previous Electricity Reading (kWh)
+                                        <span data-i18n="rooms.previous_electricity_reading">Previous Electricity Reading (kWh)</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -488,13 +521,14 @@
                                            max="99999999.99"
                                            step="0.01"
                                            value="{{ request.form.get('previous_electricity_reading', '') }}"
-                                           placeholder="Example: 850.00">
+                                           placeholder="Example: 850.00"
+                                           data-i18n-placeholder="rooms.previous_electricity_placeholder">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="current_reading_date"
                                            class="form-label fw-semibold">
-                                        Current Reading Date
+                                        <span data-i18n="rooms.current_reading_date">Current Reading Date</span>
                                         <span class="text-danger">*</span>
                                     </label>
 
@@ -504,7 +538,8 @@
                                            name="current_reading_date"
                                            value="{{ request.form.get('current_reading_date', '') }}">
 
-                                    <div class="form-text">
+                                    <div class="form-text"
+                                         data-i18n="rooms.current_reading_date_help">
                                         Date when the current meter values in
                                         Room Information were recorded.
                                     </div>
@@ -517,29 +552,27 @@
                 </div>
 
 
-                <!-- ====================================== -->
-                <!-- FORM BUTTONS                           -->
-                <!-- ====================================== -->
-
+                <!-- FORM BUTTONS -->
                 <hr class="my-4">
 
                 <div class="d-flex justify-content-end gap-2">
 
                     <a href="{{ url_for('rooms.list_rooms') }}"
-                       class="btn btn-light border">
+                       class="btn btn-light border"
+                       data-i18n="rooms.cancel">
                         Cancel
                     </a>
 
                     <button type="reset"
                             class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        Clear
+                        <span data-i18n="rooms.clear">Clear</span>
                     </button>
 
                     <button type="submit"
                             class="btn btn-primary px-4">
                         <i class="bi bi-check-lg me-2"></i>
-                        Save Room
+                        <span data-i18n="rooms.save_room">Save Room</span>
                     </button>
 
                 </div>
@@ -552,10 +585,7 @@
 </div>
 
 
-<!-- ====================================== -->
-<!-- SHOW / HIDE OCCUPIED ROOM FORM         -->
-<!-- ====================================== -->
-
+<!-- SHOW / HIDE OCCUPIED ROOM FORM -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 

@@ -9,15 +9,15 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
 
         <div>
-            <h3 class="fw-bold mb-1">Edit Operator</h3>
-            <p class="text-muted mb-0">
+            <h3 class="fw-bold mb-1" data-i18n="users.edit_operator">Edit Operator</h3>
+            <p class="text-muted mb-0" data-i18n="users.edit_subtitle">
                 Update Operator account information and settings.
             </p>
         </div>
 
         <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>Back to Details
+            <i class="bi bi-arrow-left me-2"></i><span data-i18n="users.back_to_details">Back to Details</span>
         </a>
 
     </div>
@@ -26,7 +26,7 @@
     {% if form.errors %}
     <div class="alert alert-danger alert-dismissible fade show">
 
-        <strong>Please check the following information:</strong>
+        <strong data-i18n="users.check_information">Please check the following information:</strong>
 
         <ul class="mb-0 mt-2">
             {% for field_name, errors in form.errors.items() %}
@@ -59,7 +59,7 @@
                     <div class="card-header bg-white border-0 py-3">
                         <h5 class="fw-bold mb-0">
                             <i class="bi bi-person-circle me-2 text-primary"></i>
-                            Account Information
+                            <span data-i18n="users.account_information">Account Information</span>
                         </h5>
                     </div>
 
@@ -70,11 +70,15 @@
                             <!-- Full Name -->
                             <div class="col-md-6">
 
-                                {{ form.full_name.label(class="form-label fw-semibold") }}
+                                {{ form.full_name.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.full_name'}
+                                ) }}
 
                                 {{ form.full_name(
                                     class="form-control",
-                                    placeholder="Enter full name"
+                                    placeholder="Enter full name",
+                                    **{'data-i18n-placeholder': 'users.enter_full_name'}
                                 ) }}
 
                                 {% for error in form.full_name.errors %}
@@ -88,12 +92,16 @@
                             <!-- Username -->
                             <div class="col-md-6">
 
-                                {{ form.username.label(class="form-label fw-semibold") }}
+                                {{ form.username.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.username'}
+                                ) }}
 
                                 {{ form.username(
                                     class="form-control",
                                     placeholder="Enter username",
-                                    autocomplete="username"
+                                    autocomplete="username",
+                                    **{'data-i18n-placeholder': 'users.enter_username'}
                                 ) }}
 
                                 {% for error in form.username.errors %}
@@ -107,12 +115,16 @@
                             <!-- Email -->
                             <div class="col-md-6">
 
-                                {{ form.email.label(class="form-label fw-semibold") }}
+                                {{ form.email.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.email'}
+                                ) }}
 
                                 {{ form.email(
                                     class="form-control",
                                     placeholder="example@email.com",
-                                    autocomplete="email"
+                                    autocomplete="email",
+                                    **{'data-i18n-placeholder': 'users.email_placeholder'}
                                 ) }}
 
                                 {% for error in form.email.errors %}
@@ -126,11 +138,15 @@
                             <!-- Phone -->
                             <div class="col-md-6">
 
-                                {{ form.phone_number.label(class="form-label fw-semibold") }}
+                                {{ form.phone_number.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.phone_number'}
+                                ) }}
 
                                 {{ form.phone_number(
                                     class="form-control",
-                                    placeholder="Enter phone number"
+                                    placeholder="Enter phone number",
+                                    **{'data-i18n-placeholder': 'users.enter_phone'}
                                 ) }}
 
                                 {% for error in form.phone_number.errors %}
@@ -144,7 +160,10 @@
                             <!-- Telegram -->
                             <div class="col-md-6">
 
-                                {{ form.telegram_username.label(class="form-label fw-semibold") }}
+                                {{ form.telegram_username.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.telegram_username'}
+                                ) }}
 
                                 <div class="input-group">
 
@@ -152,12 +171,13 @@
 
                                     {{ form.telegram_username(
                                         class="form-control",
-                                        placeholder="telegram_username"
+                                        placeholder="telegram_username",
+                                        **{'data-i18n-placeholder': 'users.telegram_placeholder'}
                                     ) }}
 
                                 </div>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="users.telegram_help">
                                     Enter the username without @.
                                 </small>
 
@@ -172,7 +192,7 @@
                             <!-- Role -->
                             <div class="col-md-6">
 
-                                <label class="form-label fw-semibold">
+                                <label class="form-label fw-semibold" data-i18n="users.account_role">
                                     Account Role
                                 </label>
 
@@ -181,7 +201,7 @@
                                        value="Operator"
                                        readonly>
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="users.role_cannot_change">
                                     Operator role cannot be changed here.
                                 </small>
 
@@ -200,7 +220,7 @@
 
                         <h5 class="fw-bold mb-0">
                             <i class="bi bi-shield-lock me-2 text-primary"></i>
-                            Change Password
+                            <span data-i18n="users.change_password">Change Password</span>
                         </h5>
 
                     </div>
@@ -209,8 +229,10 @@
 
                         <div class="alert alert-info small">
                             <i class="bi bi-info-circle me-1"></i>
-                            Leave both password fields empty if you do not
-                            want to change the current password.
+                            <span data-i18n="users.password_leave_empty">
+                                Leave both password fields empty if you do not
+                                want to change the current password.
+                            </span>
                         </div>
 
                         <div class="row g-3">
@@ -218,15 +240,19 @@
                             <!-- New Password -->
                             <div class="col-md-6">
 
-                                {{ form.password.label(class="form-label fw-semibold") }}
+                                {{ form.password.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.new_password'}
+                                ) }}
 
                                 {{ form.password(
                                     class="form-control",
                                     placeholder="Enter new password",
-                                    autocomplete="new-password"
+                                    autocomplete="new-password",
+                                    **{'data-i18n-placeholder': 'users.enter_new_password'}
                                 ) }}
 
-                                <small class="text-muted">
+                                <small class="text-muted" data-i18n="users.minimum_password">
                                     Minimum 8 characters.
                                 </small>
 
@@ -241,12 +267,16 @@
                             <!-- Confirm Password -->
                             <div class="col-md-6">
 
-                                {{ form.confirm_password.label(class="form-label fw-semibold") }}
+                                {{ form.confirm_password.label(
+                                    class="form-label fw-semibold",
+                                    **{'data-i18n': 'users.confirm_password'}
+                                ) }}
 
                                 {{ form.confirm_password(
                                     class="form-control",
                                     placeholder="Confirm new password",
-                                    autocomplete="new-password"
+                                    autocomplete="new-password",
+                                    **{'data-i18n-placeholder': 'users.confirm_new_password'}
                                 ) }}
 
                                 {% for error in form.confirm_password.errors %}
@@ -275,7 +305,7 @@
 
                         <h5 class="fw-bold mb-0">
                             <i class="bi bi-calendar-check me-2 text-primary"></i>
-                            Payment Billing Settings
+                            <span data-i18n="users.payment_billing_settings">Payment Billing Settings</span>
                         </h5>
 
                     </div>
@@ -285,17 +315,18 @@
                         <!-- Normal Billing Method -->
                         <div class="mb-4">
 
-                            <h6 class="fw-bold mb-2">
+                            <h6 class="fw-bold mb-2" data-i18n="users.normal_billing_method">
                                 Normal Billing Method
                             </h6>
 
-                            <p class="text-muted small mb-3">
+                            <p class="text-muted small mb-3" data-i18n="users.normal_billing_description">
                                 Controls regular monthly billing periods
                                 and rent calculations for this Operator.
                             </p>
 
                             {{ form.payment_billing_method.label(
-                                class="form-label fw-semibold"
+                                class="form-label fw-semibold",
+                                **{'data-i18n': 'users.billing_method'}
                             ) }}
 
                             {{ form.payment_billing_method(
@@ -314,10 +345,10 @@
 
                                 <strong>
                                     <i class="bi bi-calendar-month me-1"></i>
-                                    Calendar Month Billing
+                                    <span data-i18n="users.calendar_month_billing">Calendar Month Billing</span>
                                 </strong>
 
-                                <p class="mb-0 mt-2">
+                                <p class="mb-0 mt-2" data-i18n="users.calendar_month_description">
                                     The first billing period starts on the
                                     tenant's move-in date and ends on the last
                                     day of that calendar month. Following
@@ -331,10 +362,10 @@
 
                                 <strong>
                                     <i class="bi bi-calendar-range me-1"></i>
-                                    Move-in Date Billing
+                                    <span data-i18n="users.move_in_date_billing">Move-in Date Billing</span>
                                 </strong>
 
-                                <p class="mb-0 mt-2">
+                                <p class="mb-0 mt-2" data-i18n="users.move_in_date_description">
                                     Each tenant follows their own move-in date.
                                     For example, January 15 to February 15,
                                     then February 15 to March 15.
@@ -349,18 +380,19 @@
                         <!-- Early Checkout Billing Policy -->
                         <div class="mb-2">
 
-                            <h6 class="fw-bold mb-2">
+                            <h6 class="fw-bold mb-2" data-i18n="users.early_checkout_policy">
                                 Early Checkout Billing Policy
                             </h6>
 
-                            <p class="text-muted small mb-3">
+                            <p class="text-muted small mb-3" data-i18n="users.early_checkout_description">
                                 Controls how monthly rent is calculated when
                                 a tenant checks out before the end of a
                                 billing period.
                             </p>
 
                             {{ form.early_checkout_billing_policy.label(
-                                class="form-label fw-semibold"
+                                class="form-label fw-semibold",
+                                **{'data-i18n': 'users.early_checkout_policy'}
                             ) }}
 
                             {{ form.early_checkout_billing_policy(
@@ -380,22 +412,22 @@
 
                                 <strong>
                                     <i class="bi bi-calculator me-1"></i>
-                                    Daily Prorated Rent
+                                    <span data-i18n="users.daily_prorated_rent">Daily Prorated Rent</span>
                                 </strong>
 
-                                <p class="mb-2 mt-2">
+                                <p class="mb-2 mt-2" data-i18n="users.daily_prorated_description">
                                     Rent is calculated based on the actual
                                     occupied days within the billing period.
                                 </p>
 
                                 <div class="bg-white rounded p-2 text-center">
-                                    <strong>
+                                    <strong data-i18n="users.prorated_formula">
                                         Monthly Rent ÷ Billing Period Days
                                         × Occupied Days
                                     </strong>
                                 </div>
 
-                                <p class="mb-0 mt-2">
+                                <p class="mb-0 mt-2" data-i18n="users.prorated_example">
                                     Example: If monthly rent is $200 and the
                                     tenant occupies 5 days in a 28-day billing
                                     period, rent is $35.71.
@@ -409,10 +441,10 @@
 
                                 <strong>
                                     <i class="bi bi-calendar-check me-1"></i>
-                                    Full Monthly Rent
+                                    <span data-i18n="users.full_monthly_rent">Full Monthly Rent</span>
                                 </strong>
 
-                                <p class="mb-0 mt-2">
+                                <p class="mb-0 mt-2" data-i18n="users.full_monthly_description">
                                     The tenant is charged the full monthly rent
                                     even when checking out before the billing
                                     period ends.
@@ -424,8 +456,10 @@
 
                         <div class="alert alert-secondary small mb-0 mt-3">
                             <i class="bi bi-info-circle me-1"></i>
-                            Changing these settings does not automatically
-                            change existing invoices or payment records.
+                            <span data-i18n="users.billing_settings_warning">
+                                Changing these settings does not automatically
+                                change existing invoices or payment records.
+                            </span>
                         </div>
 
                     </div>
@@ -439,7 +473,7 @@
 
                         <h5 class="fw-bold mb-0">
                             <i class="bi bi-toggle-on me-2 text-primary"></i>
-                            Account Status
+                            <span data-i18n="users.account_status">Account Status</span>
                         </h5>
 
                     </div>
@@ -456,12 +490,13 @@
 
                             {{ form.is_active.label(
                                 class="form-check-label fw-semibold",
-                                for="is_active"
+                                for="is_active",
+                                **{'data-i18n': 'users.active'}
                             ) }}
 
                         </div>
 
-                        <small class="text-muted d-block mt-2">
+                        <small class="text-muted d-block mt-2" data-i18n="users.account_status_description">
                             Active Operators can log in.
                             Deactivated Operators cannot log in.
                         </small>
@@ -477,7 +512,7 @@
 
                         <h5 class="fw-bold mb-0">
                             <i class="bi bi-clock-history me-2 text-primary"></i>
-                            Account Information
+                            <span data-i18n="users.account_history">Account Information</span>
                         </h5>
 
                     </div>
@@ -486,7 +521,7 @@
 
                         <div class="mb-3">
 
-                            <small class="text-muted d-block">
+                            <small class="text-muted d-block" data-i18n="users.operator_id">
                                 Operator ID
                             </small>
 
@@ -496,7 +531,7 @@
 
                         <div class="mb-3">
 
-                            <small class="text-muted d-block">
+                            <small class="text-muted d-block" data-i18n="users.created_at">
                                 Created At
                             </small>
 
@@ -504,7 +539,7 @@
                                 {% if user.created_at %}
                                     {{ user.created_at.strftime('%d %b %Y, %I:%M %p') }}
                                 {% else %}
-                                    Not available
+                                    <span data-i18n="users.not_available">Not available</span>
                                 {% endif %}
                             </strong>
 
@@ -512,7 +547,7 @@
 
                         <div>
 
-                            <small class="text-muted d-block">
+                            <small class="text-muted d-block" data-i18n="users.last_login">
                                 Last Login
                             </small>
 
@@ -520,7 +555,7 @@
                                 {% if user.last_login_at %}
                                     {{ user.last_login_at.strftime('%d %b %Y, %I:%M %p') }}
                                 {% else %}
-                                    Never logged in
+                                    <span data-i18n="users.never_logged_in">Never logged in</span>
                                 {% endif %}
                             </strong>
 
@@ -538,7 +573,8 @@
         <div class="d-flex justify-content-end gap-2 mt-3">
 
             <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
-               class="btn btn-outline-secondary">
+               class="btn btn-outline-secondary"
+               data-i18n="users.cancel">
                 Cancel
             </a>
 

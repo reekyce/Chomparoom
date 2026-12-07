@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block content %}
@@ -8,9 +9,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
             <h2 class="fw-bold mb-1">
-                <i class="bi bi-bell me-2"></i>Notifications
+                <i class="bi bi-bell me-2"></i><span data-i18n="notifications.title">Notifications</span>
             </h2>
-            <p class="text-muted mb-0">
+            <p class="text-muted mb-0" data-i18n="notifications.subtitle">
                 Stay updated on payments, utility readings, and important activities.
             </p>
         </div>
@@ -20,7 +21,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-outline-primary">
                 <i class="bi bi-check2-all me-1"></i>
-                Mark all as read
+                <span data-i18n="notifications.mark_all_read">Mark all as read</span>
             </button>
         </form>
         {% endif %}
@@ -36,7 +37,9 @@
                         <i class="bi bi-bell text-primary fs-4"></i>
                     </div>
                     <div>
-                        <div class="text-muted small">Total Notifications</div>
+                        <div class="text-muted small" data-i18n="notifications.total_notifications">
+                            Total Notifications
+                        </div>
                         <h4 class="fw-bold mb-0">{{ notifications|length }}</h4>
                     </div>
                 </div>
@@ -50,7 +53,9 @@
                         <i class="bi bi-envelope text-warning fs-4"></i>
                     </div>
                     <div>
-                        <div class="text-muted small">Unread Notifications</div>
+                        <div class="text-muted small" data-i18n="notifications.unread_notifications">
+                            Unread Notifications
+                        </div>
                         <h4 class="fw-bold mb-0">{{ unread_count }}</h4>
                     </div>
                 </div>
@@ -63,7 +68,9 @@
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white border-bottom py-3">
-            <h5 class="fw-bold mb-0">Recent Notifications</h5>
+            <h5 class="fw-bold mb-0" data-i18n="notifications.recent_notifications">
+                Recent Notifications
+            </h5>
         </div>
 
         <div class="card-body p-0">
@@ -115,7 +122,7 @@
                                         {{ notification.title }}
 
                                         {% if not notification.is_read %}
-                                            <span class="badge bg-primary ms-1">New</span>
+                                            <span class="badge bg-primary ms-1" data-i18n="notifications.new">New</span>
                                         {% endif %}
                                     </h6>
 
@@ -134,20 +141,21 @@
                             <div class="d-flex flex-wrap align-items-center gap-2">
 
                                 {% if notification.notification_type == 'payment_due' %}
-                                    <span class="badge bg-warning text-dark">Payment Due</span>
+                                    <span class="badge bg-warning text-dark" data-i18n="notifications.payment_due">Payment Due</span>
                                 {% elif notification.notification_type == 'overdue' %}
-                                    <span class="badge bg-danger">Overdue</span>
+                                    <span class="badge bg-danger" data-i18n="notifications.overdue">Overdue</span>
                                 {% elif notification.notification_type == 'water_reminder' %}
-                                    <span class="badge bg-info text-dark">Water Reading</span>
+                                    <span class="badge bg-info text-dark" data-i18n="notifications.water_reading">Water Reading</span>
                                 {% elif notification.notification_type == 'electricity_reminder' %}
-                                    <span class="badge bg-warning text-dark">Electricity Reading</span>
+                                    <span class="badge bg-warning text-dark" data-i18n="notifications.electricity_reading">Electricity Reading</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">General</span>
+                                    <span class="badge bg-secondary" data-i18n="notifications.general">General</span>
                                 {% endif %}
 
                                 {% if notification.related_url %}
                                     <a href="{{ notification.related_url }}"
-                                       class="btn btn-sm btn-outline-primary">
+                                       class="btn btn-sm btn-outline-primary"
+                                       data-i18n="notifications.view_details">
                                         View Details
                                     </a>
                                 {% endif %}
@@ -163,14 +171,14 @@
                                         <button type="submit"
                                                 class="btn btn-sm btn-light border">
                                             <i class="bi bi-check2 me-1"></i>
-                                            Mark as read
+                                            <span data-i18n="notifications.mark_as_read">Mark as read</span>
                                         </button>
 
                                     </form>
                                 {% else %}
                                     <span class="text-success small">
                                         <i class="bi bi-check-circle-fill me-1"></i>
-                                        Read
+                                        <span data-i18n="notifications.read">Read</span>
                                     </span>
                                 {% endif %}
 
@@ -194,9 +202,11 @@
                            style="font-size: 3rem;"></i>
                     </div>
 
-                    <h5 class="fw-bold">No notifications yet</h5>
+                    <h5 class="fw-bold" data-i18n="notifications.no_notifications">
+                        No notifications yet
+                    </h5>
 
-                    <p class="text-muted mb-0">
+                    <p class="text-muted mb-0" data-i18n="notifications.all_caught_up">
                         You're all caught up. New notifications will appear here.
                     </p>
 
