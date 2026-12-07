@@ -78,24 +78,30 @@
     </div>
 
 
+
     <!-- FILTERS -->
     <form method="GET" class="room-filter-row">
 
         <!-- SEARCH ROOMS -->
         <div class="filter-search">
-            <label class="form-label">Search Rooms</label>
+            <label class="form-label" data-i18n="rooms.search_rooms">
+                Search Rooms
+            </label>
             <input type="text"
                 name="search"
                 class="form-control"
+                data-i18n-placeholder="rooms.search_placeholder"
                 placeholder="Room number or name..."
                 value="{{ search }}">
         </div>
 
         <!-- FLOOR -->
         <div class="filter-floor">
-            <label class="form-label">Floor</label>
+            <label class="form-label" data-i18n="rooms.floor">
+                Floor
+            </label>
             <select name="floor" class="form-select">
-                <option value="">All Floors</option>
+                <option value="" data-i18n="rooms.all_floors">All Floors</option>
                 {% for floor in floors %}
                     <option value="{{ floor }}"
                         {% if selected_floor|string == floor|string %}selected{% endif %}>
@@ -106,8 +112,10 @@
         </div>
 
         <!-- MINIMUM RENT -->
-        <div class="filter-rent">
-            <label class="form-label">Minimum Rent</label>
+        <div class="filter-min-rent">
+            <label class="form-label" data-i18n="rooms.minimum_rent">
+                Minimum Rent
+            </label>
             <input type="number"
                 name="min_rent"
                 class="form-control"
@@ -117,8 +125,10 @@
         </div>
 
         <!-- MAXIMUM RENT -->
-        <div class="filter-rent">
-            <label class="form-label">Maximum Rent</label>
+        <div class="filter-max-rent">
+            <label class="form-label" data-i18n="rooms.maximum_rent">
+                Maximum Rent
+            </label>
             <input type="number"
                 name="max_rent"
                 class="form-control"
@@ -129,33 +139,36 @@
 
         <!-- ROOM STATUS -->
         <div class="filter-status">
-            <label class="form-label">Room Status</label>
+            <label class="form-label" data-i18n="rooms.room_status">
+                Room Status
+            </label>
             <select name="status" class="form-select">
-                <option value="">All Statuses</option>
-                <option value="Available" {% if selected_status == 'Available' %}selected{% endif %}>Available</option>
-                <option value="Occupied" {% if selected_status == 'Occupied' %}selected{% endif %}>Occupied</option>
-                <option value="Maintenance" {% if selected_status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                <option value="" data-i18n="rooms.all_statuses">All Statuses</option>
+                <option value="Available"
+                    {% if selected_status == 'Available' %}selected{% endif %}
+                    data-i18n="rooms.available">Available</option>
+                <option value="Occupied"
+                    {% if selected_status == 'Occupied' %}selected{% endif %}
+                    data-i18n="rooms.occupied">Occupied</option>
+                <option value="Maintenance"
+                    {% if selected_status == 'Maintenance' %}selected{% endif %}
+                    data-i18n="rooms.maintenance">Maintenance</option>
             </select>
         </div>
 
-        <!-- SEARCH BUTTON -->
-        <div class="filter-button">
+        <!-- BUTTONS -->
+        <div class="filter-actions">
             <button type="submit" class="btn btn-primary">
                 <i class="bi bi-search"></i>
-                Search
+                <span data-i18n="rooms.search_button">Search</span>
             </button>
-        </div>
 
-        <!-- CLEAR BUTTON -->
-        <div class="filter-button">
             <a href="{{ url_for('rooms.list_rooms') }}"
             class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-counterclockwise"></i>
-                Clear
+                <span data-i18n="rooms.clear">Clear</span>
             </a>
-        </div>
-        <!-- EXPORT EXCEL -->
-        <div class="filter-button">
+
             <a href="{{ url_for(
                 'rooms.export_rooms',
                 search=search,
@@ -166,9 +179,10 @@
             ) }}"
             class="btn btn-success">
                 <i class="bi bi-file-earmark-excel"></i>
-                Export
+                <span data-i18n="rooms.export">Export</span>
             </a>
         </div>
+
     </form>
 
 

@@ -7,8 +7,9 @@
     <!-- PAGE HEADER -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
-            <h4 class="mb-1 fw-bold">Add Booking</h4>
-            <p class="text-muted small mb-0">
+            <h4 class="mb-1 fw-bold" data-i18n="booking_add.title">Add Booking</h4>
+            <p class="text-muted small mb-0"
+               data-i18n="booking_add.subtitle">
                 Enter room and tenant information.
             </p>
         </div>
@@ -16,7 +17,7 @@
         <a href="{{ url_for('rooms.list_rooms') }}"
            class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-arrow-left me-1"></i>
-            Back to Room Management
+            <span data-i18n="booking_add.back_to_rooms">Back to Room Management</span>
         </a>
     </div>
 
@@ -38,14 +39,14 @@
                     <div class="col-12">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-door-open me-2"></i>
-                            Room Information
+                            <span data-i18n="booking_add.room_information">Room Information</span>
                         </h6>
                     </div>
 
                     <!-- ROOM NUMBER -->
                     <div class="col-md-6">
                         <label for="room_id" class="form-label fw-semibold">
-                            Room Number
+                            <span data-i18n="booking_add.room_number">Room Number</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -54,7 +55,10 @@
                                 name="room_id"
                                 required>
 
-                            <option value="">Select a room...</option>
+                            <option value=""
+                                    data-i18n="booking_add.select_room">
+                                Select a room...
+                            </option>
 
                             {% if selected_room %}
                                 <option value="{{ selected_room.room_id }}"
@@ -62,25 +66,19 @@
                                         data-floor="{{ selected_room.floor }}"
                                         selected>
                                     {{ selected_room.room_number }}
-                                    - ${{ "{:,.2f}".format(selected_room.monthly_rent) }}/month
+                                    - ${{ "{:,.2f}".format(selected_room.monthly_rent) }}
                                 </option>
                             {% endif %}
 
                             {% for room in rooms or [] %}
-
                                 {% if not selected_room or room.room_id != selected_room.room_id %}
-
                                 <option value="{{ room.room_id }}"
                                         data-rent="{{ room.monthly_rent }}"
                                         data-floor="{{ room.floor }}">
-
                                     {{ room.room_number }}
-                                    - ${{ "{:,.2f}".format(room.monthly_rent) }}/month
-
+                                    - ${{ "{:,.2f}".format(room.monthly_rent) }}
                                 </option>
-
                                 {% endif %}
-
                             {% endfor %}
 
                         </select>
@@ -89,7 +87,8 @@
                     <!-- MONTHLY RENT -->
                     <div class="col-md-6">
                         <label for="monthly_rent_preview"
-                               class="form-label fw-semibold">
+                               class="form-label fw-semibold"
+                               data-i18n="booking_add.monthly_rent">
                             Monthly Rent
                         </label>
 
@@ -97,6 +96,7 @@
                                class="form-control"
                                id="monthly_rent_preview"
                                value="{% if selected_room %}${{ '{:,.2f}'.format(selected_room.monthly_rent) }}{% endif %}"
+                               data-i18n-placeholder="booking_add.select_room_rent"
                                placeholder="Select a room to view the rent"
                                readonly>
                     </div>
@@ -110,7 +110,8 @@
                             <div class="row g-3">
 
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block">
+                                    <small class="text-muted d-block"
+                                           data-i18n="booking_add.room_number">
                                         Room Number
                                     </small>
                                     <strong id="summary_room">
@@ -119,7 +120,8 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block">
+                                    <small class="text-muted d-block"
+                                           data-i18n="booking_add.floor">
                                         Floor
                                     </small>
                                     <strong id="summary_floor">
@@ -128,7 +130,8 @@
                                 </div>
 
                                 <div class="col-md-4">
-                                    <small class="text-muted d-block">
+                                    <small class="text-muted d-block"
+                                           data-i18n="booking_add.monthly_rent">
                                         Monthly Rent
                                     </small>
                                     <strong id="summary_rent">
@@ -147,14 +150,14 @@
                         <hr class="my-2">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-person me-2"></i>
-                            Tenant Information
+                            <span data-i18n="booking_add.tenant_information">Tenant Information</span>
                         </h6>
                     </div>
 
                     <!-- FULL NAME -->
                     <div class="col-md-6">
                         <label for="full_name" class="form-label fw-semibold">
-                            Tenant Full Name
+                            <span data-i18n="booking_add.tenant_full_name">Tenant Full Name</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -163,6 +166,7 @@
                                id="full_name"
                                name="full_name"
                                maxlength="150"
+                               data-i18n-placeholder="booking_add.enter_full_name"
                                placeholder="Enter full name"
                                required>
                     </div>
@@ -170,7 +174,7 @@
                     <!-- GENDER -->
                     <div class="col-md-6">
                         <label for="gender" class="form-label fw-semibold">
-                            Gender
+                            <span data-i18n="booking_add.gender">Gender</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -179,10 +183,13 @@
                                 name="gender"
                                 required>
 
-                            <option value="">Select gender...</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
+                            <option value=""
+                                    data-i18n="booking_add.select_gender">
+                                Select gender...
+                            </option>
+                            <option value="Male" data-i18n="booking_add.male">Male</option>
+                            <option value="Female" data-i18n="booking_add.female">Female</option>
+                            <option value="Other" data-i18n="booking_add.other">Other</option>
 
                         </select>
                     </div>
@@ -190,7 +197,8 @@
                     <!-- ID CARD -->
                     <div class="col-md-6">
                         <label for="id_card_number"
-                               class="form-label fw-semibold">
+                               class="form-label fw-semibold"
+                               data-i18n="booking_add.id_card_number">
                             ID Card Number
                         </label>
 
@@ -199,13 +207,14 @@
                                id="id_card_number"
                                name="id_card_number"
                                maxlength="150"
+                               data-i18n-placeholder="booking_add.id_card_placeholder"
                                placeholder="Enter ID card number (Optional)">
                     </div>
 
                     <!-- PHONE -->
                     <div class="col-md-6">
                         <label for="phone" class="form-label fw-semibold">
-                            Phone Number
+                            <span data-i18n="booking_add.phone_number">Phone Number</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -214,6 +223,7 @@
                                id="phone"
                                name="phone"
                                maxlength="30"
+                               data-i18n-placeholder="booking_add.phone_placeholder"
                                placeholder="e.g. 012 345 678"
                                required>
                     </div>
@@ -223,7 +233,7 @@
                         <hr class="my-2">
                         <h6 class="fw-bold mb-0">
                             <i class="bi bi-calendar-check me-2"></i>
-                            Booking Information
+                            <span data-i18n="booking_add.booking_information">Booking Information</span>
                         </h6>
                     </div>
 
@@ -231,7 +241,7 @@
                     <div class="col-md-6">
                         <label for="move_in_date"
                                class="form-label fw-semibold">
-                            Check-in Date
+                            <span data-i18n="booking_add.check_in_date">Check-in Date</span>
                             <span class="text-danger">*</span>
                         </label>
 
@@ -245,7 +255,8 @@
                     <!-- DEPOSIT -->
                     <div class="col-md-6">
                         <label for="deposit_amount"
-                               class="form-label fw-semibold">
+                               class="form-label fw-semibold"
+                               data-i18n="booking_add.deposit_amount">
                             Deposit Amount
                         </label>
 
@@ -259,13 +270,16 @@
                                    min="0"
                                    step="0.01"
                                    value="0"
+                                   data-i18n-placeholder="booking_add.deposit_placeholder"
                                    placeholder="0.00">
                         </div>
                     </div>
 
                     <!-- NOTES -->
                     <div class="col-12">
-                        <label for="notes" class="form-label fw-semibold">
+                        <label for="notes"
+                               class="form-label fw-semibold"
+                               data-i18n="booking_add.notes">
                             Notes
                         </label>
 
@@ -273,6 +287,7 @@
                                   id="notes"
                                   name="notes"
                                   rows="3"
+                                  data-i18n-placeholder="booking_add.notes_placeholder"
                                   placeholder="Enter additional notes..."></textarea>
                     </div>
 
@@ -283,11 +298,12 @@
 
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-check-lg me-1"></i>
-                        Confirm Booking
+                        <span data-i18n="booking_add.confirm_booking">Confirm Booking</span>
                     </button>
 
                     <a href="{{ url_for('rooms.list_rooms') }}"
-                       class="btn btn-light border">
+                       class="btn btn-light border"
+                       data-i18n="booking_add.cancel">
                         Cancel
                     </a>
 

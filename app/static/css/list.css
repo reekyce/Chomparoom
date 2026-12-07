@@ -107,15 +107,22 @@
 }
 
 
+
 /* =========================================
-   ROOM FILTER - ONE HORIZONTAL ROW
+   ROOM FILTER - RESPONSIVE LAYOUT
 ========================================= */
 
 .room-filter-row {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: flex-end;
-    gap: 10px;
+    display: grid;
+    grid-template-columns:
+        minmax(180px, 1.6fr)
+        minmax(130px, 1fr)
+        minmax(140px, 1fr)
+        minmax(150px, 1.2fr)
+        auto
+        auto;
+    align-items: end;
+    gap: 12px;
     width: 100%;
     margin-bottom: 24px;
 }
@@ -124,24 +131,12 @@
     min-width: 0;
 }
 
-/* Search Rooms */
-.room-filter-row .filter-search {
-    flex: 1.6;
-}
-
-/* Floor */
-.room-filter-row .filter-floor {
-    flex: 1;
-}
-
-/* Minimum and Maximum Rent */
-.room-filter-row .filter-rent {
-    flex: 1;
-}
-
-/* Room Status */
+/* Search, Floor, Rent, and Status */
+.room-filter-row .filter-search,
+.room-filter-row .filter-floor,
+.room-filter-row .filter-rent,
 .room-filter-row .filter-status {
-    flex: 1.2;
+    min-width: 0;
 }
 
 /* Labels */
@@ -150,26 +145,28 @@
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 6px;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.4;
 }
 
 /* Inputs and Selects */
 .room-filter-row .form-control,
 .room-filter-row .form-select {
+    display: block;
     width: 100%;
     min-width: 0;
-    height: 40px;
+    height: 42px;
     font-size: 13px;
     border-radius: 7px;
 }
 
-/* Search and Clear */
+/* Buttons */
 .room-filter-row .filter-button {
-    flex-shrink: 0;
+    min-width: max-content;
 }
 
 .room-filter-row .filter-button .btn {
-    height: 40px;
+    min-height: 42px;
     padding: 0 14px;
     display: inline-flex;
     align-items: center;
@@ -180,13 +177,44 @@
     border-radius: 7px;
 }
 
-/* Smaller screens */
-@media (max-width: 1100px) {
+/* Medium screens */
+@media (max-width: 1200px) {
     .room-filter-row {
-        flex-wrap: wrap;
+        grid-template-columns:
+            minmax(180px, 1.5fr)
+            minmax(130px, 1fr)
+            minmax(140px, 1fr);
+    }
+}
+
+/* Tablets and smaller screens */
+@media (max-width: 768px) {
+    .room-filter-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
-    .room-filter-row > div {
-        flex: 1 1 180px !important;
+    .room-filter-row .filter-search {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .room-filter-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .room-filter-row .filter-search {
+        grid-column: auto;
+    }
+
+    .room-filter-row .filter-button {
+        width: 100%;
+    }
+
+    .room-filter-row .filter-button .btn {
+        width: 100%;
     }
 }
