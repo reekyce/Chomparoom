@@ -17,7 +17,6 @@ github_bp = Blueprint(
 @github_bp.route("/contributions", methods=["GET"])
 def get_contributions():
 
-    # Get GitHub token from .env
     github_token = os.getenv("GITHUB_TOKEN")
 
     if not github_token:
@@ -26,7 +25,6 @@ def get_contributions():
             "message": "GitHub API token is not configured."
         }), 503
 
-    # Get the last 365 days
     end_date = datetime.now(timezone.utc)
     start_date = end_date - timedelta(days=365)
 
@@ -35,6 +33,8 @@ def get_contributions():
     query($username: String!, $from: DateTime!, $to: DateTime!) {
         user(login: $username) {
             contributionsCollection(from: $from, to: $to) {
+                restrictedContributionsCount
+                hasAnyRestrictedContributions
                 contributionCalendar {
                     totalContributions
                     weeks {
@@ -70,18 +70,17 @@ def get_contributions():
                 "variables": variables
             },
             headers=headers,
-            timeout=15
+            timeout=20
         )
 
         response.raise_for_status()
-
         result = response.json()
 
-        # Check GitHub GraphQL errors
         if result.get("errors"):
             return jsonify({
                 "success": False,
-                "message": "GitHub API returned an error."
+                "message": "GitHub GraphQL error.",
+                "details": result["errors"]
             }), 502
 
         user_data = result.get("data", {}).get("user")
@@ -92,20 +91,23 @@ def get_contributions():
                 "message": "GitHub user was not found."
             }), 404
 
-        calendar = (
-            user_data["contributionsCollection"]
-            ["contributionCalendar"]
-        )
+        collection = user_data["contributionsCollection"]
+        calendar = collection["contributionCalendar"]
 
         return jsonify({
             "success": True,
             "username": "reekyce",
             "totalContributions": calendar["totalContributions"],
+            "restrictedContributionsCount":
+                collection["restrictedContributionsCount"],
+            "hasAnyRestrictedContributions":
+                collection["hasAnyRestrictedContributions"],
             "weeks": calendar["weeks"]
         })
 
-    except requests.RequestException:
+    except requests.RequestException as error:
         return jsonify({
             "success": False,
-            "message": "Unable to connect to GitHub."
+            "message": "Unable to connect to GitHub.",
+            "details": str(error)
         }), 502

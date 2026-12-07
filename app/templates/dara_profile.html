@@ -5,6 +5,9 @@
 
 {% block content %}
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/profile.css') }}">
+
 <div class="container-fluid py-4">
 
     <!-- Profile Header -->
@@ -34,7 +37,7 @@
 
                     <p class="text-muted mt-3 mb-0">
                         Student at Norton University |
-                        Aspiring Software Developer
+                         Software Development
                     </p>
 
                     <div class="d-flex flex-wrap gap-3 mt-3 justify-content-center justify-content-md-start">
@@ -194,7 +197,7 @@
                         My Project
                     </h4>
 
-                    <h5 class="fw-bold">Chomparoom</h5>
+                    <h5 class="fw-bold">Champaroom</h5>
 
                     <p class="text-muted mb-2">
                         Room Rental Management System
@@ -229,35 +232,60 @@
                             GitHub Contributions
                         </h4>
 
-                        <a href="https://github.com/reekyce"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="text-decoration-none">
-                            View GitHub
-                            <i class="bi bi-box-arrow-up-right ms-1"></i>
-                        </a>
+                        <div class="d-flex gap-2">
+                            <button type="button"
+                                    class="btn btn-outline-secondary btn-sm"
+                                    id="github-refresh">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Refresh
+                            </button>
+
+                            <a href="https://github.com/reekyce"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-dark btn-sm">
+                                <i class="bi bi-github me-1"></i>
+                                View GitHub
+                            </a>
+                        </div>
                     </div>
 
-                    <h2 class="fw-bold mb-1" id="github-total">
-                        --
-                    </h2>
+                    <h2 class="fw-bold mb-1" id="github-total">--</h2>
 
                     <p class="text-muted mb-3">
                         Contributions in the last year
                     </p>
 
-                    <div id="github-contributions"
-                         class="text-muted small">
+                    <div id="github-loading" class="text-muted small mb-3">
                         Loading GitHub contributions...
                     </div>
 
-                    <div id="github-error"
-                         class="text-danger small mt-2">
+                    <div id="github-contributions"
+                        class="github-graph-container">
                     </div>
+
+                    <div id="github-error"
+                        class="text-danger small mt-2">
+                    </div>
+
+                    <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+                        <small class="text-muted">Less</small>
+                        <span class="github-legend-cell level-0"></span>
+                        <span class="github-legend-cell level-1"></span>
+                        <span class="github-legend-cell level-2"></span>
+                        <span class="github-legend-cell level-3"></span>
+                        <span class="github-legend-cell level-4"></span>
+                        <small class="text-muted">More</small>
+                    </div>
+
+                    <p class="text-muted small mt-3 mb-0">
+                        Contribution data is retrieved from GitHub.
+                    </p>
 
                 </div>
             </div>
         </div>
+
 
         <!-- Contact -->
         <div class="col-12">
@@ -283,7 +311,7 @@
                             <i class="bi bi-telephone-fill text-danger me-2"></i>
                             <strong>Phone:</strong>
                             <span class="text-muted">
-                                Not provided
+                                +855 88 979 101 5
                             </span>
                         </div>
 
@@ -322,46 +350,163 @@
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", async function () {
+
+document.addEventListener("DOMContentLoaded", function () {
     const totalElement = document.getElementById("github-total");
-    const contributionsElement = document.getElementById("github-contributions");
+    const graphElement = document.getElementById("github-contributions");
     const errorElement = document.getElementById("github-error");
+    const loadingElement = document.getElementById("github-loading");
+    const refreshButton = document.getElementById("github-refresh");
 
-    try {
-        const response = await fetch("/github/contributions");
-        const data = await response.json();
+    async function loadGitHubContributions() {
+        loadingElement.textContent = "Loading GitHub contributions...";
+        errorElement.textContent = "";
+        refreshButton.disabled = true;
 
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || "Unable to load contributions.");
+        try {
+            const response = await fetch("/github/contributions", {
+                method: "GET",
+                cache: "no-store"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load GitHub contributions."
+                );
+            }
+
+            totalElement.textContent =
+                Number(data.totalContributions).toLocaleString();
+
+            renderContributionGraph(data.weeks);
+
+            loadingElement.textContent = "";
+
+        } catch (error) {
+            graphElement.replaceChildren();
+            loadingElement.textContent = "";
+            errorElement.textContent = error.message;
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    function renderContributionGraph(weeks) {
+        graphElement.replaceChildren();
+
+        if (!Array.isArray(weeks) || weeks.length === 0) {
+            graphElement.textContent = "No contribution data available.";
+            return;
         }
 
-        totalElement.textContent =
-            Number(data.totalContributions).toLocaleString();
+        const wrapper = document.createElement("div");
+        wrapper.className = "github-graph";
 
-        const days = data.weeks.flatMap(week => week.contributionDays);
+        // Weekday labels
+        const weekdayLabels = document.createElement("div");
+        weekdayLabels.className = "github-weekday-labels";
 
-        const calendar = document.createElement("div");
-        calendar.className = "d-flex flex-wrap gap-1";
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(
+            (day, index) => {
+                const label = document.createElement("span");
+                label.textContent = [0, 2, 4, 6].includes(index) ? day : "";
+                weekdayLabels.appendChild(label);
+            }
+        );
 
-        days.forEach(day => {
-            const cell = document.createElement("div");
+        // Graph area
+        const graphContent = document.createElement("div");
+        graphContent.className = "github-graph-content";
 
-            cell.className = "rounded-1 border";
-            cell.style.width = "13px";
-            cell.style.height = "13px";
-            cell.style.backgroundColor = day.color || "#ebedf0";
-            cell.title = `${day.date}: ${day.contributionCount} contributions`;
+        // Month labels
+        const monthLabels = document.createElement("div");
+        monthLabels.className = "github-month-labels";
 
-            calendar.appendChild(cell);
+        const monthPositions = new Map();
+
+        weeks.forEach((week, weekIndex) => {
+            const firstDay = week.contributionDays?.[0];
+
+            if (!firstDay) return;
+
+            const date = new Date(firstDay.date + "T00:00:00");
+            const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+
+            if (!monthPositions.has(monthKey)) {
+                monthPositions.set(monthKey, {
+                    index: weekIndex,
+                    label: date.toLocaleDateString("en-US", {
+                        month: "short"
+                    })
+                });
+            }
         });
 
-        contributionsElement.replaceChildren(calendar);
+        weeks.forEach((week, weekIndex) => {
+            const marker = monthPositions.get(
+                (() => {
+                    const firstDay = week.contributionDays?.[0];
+                    if (!firstDay) return "";
+                    const date = new Date(firstDay.date + "T00:00:00");
+                    return `${date.getFullYear()}-${date.getMonth()}`;
+                })()
+            );
 
-    } catch (error) {
-        contributionsElement.textContent = "";
-        errorElement.textContent = error.message;
+            if (marker && marker.index === weekIndex) {
+                const label = document.createElement("span");
+                label.className = "github-month-label";
+                label.textContent = marker.label;
+                label.style.gridColumn = String(weekIndex + 1);
+                monthLabels.appendChild(label);
+            }
+        });
+
+        // Contribution columns
+        const weeksContainer = document.createElement("div");
+        weeksContainer.className = "github-weeks";
+
+        weeks.forEach(week => {
+            const weekColumn = document.createElement("div");
+            weekColumn.className = "github-week";
+
+            const days = week.contributionDays || [];
+
+            days.forEach(day => {
+                const cell = document.createElement("div");
+                cell.className = "github-day";
+
+                const count = Number(day.contributionCount) || 0;
+
+                cell.style.backgroundColor =
+                    day.color || "#ebedf0";
+
+                cell.title =
+                    `${count} contributions on ${day.date}`;
+
+                cell.setAttribute("aria-label", cell.title);
+
+                weekColumn.appendChild(cell);
+            });
+
+            weeksContainer.appendChild(weekColumn);
+        });
+
+        graphContent.appendChild(monthLabels);
+        graphContent.appendChild(weeksContainer);
+
+        wrapper.appendChild(weekdayLabels);
+        wrapper.appendChild(graphContent);
+
+        graphElement.appendChild(wrapper);
     }
+
+    refreshButton.addEventListener("click", loadGitHubContributions);
+
+    loadGitHubContributions();
 });
+
 </script>
 
 {% endblock %}

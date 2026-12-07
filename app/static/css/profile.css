@@ -1,0 +1,157 @@
+
+/* ========================================
+   GitHub Contribution Graph
+======================================== */
+
+.github-graph-container {
+    width: 100%;
+    overflow-x: auto;
+    padding: 8px 0 12px;
+}
+
+.github-graph {
+    display: flex;
+    gap: 8px;
+    min-width: max-content;
+}
+
+.github-weekday-labels {
+    display: grid;
+    grid-template-rows: repeat(7, 13px);
+    gap: 3px;
+    padding-top: 21px;
+    flex-shrink: 0;
+}
+
+.github-weekday-labels span {
+    height: 13px;
+    font-size: 10px;
+    line-height: 13px;
+    color: var(--bs-secondary-color);
+}
+
+.github-graph-content {
+    min-width: max-content;
+}
+
+.github-month-labels {
+    display: grid;
+    grid-template-columns: repeat(53, 13px);
+    gap: 3px;
+    height: 18px;
+    margin-bottom: 3px;
+}
+
+.github-month-label {
+    font-size: 10px;
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+
+.github-weeks {
+    display: flex;
+    gap: 3px;
+}
+
+.github-week {
+    display: grid;
+    grid-template-rows: repeat(7, 13px);
+    gap: 3px;
+}
+
+.github-day,
+.github-legend-cell {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    border: 1px solid rgba(27, 31, 35, 0.08);
+    flex-shrink: 0;
+}
+
+.github-day {
+    transition: transform 0.15s ease;
+}
+
+.github-day:hover {
+    outline: 2px solid var(--bs-secondary-color);
+    outline-offset: 1px;
+    transform: scale(1.15);
+}
+
+/* Contribution legend */
+
+.github-legend-cell.level-0 {
+    background-color: #ebedf0;
+}
+
+.github-legend-cell.level-1 {
+    background-color: #9be9a8;
+}
+
+.github-legend-cell.level-2 {
+    background-color: #40c463;
+}
+
+.github-legend-cell.level-3 {
+    background-color: #30a14e;
+}
+
+.github-legend-cell.level-4 {
+    background-color: #216e39;
+}
+
+/* Dark theme */
+
+[data-bs-theme="dark"] .github-day,
+[data-bs-theme="dark"] .github-legend-cell {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .github-legend-cell.level-0 {
+    background-color: #161b22;
+}
+
+/* Scrollbar */
+
+.github-graph-container::-webkit-scrollbar {
+    height: 7px;
+}
+
+.github-graph-container::-webkit-scrollbar-thumb {
+    background-color: var(--bs-secondary-color);
+    border-radius: 10px;
+}
+
+.github-graph-container::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+    .github-graph-container {
+        padding-bottom: 15px;
+    }
+
+    .github-day,
+    .github-legend-cell {
+        width: 11px;
+        height: 11px;
+    }
+
+    .github-weekday-labels {
+        grid-template-rows: repeat(7, 11px);
+        gap: 3px;
+    }
+
+    .github-weekday-labels span {
+        height: 11px;
+        line-height: 11px;
+        font-size: 9px;
+    }
+
+    .github-week {
+        grid-template-rows: repeat(7, 11px);
+        gap: 3px;
+    }
+}
