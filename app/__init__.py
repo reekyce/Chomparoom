@@ -90,6 +90,10 @@ def create_app():
     from app.routes.payment_routes import payment_bp
     from app.routes.notifications_routes import notification_bp
     from app.routes.invoices_routes import invoice_bp
+    from app.routes.settings_routes import settings_bp
+    from app.routes.github_routes import github_bp
+    from app.routes.profile_routes import profile_bp
+
     from app.models.invoice_template import InvoiceTemplate
     from app.models.invoice_snapshot import InvoiceSnapshot
 
@@ -105,7 +109,10 @@ def create_app():
     app.register_blueprint(payment_bp)
     app.register_blueprint(notification_bp)
     app.register_blueprint(invoice_bp)
-
+    app.register_blueprint(settings_bp)
+    app.register_blueprint(github_bp)
+    app.register_blueprint(profile_bp)
+    
     # Homepage
     @app.route("/")
     def home():

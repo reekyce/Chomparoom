@@ -93,7 +93,7 @@
             </a>
 
             <!-- SETTINGS -->
-            <a href="#"
+            <a href="{{ url_for('settings.index') }}"
                class="sidebar-link {% if request.endpoint == 'settings.index' %}active{% endif %}">
                 <i class="bi bi-gear"></i>
                 <span data-i18n="sidebar.settings">System Settings</span>

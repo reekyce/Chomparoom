@@ -1,0 +1,367 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | Chhorn Dara{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Profile Header -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+
+                <img
+                    src="https://github.com/reekyce.png"
+                    alt="Chhorn Dara"
+                    class="rounded-circle border shadow-sm"
+                    width="130"
+                    height="130"
+                >
+
+                <div class="text-center text-md-start">
+                    <h2 class="fw-bold mb-2">CHHORN DARA</h2>
+
+                    <h5 class="text-muted mb-3">
+                        Computer Science Student
+                    </h5>
+
+                    <span class="badge bg-danger px-3 py-2">
+                        <i class="bi bi-star-fill me-1"></i>
+                        Team Leader
+                    </span>
+
+                    <p class="text-muted mt-3 mb-0">
+                        Student at Norton University |
+                        Aspiring Software Developer
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mt-3 justify-content-center justify-content-md-start">
+                        <a href="https://github.com/reekyce"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-dark btn-sm">
+                            <i class="bi bi-github me-1"></i>
+                            GitHub Profile
+                        </a>
+
+                        <a href="https://web.facebook.com/reekyce"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-facebook me-1"></i>
+                            Facebook
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- About Me -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-person-lines-fill me-2 text-danger"></i>
+                        About Me
+                    </h4>
+
+                    <p class="text-muted">
+                        Hello! My name is Chhorn Dara. I am a Computer Science
+                        student at Norton University in Cambodia.
+                    </p>
+
+                    <p class="text-muted">
+                        I am interested in technology, programming, website
+                        development, database management, and software
+                        development. I enjoy learning new skills and building
+                        applications that solve real-world problems.
+                    </p>
+
+                    <p class="text-muted mb-0">
+                        My goal is to become a professional developer and use
+                        technology to create useful solutions that help people
+                        and improve businesses in Cambodia.
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Information -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle me-2 text-danger"></i>
+                        Personal Information
+                    </h4>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Full Name</small>
+                        <div class="fw-semibold">Chhorn Dara</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Date of Birth</small>
+                        <div class="fw-semibold">27 April 2005</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">Nationality</small>
+                        <div class="fw-semibold">Cambodian</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <small class="text-muted">University</small>
+                        <div class="fw-semibold">Norton University</div>
+                    </div>
+
+                    <div>
+                        <small class="text-muted">Project Position</small>
+                        <div class="fw-semibold">Team Leader</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-mortarboard me-2 text-danger"></i>
+                        Education
+                    </h4>
+
+                    <h5 class="fw-bold mb-1">Norton University</h5>
+                    <p class="text-muted mb-3">Cambodia</p>
+
+                    <p class="mb-2">
+                        <strong>Major:</strong> Computer Science
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Status:</strong> University Student
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-code-slash me-2 text-danger"></i>
+                        Interests & Skills
+                    </h4>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-light text-dark p-2">Python</span>
+                        <span class="badge bg-light text-dark p-2">Flask</span>
+                        <span class="badge bg-light text-dark p-2">MySQL</span>
+                        <span class="badge bg-light text-dark p-2">HTML</span>
+                        <span class="badge bg-light text-dark p-2">CSS</span>
+                        <span class="badge bg-light text-dark p-2">JavaScript</span>
+                        <span class="badge bg-light text-dark p-2">Bootstrap</span>
+                        <span class="badge bg-light text-dark p-2">Web Development</span>
+                        <span class="badge bg-light text-dark p-2">Database Management</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Project -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-3">
+                        <i class="bi bi-laptop me-2 text-danger"></i>
+                        My Project
+                    </h4>
+
+                    <h5 class="fw-bold">Chomparoom</h5>
+
+                    <p class="text-muted mb-2">
+                        Room Rental Management System
+                    </p>
+
+                    <p class="text-muted">
+                        A university seminar project developed to help manage
+                        rooms, tenants, bookings, payments, invoices, utilities,
+                        and rental operations through a web-based system.
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>My Role:</strong> Team Leader
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Responsibility:</strong> Project Development
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- GitHub Contributions -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h4 class="fw-bold mb-0">
+                            <i class="bi bi-github me-2"></i>
+                            GitHub Contributions
+                        </h4>
+
+                        <a href="https://github.com/reekyce"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="text-decoration-none">
+                            View GitHub
+                            <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+
+                    <h2 class="fw-bold mb-1" id="github-total">
+                        --
+                    </h2>
+
+                    <p class="text-muted mb-3">
+                        Contributions in the last year
+                    </p>
+
+                    <div id="github-contributions"
+                         class="text-muted small">
+                        Loading GitHub contributions...
+                    </div>
+
+                    <div id="github-error"
+                         class="text-danger small mt-2">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+
+                    <h4 class="fw-bold mb-4">
+                        <i class="bi bi-share me-2 text-danger"></i>
+                        Contact & Social Media
+                    </h4>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <i class="bi bi-envelope-fill text-danger me-2"></i>
+                            <strong>Email:</strong>
+                            <span class="text-muted">
+                                Chhornsovandara.17@gmail.com
+                            </span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <i class="bi bi-telephone-fill text-danger me-2"></i>
+                            <strong>Phone:</strong>
+                            <span class="text-muted">
+                                Not provided
+                            </span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <i class="bi bi-github me-2"></i>
+                            <strong>GitHub:</strong>
+                            <a href="https://github.com/reekyce"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                github.com/reekyce
+                            </a>
+                        </div>
+
+                        <div class="col-md-6">
+                            <i class="bi bi-facebook text-primary me-2"></i>
+                            <strong>Facebook:</strong>
+                            <a href="https://web.facebook.com/reekyce"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                facebook.com/reekyce
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center text-muted mt-4">
+        <small>© 2026 Chhorn Dara | Personal Profile</small>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const totalElement = document.getElementById("github-total");
+    const contributionsElement = document.getElementById("github-contributions");
+    const errorElement = document.getElementById("github-error");
+
+    try {
+        const response = await fetch("/github/contributions");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to load contributions.");
+        }
+
+        totalElement.textContent =
+            Number(data.totalContributions).toLocaleString();
+
+        const days = data.weeks.flatMap(week => week.contributionDays);
+
+        const calendar = document.createElement("div");
+        calendar.className = "d-flex flex-wrap gap-1";
+
+        days.forEach(day => {
+            const cell = document.createElement("div");
+
+            cell.className = "rounded-1 border";
+            cell.style.width = "13px";
+            cell.style.height = "13px";
+            cell.style.backgroundColor = day.color || "#ebedf0";
+            cell.title = `${day.date}: ${day.contributionCount} contributions`;
+
+            calendar.appendChild(cell);
+        });
+
+        contributionsElement.replaceChildren(calendar);
+
+    } catch (error) {
+        contributionsElement.textContent = "";
+        errorElement.textContent = error.message;
+    }
+});
+</script>
+
+{% endblock %}

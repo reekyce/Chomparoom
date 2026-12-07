@@ -1,0 +1,100 @@
+
+{% extends "base.html" %}
+
+{% block title %}System Settings{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/settings.css') }}">
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">System Settings</h2>
+        <p class="text-muted mb-0">
+            Manage your Room Rental Management System configuration.
+        </p>
+    </div>
+
+    <!-- SETTINGS CARDS -->
+    <div class="row g-4">
+
+        <!-- DATE & TIME SETTINGS -->
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.date_time') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-calendar2-week"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">Date &amp; Time Settings</h5>
+                        <p class="text-muted mb-0">
+                            Configure the system timezone, date format,
+                            time format, and calendar preferences.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+
+        <!-- BACKUP & RESTORE -->
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.backup') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-database-check"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">Backup &amp; Restore</h5>
+                        <p class="text-muted mb-0">
+                            Create database backups and restore your
+                            system data when needed.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+
+        <!-- ABOUT SYSTEM -->
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.about') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2">About System</h5>
+                        <p class="text-muted mb-0">
+                            View system information, version details,
+                            technologies, and developer information.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

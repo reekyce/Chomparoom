@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}Backup & Restore{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/settings.css') }}">
+
+<div class="container-fluid py-4">
+
+    <div class="settings-page-header">
+        <div>
+            <h2 class="fw-bold mb-1">Backup & Restore</h2>
+            <p class="text-muted mb-0">
+                Protect your database and manage system backups.
+            </p>
+        </div>
+
+        <a href="{{ url_for('settings.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <!-- BACKUP INFORMATION -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="backup-info-card">
+                <div class="backup-info-icon">
+                    <i class="bi bi-database"></i>
+                </div>
+                <div>
+                    <small class="text-muted">Database</small>
+                    <h5 class="fw-bold mb-0">room_rental</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="backup-info-card">
+                <div class="backup-info-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <small class="text-muted">Backup Status</small>
+                    <h5 class="fw-bold mb-0">Not Available</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="backup-info-card">
+                <div class="backup-info-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <small class="text-muted">Last Backup</small>
+                    <h5 class="fw-bold mb-0">No Backup Yet</h5>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CREATE BACKUP -->
+    <div class="settings-form-card mb-4">
+
+        <div class="settings-section-heading">
+            <i class="bi bi-cloud-arrow-down me-2"></i>
+            Create Database Backup
+        </div>
+
+        <p class="text-muted">
+            Create a backup of your Room Rental Management System database.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('settings.backup') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    name="action"
+                    value="create_backup"
+                    class="btn btn-primary settings-save-btn">
+
+                <i class="bi bi-download me-2"></i>
+                Create Backup Now
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- RESTORE DATABASE -->
+    <div class="settings-form-card mb-4">
+
+        <div class="settings-section-heading">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Restore Database
+        </div>
+
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Restoring a backup can replace your current database data.
+            Always create a safety backup before restoring.
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('settings.backup') }}"
+              enctype="multipart/form-data">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label class="form-label fw-semibold">
+                Select Backup File
+            </label>
+
+            <input type="file"
+                   name="backup_file"
+                   class="form-control mb-3"
+                   accept=".sql"
+                   required>
+
+            <button type="submit"
+                    name="action"
+                    value="restore_backup"
+                    class="btn btn-outline-danger">
+
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                Restore Database
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- BACKUP HISTORY -->
+    <div class="settings-form-card">
+
+        <div class="settings-section-heading">
+            <i class="bi bi-clock-history me-2"></i>
+            Backup History
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Backup File</th>
+                        <th>Date Created</th>
+                        <th>File Size</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No backup records available.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
