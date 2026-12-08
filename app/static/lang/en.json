@@ -606,7 +606,32 @@
         "system_analysis": "System Analysis",
         "documentation": "Documentation",
         "footer": "Champaroom © 2026. All Rights Reserved."
+    },
+
+    "backup_restore": {
+        "title": "Backup & Restore",
+        "description": "Protect your database and manage system backups.",
+        "back": "Back",
+        "database": "Database",
+        "backup_status": "Backup Status",
+        "not_available": "Not Available",
+        "last_backup": "Last Backup",
+        "no_backup_yet": "No Backup Yet",
+        "create_database_backup": "Create Database Backup",
+        "create_backup_description": "Create a backup of your Room Rental Management System database.",
+        "create_backup_now": "Create Backup Now",
+        "restore_database": "Restore Database",
+        "restore_warning": "Restoring a backup can replace your current database data. Always create a safety backup before restoring.",
+        "select_backup_file": "Select Backup File",
+        "backup_history": "Backup History",
+        "backup_file": "Backup File",
+        "date_created": "Date Created",
+        "file_size": "File Size",
+        "status": "Status",
+        "actions": "Actions",
+        "no_backup_records": "No backup records available."
     }
+
 
 
 }

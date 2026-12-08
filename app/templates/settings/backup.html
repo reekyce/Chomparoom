@@ -12,15 +12,16 @@
 
     <div class="settings-page-header">
         <div>
-            <h2 class="fw-bold mb-1">Backup & Restore</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="backup_restore.title">Backup & Restore</h2>
+            <p class="text-muted mb-0" data-i18n="backup_restore.description">
                 Protect your database and manage system backups.
             </p>
         </div>
 
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i>
+            <span data-i18n="backup_restore.back">Back</span>
         </a>
     </div>
 
@@ -33,7 +34,7 @@
                     <i class="bi bi-database"></i>
                 </div>
                 <div>
-                    <small class="text-muted">Database</small>
+                    <small class="text-muted" data-i18n="backup_restore.database">Database</small>
                     <h5 class="fw-bold mb-0">room_rental</h5>
                 </div>
             </div>
@@ -45,8 +46,8 @@
                     <i class="bi bi-shield-check"></i>
                 </div>
                 <div>
-                    <small class="text-muted">Backup Status</small>
-                    <h5 class="fw-bold mb-0">Not Available</h5>
+                    <small class="text-muted" data-i18n="backup_restore.backup_status">Backup Status</small>
+                    <h5 class="fw-bold mb-0" data-i18n="backup_restore.not_available">Not Available</h5>
                 </div>
             </div>
         </div>
@@ -57,8 +58,8 @@
                     <i class="bi bi-clock-history"></i>
                 </div>
                 <div>
-                    <small class="text-muted">Last Backup</small>
-                    <h5 class="fw-bold mb-0">No Backup Yet</h5>
+                    <small class="text-muted" data-i18n="backup_restore.last_backup">Last Backup</small>
+                    <h5 class="fw-bold mb-0" data-i18n="backup_restore.no_backup_yet">No Backup Yet</h5>
                 </div>
             </div>
         </div>
@@ -70,10 +71,10 @@
 
         <div class="settings-section-heading">
             <i class="bi bi-cloud-arrow-down me-2"></i>
-            Create Database Backup
+            <span data-i18n="backup_restore.create_database_backup">Create Database Backup</span>
         </div>
 
-        <p class="text-muted">
+        <p class="text-muted" data-i18n="backup_restore.create_backup_description">
             Create a backup of your Room Rental Management System database.
         </p>
 
@@ -90,7 +91,7 @@
                     class="btn btn-primary settings-save-btn">
 
                 <i class="bi bi-download me-2"></i>
-                Create Backup Now
+                <span data-i18n="backup_restore.create_backup_now">Create Backup Now</span>
 
             </button>
 
@@ -103,13 +104,15 @@
 
         <div class="settings-section-heading">
             <i class="bi bi-arrow-counterclockwise me-2"></i>
-            Restore Database
+            <span data-i18n="backup_restore.restore_database">Restore Database</span>
         </div>
 
         <div class="alert alert-warning">
             <i class="bi bi-exclamation-triangle me-2"></i>
-            Restoring a backup can replace your current database data.
-            Always create a safety backup before restoring.
+            <span data-i18n="backup_restore.restore_warning">
+                Restoring a backup can replace your current database data.
+                Always create a safety backup before restoring.
+            </span>
         </div>
 
         <form method="POST"
@@ -120,11 +123,14 @@
                    name="csrf_token"
                    value="{{ csrf_token() }}">
 
-            <label class="form-label fw-semibold">
+            <label class="form-label fw-semibold"
+                   for="backup_file"
+                   data-i18n="backup_restore.select_backup_file">
                 Select Backup File
             </label>
 
             <input type="file"
+                   id="backup_file"
                    name="backup_file"
                    class="form-control mb-3"
                    accept=".sql"
@@ -136,7 +142,7 @@
                     class="btn btn-outline-danger">
 
                 <i class="bi bi-arrow-counterclockwise me-2"></i>
-                Restore Database
+                <span data-i18n="backup_restore.restore_database">Restore Database</span>
 
             </button>
 
@@ -149,7 +155,7 @@
 
         <div class="settings-section-heading">
             <i class="bi bi-clock-history me-2"></i>
-            Backup History
+            <span data-i18n="backup_restore.backup_history">Backup History</span>
         </div>
 
         <div class="table-responsive">
@@ -157,17 +163,19 @@
 
                 <thead>
                     <tr>
-                        <th>Backup File</th>
-                        <th>Date Created</th>
-                        <th>File Size</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
+                        <th data-i18n="backup_restore.backup_file">Backup File</th>
+                        <th data-i18n="backup_restore.date_created">Date Created</th>
+                        <th data-i18n="backup_restore.file_size">File Size</th>
+                        <th data-i18n="backup_restore.status">Status</th>
+                        <th class="text-end" data-i18n="backup_restore.actions">Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">
+                        <td colspan="5"
+                            class="text-center text-muted py-4"
+                            data-i18n="backup_restore.no_backup_records">
                             No backup records available.
                         </td>
                     </tr>
