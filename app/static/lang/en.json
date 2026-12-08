@@ -548,6 +548,17 @@
         "room_utility_details": "Room Utility Details",
         "room_number": "Room Number",
         "report_note": "Note: Charges are taken from issued invoice records. They are not recalculated using current utility rates. Paid and unpaid issued invoices are included."
+    },
+
+    "system_settings": {
+        "title": "System Settings",
+        "description": "Manage your Room Rental Management System configuration.",
+        "date_time_title": "Date & Time Settings",
+        "date_time_description": "Configure the system timezone, date format, time format, and calendar preferences.",
+        "backup_title": "Backup & Restore",
+        "backup_description": "Create database backups and restore your system data when needed.",
+        "about_title": "About System",
+        "about_description": "View system information, version details, technologies, and developer information."
     }
 
 }
