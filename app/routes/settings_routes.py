@@ -1,8 +1,10 @@
+import json
 import os
 import shutil
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from flask import (
     Blueprint,
@@ -31,6 +33,59 @@ settings_bp = Blueprint(
 def admin_required():
     if not current_user.is_admin():
         abort(403)
+
+def get_system_settings():
+    settings_file = Path(current_app.instance_path) / "system_settings.json"
+
+    defaults = {
+        "timezone": "Asia/Phnom_Penh",
+        "date_format": "DD/MM/YYYY",
+        "time_format": "24",
+        "first_day_of_week": "monday",
+    }
+
+    if not settings_file.exists():
+        return defaults
+
+    try:
+        with open(settings_file, "r", encoding="utf-8") as file:
+            saved_settings = json.load(file)
+
+        if not isinstance(saved_settings, dict):
+            return defaults
+
+        return {**defaults, **saved_settings}
+
+    except (OSError, json.JSONDecodeError):
+        current_app.logger.exception("Could not read system settings.")
+        return defaults
+
+
+def get_datetime_preview(settings):
+    timezone = ZoneInfo(settings["timezone"])
+    now = datetime.now(timezone)
+
+    date_formats = {
+        "DD/MM/YYYY": "%d/%m/%Y",
+        "MM/DD/YYYY": "%m/%d/%Y",
+        "YYYY-MM-DD": "%Y-%m-%d",
+    }
+
+    date_format = date_formats.get(
+        settings["date_format"],
+        "%d/%m/%Y"
+    )
+
+    if settings["time_format"] == "12":
+        time_format = "%I:%M:%S %p"
+    else:
+        time_format = "%H:%M:%S"
+
+    return {
+        "date": now.strftime(date_format),
+        "time": now.strftime(time_format),
+        "timezone": settings["timezone"],
+    }
 
 
 def get_database_config():
@@ -160,11 +215,122 @@ def index():
 
 
 # Date & Time Settings
-@settings_bp.route("/date-time")
+@settings_bp.route("/date-time", methods=["GET", "POST"])
 @login_required
 def date_time():
     admin_required()
-    return render_template("settings/date_time.html")
+
+    settings = get_system_settings()
+
+    if request.method == "POST":
+
+        # Keep existing values when a field is not submitted.
+        timezone_name = request.form.get(
+            "timezone", settings["timezone"]
+        ).strip()
+
+        date_format = request.form.get(
+            "date_format", settings["date_format"]
+        ).strip()
+
+        time_format = request.form.get(
+            "time_format", settings["time_format"]
+        ).strip()
+
+        first_day = request.form.get(
+            "first_day_of_week", settings["first_day_of_week"]
+        ).strip()
+
+        # Build updated settings while preserving unchanged values.
+        new_settings = {
+            "timezone": timezone_name,
+            "date_format": date_format,
+            "time_format": time_format,
+            "first_day_of_week": first_day,
+        }
+
+        allowed_date_formats = [
+            "DD/MM/YYYY",
+            "MM/DD/YYYY",
+            "YYYY-MM-DD",
+        ]
+
+        allowed_time_formats = ["12", "24"]
+
+        allowed_first_days = ["monday", "sunday"]
+
+        temporary_file = None
+
+        try:
+            # Validate timezone.
+            ZoneInfo(timezone_name)
+
+            # Validate date format.
+            if date_format not in allowed_date_formats:
+                raise ValueError("Invalid date format.")
+
+            # Validate time format.
+            if time_format not in allowed_time_formats:
+                raise ValueError("Invalid time format.")
+
+            # Validate first day of week.
+            if first_day not in allowed_first_days:
+                raise ValueError("Invalid first day of week.")
+
+            # Save settings.
+            settings_file = (
+                Path(current_app.instance_path)
+                / "system_settings.json"
+            )
+
+            temporary_file = settings_file.with_suffix(".tmp")
+
+            with open(
+                temporary_file,
+                "w",
+                encoding="utf-8"
+            ) as file:
+                json.dump(
+                    new_settings,
+                    file,
+                    indent=4
+                )
+
+            # Replace the original file after closing the temporary file.
+            temporary_file.replace(settings_file)
+
+            flash(
+                "Date & Time settings saved successfully.",
+                "success"
+            )
+
+            return redirect(url_for("settings.date_time"))
+
+        except (ZoneInfoNotFoundError, ValueError) as error:
+            flash(str(error), "danger")
+
+        except OSError:
+            current_app.logger.exception(
+                "Could not save system settings."
+            )
+
+            flash(
+                "Could not save Date & Time settings. Please try again.",
+                "danger"
+            )
+
+        finally:
+            # Clean up temporary file if saving fails.
+            if temporary_file and temporary_file.exists():
+                temporary_file.unlink()
+
+        settings = get_system_settings()
+
+    return render_template(
+        "settings/date_time.html",
+        settings=settings,
+        preview=get_datetime_preview(settings)
+    )
 
 
 # Backup & Restore

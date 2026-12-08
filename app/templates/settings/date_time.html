@@ -6,7 +6,7 @@
 {% block content %}
 
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/settings.css') }}">
+    href="{{ url_for('static', filename='css/settings.css') }}">
 
 <div class="container-fluid py-4">
 
@@ -39,24 +39,36 @@
 
             <div class="row g-4">
 
+                <!-- Timezone -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold">
                         System Timezone
                     </label>
 
-                    <select name="timezone" class="form-select">
-                        <option value="Asia/Phnom_Penh" selected>
+                    <select name="timezone"
+                            id="timezone"
+                            class="form-select">
+
+                        <option value="Asia/Phnom_Penh"
+                            {% if settings.timezone == 'Asia/Phnom_Penh' %}selected{% endif %}>
                             Asia/Phnom Penh (UTC+07:00)
                         </option>
-                        <option value="Asia/Bangkok">
+
+                        <option value="Asia/Bangkok"
+                            {% if settings.timezone == 'Asia/Bangkok' %}selected{% endif %}>
                             Asia/Bangkok (UTC+07:00)
                         </option>
-                        <option value="Asia/Singapore">
+
+                        <option value="Asia/Singapore"
+                            {% if settings.timezone == 'Asia/Singapore' %}selected{% endif %}>
                             Asia/Singapore (UTC+08:00)
                         </option>
-                        <option value="UTC">
+
+                        <option value="UTC"
+                            {% if settings.timezone == 'UTC' %}selected{% endif %}>
                             UTC (UTC+00:00)
                         </option>
+
                     </select>
 
                     <small class="text-muted">
@@ -64,47 +76,77 @@
                     </small>
                 </div>
 
+                <!-- Date Format -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold">
                         Date Format
                     </label>
 
-                    <select name="date_format" class="form-select">
-                        <option value="DD/MM/YYYY" selected>
-                            DD/MM/YYYY (07/12/2026)
+                    <select name="date_format"
+                            id="date_format"
+                            class="form-select">
+
+                        <option value="DD/MM/YYYY"
+                            {% if settings.date_format == 'DD/MM/YYYY' %}selected{% endif %}>
+                            DD/MM/YYYY
                         </option>
-                        <option value="MM/DD/YYYY">
-                            MM/DD/YYYY (12/07/2026)
+
+                        <option value="MM/DD/YYYY"
+                            {% if settings.date_format == 'MM/DD/YYYY' %}selected{% endif %}>
+                            MM/DD/YYYY
                         </option>
-                        <option value="YYYY-MM-DD">
-                            YYYY-MM-DD (2026-12-07)
+
+                        <option value="YYYY-MM-DD"
+                            {% if settings.date_format == 'YYYY-MM-DD' %}selected{% endif %}>
+                            YYYY-MM-DD
                         </option>
+
                     </select>
                 </div>
 
+                <!-- Time Format -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold">
                         Time Format
                     </label>
 
-                    <select name="time_format" class="form-select">
-                        <option value="24" selected>
-                            24-hour (14:30)
+                    <select name="time_format"
+                            id="time_format"
+                            class="form-select">
+
+                        <option value="12"
+                            {% if settings.time_format == "12" %}selected{% endif %}>
+                            12-hour
                         </option>
-                        <option value="12">
-                            12-hour (02:30 PM)
+
+                        <option value="24"
+                            {% if settings.time_format == "24" %}selected{% endif %}>
+                            24-hour
                         </option>
+
                     </select>
                 </div>
 
+                <!-- First Day of Week -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-semibold">
                         First Day of Week
                     </label>
 
-                    <select name="first_day_of_week" class="form-select">
-                        <option value="monday" selected>Monday</option>
-                        <option value="sunday">Sunday</option>
+                    <select name="first_day_of_week"
+                            id="first_day_of_week"
+                            class="form-select">
+
+                        <option value="monday"
+                            {% if settings.first_day_of_week == 'monday' %}selected{% endif %}>
+                            Monday
+                        </option>
+
+                        <option value="sunday"
+                            {% if settings.first_day_of_week == 'sunday' %}selected{% endif %}>
+                            Sunday
+                        </option>
+
                     </select>
                 </div>
 
@@ -112,37 +154,55 @@
 
             <hr class="my-4">
 
+            <!-- Live Preview -->
             <div class="settings-section-heading">
                 <i class="bi bi-eye me-2"></i>
                 Date & Time Preview
             </div>
 
             <div class="settings-preview">
+
                 <div>
-                    <small class="text-muted">Example Date</small>
-                    <h5 class="fw-bold mb-0">07/12/2026</h5>
+                    <small class="text-muted">Current Date</small>
+                    <h5 class="fw-bold mb-0" id="preview-date">
+                        {{ preview.date }}
+                    </h5>
                 </div>
 
                 <div>
-                    <small class="text-muted">Example Time</small>
-                    <h5 class="fw-bold mb-0">20:30</h5>
+                    <small class="text-muted">Current Time</small>
+                    <h5 class="fw-bold mb-0" id="preview-time">
+                        {{ preview.time }}
+                    </h5>
                 </div>
 
                 <div>
                     <small class="text-muted">Timezone</small>
-                    <h5 class="fw-bold mb-0">Asia/Phnom Penh</h5>
+                    <h5 class="fw-bold mb-0" id="preview-timezone">
+                        {{ preview.timezone }}
+                    </h5>
                 </div>
+
             </div>
 
+            <small class="text-muted d-block mt-2">
+                Preview updates automatically when you change the settings.
+                Changes are applied to the system after saving.
+            </small>
+
             <div class="settings-form-actions">
-                <button type="reset" class="btn btn-light border">
+
+                <button type="reset"
+                        class="btn btn-light border">
                     Reset
                 </button>
 
-                <button type="submit" class="btn btn-primary settings-save-btn">
+                <button type="submit"
+                        class="btn btn-primary settings-save-btn">
                     <i class="bi bi-check-lg me-1"></i>
                     Save Settings
                 </button>
+
             </div>
 
         </form>
@@ -150,5 +210,102 @@
     </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const timezoneSelect = document.getElementById("timezone");
+    const dateFormatSelect = document.getElementById("date_format");
+    const timeFormatSelect = document.getElementById("time_format");
+
+    const previewDate = document.getElementById("preview-date");
+    const previewTime = document.getElementById("preview-time");
+    const previewTimezone = document.getElementById("preview-timezone");
+
+    let previewTimer = null;
+
+    function updatePreview() {
+
+        const timezone = timezoneSelect.value;
+        const dateFormat = dateFormatSelect.value;
+        const timeFormat = timeFormatSelect.value;
+
+        try {
+
+            const now = new Date();
+
+            const dateParts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: timezone,
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            }).formatToParts(now);
+
+            const parts = {};
+
+            dateParts.forEach(part => {
+                parts[part.type] = part.value;
+            });
+
+            let formattedDate;
+
+            if (dateFormat === "DD/MM/YYYY") {
+                formattedDate =
+                    `${parts.day}/${parts.month}/${parts.year}`;
+            } else if (dateFormat === "MM/DD/YYYY") {
+                formattedDate =
+                    `${parts.month}/${parts.day}/${parts.year}`;
+            } else {
+                formattedDate =
+                    `${parts.year}-${parts.month}-${parts.day}`;
+            }
+
+            const formattedTime = new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    timeZone: timezone,
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: timeFormat === "12"
+                }
+            ).format(now);
+
+            previewDate.textContent = formattedDate;
+            previewTime.textContent = formattedTime;
+            previewTimezone.textContent = timezone;
+
+        } catch (error) {
+
+            previewDate.textContent = "Invalid timezone";
+            previewTime.textContent = "--:--";
+            previewTimezone.textContent = timezone;
+
+            console.error("Date & Time preview error:", error);
+        }
+    }
+
+    function startPreviewClock() {
+        updatePreview();
+
+        if (previewTimer) {
+            clearInterval(previewTimer);
+        }
+
+        previewTimer = setInterval(updatePreview, 1000);
+    }
+
+    timezoneSelect.addEventListener("change", startPreviewClock);
+    dateFormatSelect.addEventListener("change", updatePreview);
+    timeFormatSelect.addEventListener("change", updatePreview);
+
+    document.querySelector("form").addEventListener("reset", function () {
+        setTimeout(startPreviewClock, 0);
+    });
+
+    startPreviewClock();
+
+});
+</script>
 
 {% endblock %}
