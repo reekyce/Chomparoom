@@ -13,18 +13,18 @@
     <!-- PAGE HEADER -->
     <div class="settings-page-header">
         <div>
-            <h2 class="fw-bold mb-1">About System</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="about_system.title">About System</h2>
+            <p class="text-muted mb-0" data-i18n="about_system.description">
                 Learn about our project, system features, and development team.
             </p>
         </div>
 
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i>
+            <span data-i18n="about_system.back">Back</span>
         </a>
     </div>
-
 
     <!-- PROJECT PROFILE -->
     <div class="about-system-card text-center mb-4">
@@ -35,7 +35,7 @@
 
         <h2 class="fw-bold mb-2">Champaroom</h2>
 
-        <p class="text-muted mb-3">
+        <p class="text-muted mb-3" data-i18n="about_system.system_name">
             Room Rental Management System
         </p>
 
@@ -43,7 +43,8 @@
             Version 1.0.0
         </span>
 
-        <div class="about-project-description mx-auto mt-4">
+        <div class="about-project-description mx-auto mt-4"
+             data-i18n="about_system.project_description">
             Champaroom is a web-based Room Rental Management System
             designed to help rental property owners manage rooms,
             tenants, bookings, payments, invoices, and utility expenses
@@ -52,44 +53,43 @@
 
     </div>
 
-
     <!-- PROJECT OVERVIEW -->
     <div class="settings-form-card mb-4">
 
         <div class="settings-section-heading">
             <i class="bi bi-journal-text me-2"></i>
-            Project Overview
+            <span data-i18n="about_system.project_overview">Project Overview</span>
         </div>
 
         <div class="about-info-list">
 
             <div class="about-info-row">
-                <span>Project Name</span>
+                <span data-i18n="about_system.project_name">Project Name</span>
                 <strong>Room Rental Management System</strong>
             </div>
 
             <div class="about-info-row">
-                <span>System Name</span>
+                <span data-i18n="about_system.system_name_label">System Name</span>
                 <strong>Champaroom</strong>
             </div>
 
             <div class="about-info-row">
-                <span>Project Type</span>
-                <strong>University Seminar Project</strong>
+                <span data-i18n="about_system.project_type">Project Type</span>
+                <strong data-i18n="about_system.university_seminar_project">University Seminar Project</strong>
             </div>
 
             <div class="about-info-row">
-                <span>University</span>
+                <span data-i18n="about_system.university">University</span>
                 <strong>Norton University</strong>
             </div>
 
             <div class="about-info-row">
-                <span>Development Status</span>
-                <strong>Under Development</strong>
+                <span data-i18n="about_system.development_status">Development Status</span>
+                <strong data-i18n="about_system.under_development">Under Development</strong>
             </div>
 
             <div class="about-info-row">
-                <span>Release date</span>
+                <span data-i18n="about_system.release_date">Release date</span>
                 <strong>29 November 2026</strong>
             </div>
 
@@ -97,16 +97,16 @@
 
     </div>
 
-
     <!-- PROJECT PURPOSE -->
     <div class="settings-form-card mb-4">
 
         <div class="settings-section-heading">
             <i class="bi bi-bullseye me-2"></i>
-            Project Purpose
+            <span data-i18n="about_system.project_purpose">Project Purpose</span>
         </div>
 
-        <p class="text-muted about-content-text">
+        <p class="text-muted about-content-text"
+           data-i18n="about_system.purpose_description">
             The purpose of this project is to develop a digital system
             that simplifies room rental operations and reduces manual
             work. It helps property owners organize rental information,
@@ -118,94 +118,100 @@
 
             <div class="about-objective-item">
                 <i class="bi bi-speedometer2"></i>
-                <h6>Improve Efficiency</h6>
-                <p>Reduce manual work and simplify daily rental operations.</p>
+                <h6 data-i18n="about_system.improve_efficiency">Improve Efficiency</h6>
+                <p data-i18n="about_system.improve_efficiency_description">
+                    Reduce manual work and simplify daily rental operations.
+                </p>
             </div>
 
             <div class="about-objective-item">
                 <i class="bi bi-database-check"></i>
-                <h6>Manage Information</h6>
-                <p>Keep room, tenant, booking, and payment records organized.</p>
+                <h6 data-i18n="about_system.manage_information">Manage Information</h6>
+                <p data-i18n="about_system.manage_information_description">
+                    Keep room, tenant, booking, and payment records organized.
+                </p>
             </div>
 
             <div class="about-objective-item">
                 <i class="bi bi-cash-coin"></i>
-                <h6>Track Payments</h6>
-                <p>Manage rent, invoices, and outstanding payments.</p>
+                <h6 data-i18n="about_system.track_payments">Track Payments</h6>
+                <p data-i18n="about_system.track_payments_description">
+                    Manage rent, invoices, and outstanding payments.
+                </p>
             </div>
 
             <div class="about-objective-item">
                 <i class="bi bi-lightning-charge"></i>
-                <h6>Monitor Utilities</h6>
-                <p>Record water and electricity usage and expenses.</p>
+                <h6 data-i18n="about_system.monitor_utilities">Monitor Utilities</h6>
+                <p data-i18n="about_system.monitor_utilities_description">
+                    Record water and electricity usage and expenses.
+                </p>
             </div>
 
         </div>
 
     </div>
-
 
     <!-- SYSTEM FEATURES -->
     <div class="settings-form-card mb-4">
 
         <div class="settings-section-heading">
             <i class="bi bi-grid me-2"></i>
-            Main System Features
+            <span data-i18n="about_system.main_features">Main System Features</span>
         </div>
 
         <div class="about-feature-grid">
 
             <div class="about-feature-item">
                 <i class="bi bi-door-open"></i>
-                <span>Room Management</span>
+                <span data-i18n="about_system.room_management">Room Management</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-people"></i>
-                <span>Tenant Management</span>
+                <span data-i18n="about_system.tenant_management">Tenant Management</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-calendar-check"></i>
-                <span>Booking Management</span>
+                <span data-i18n="about_system.booking_management">Booking Management</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-credit-card"></i>
-                <span>Payment Management</span>
+                <span data-i18n="about_system.payment_management">Payment Management</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-file-earmark-text"></i>
-                <span>Invoice Templates</span>
+                <span data-i18n="about_system.invoice_templates">Invoice Templates</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-lightning"></i>
-                <span>Utility Management</span>
+                <span data-i18n="about_system.utility_management">Utility Management</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-bell"></i>
-                <span>Notifications</span>
+                <span data-i18n="about_system.notifications">Notifications</span>
             </div>
 
             <div class="about-feature-item">
                 <i class="bi bi-bar-chart"></i>
-                <span>Reports & Expenses</span>
+                <span data-i18n="about_system.reports_expenses">Reports & Expenses</span>
             </div>
 
         </div>
 
     </div>
 
-
     <!-- TECHNOLOGIES -->
     <div class="settings-form-card mb-4">
 
         <div class="settings-section-heading">
             <i class="bi bi-code-slash me-2"></i>
-            Technologies Used
+            <span data-i18n="about_system.technologies_used">Technologies Used</span>
         </div>
 
         <div class="technology-grid">
@@ -244,7 +250,6 @@
 
     </div>
 
-
     <!-- UNIVERSITY -->
     <div class="about-university-card text-center">
 
@@ -254,38 +259,42 @@
             Norton University
         </h4>
 
-        <p class="text-muted mb-1">
+        <p class="text-muted mb-1"
+           data-i18n="about_system.academic_seminar_project">
             Academic Seminar Project
         </p>
 
-        <p class="text-muted small mb-0">
+        <p class="text-muted small mb-0"
+           data-i18n="about_system.system_name">
             Room Rental Management System
         </p>
 
         <p class="text-muted small mb-0">
-            Lecturer: Mrs. Keo Leakhena
+            <span data-i18n="about_system.lecturer">Lecturer:</span>
+            Mrs. Keo Leakhena
         </p>
     </div>
 
-        <p> </p>
+    <p> </p>
 
     <!-- DEVELOPMENT TEAM -->
     <div class="settings-form-card mb-4">
 
         <div class="settings-section-heading">
             <i class="bi bi-people-fill me-2"></i>
-            Seminar Project Team
+            <span data-i18n="about_system.seminar_project_team">Seminar Project Team</span>
         </div>
 
-        <p class="text-muted mb-4">
+        <p class="text-muted mb-4"
+           data-i18n="about_system.team_description">
             Meet the three members who worked on this seminar project.
         </p>
 
         <div class="about-team-grid">
 
             <!-- MEMBER 1 -->
-            <a href="{{ url_for('profile.view_profile', member_id=1) }}" 
-                class="about-member-card text-decoration-none">
+            <a href="{{ url_for('profile.view_profile', member_id=1) }}"
+               class="about-member-card text-decoration-none">
 
                 <div class="about-member-avatar">
                     <i class="bi bi-person-fill"></i>
@@ -293,16 +302,17 @@
 
                 <h5>CHHORN DARA</h5>
 
-                <p class="text-muted mb-2">
+                <p class="text-muted mb-2"
+                   data-i18n="about_system.team_leader">
                     Team Leader
                 </p>
 
-                <span class="about-member-role">
+                <span class="about-member-role"
+                      data-i18n="about_system.project_development">
                     Project Development
                 </span>
 
             </a>
-
 
             <!-- MEMBER 2 -->
             <div class="about-member-card">
@@ -313,16 +323,17 @@
 
                 <h5>HAK MENGCHEAV</h5>
 
-                <p class="text-muted mb-2">
+                <p class="text-muted mb-2"
+                   data-i18n="about_system.team_member">
                     Team Member
                 </p>
 
-                <span class="about-member-role">
+                <span class="about-member-role"
+                      data-i18n="about_system.system_analysis">
                     System Analysis
                 </span>
 
             </div>
-
 
             <!-- MEMBER 3 -->
             <div class="about-member-card">
@@ -333,11 +344,13 @@
 
                 <h5>CHHUN BUNTHENG</h5>
 
-                <p class="text-muted mb-2">
+                <p class="text-muted mb-2"
+                   data-i18n="about_system.team_member">
                     Team Member
                 </p>
 
-                <span class="about-member-role">
+                <span class="about-member-role"
+                      data-i18n="about_system.documentation">
                     Documentation
                 </span>
 
@@ -347,11 +360,10 @@
 
     </div>
 
-
-
     <!-- FOOTER -->
     <div class="about-footer text-center mt-4">
-        <p class="text-muted small mb-0">
+        <p class="text-muted small mb-0"
+           data-i18n="about_system.footer">
             Champaroom © 2026. All Rights Reserved.
         </p>
     </div>
