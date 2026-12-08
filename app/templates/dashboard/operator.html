@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Operator Dashboard | Room Rental{% endblock %}
@@ -8,68 +7,488 @@
 <div class="dashboard-container">
 
     <!-- Dashboard Header -->
-    <div class="dashboard-header mb-4">
+    <div class="dashboard-header d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
         <div>
-            <h2 class="fw-bold mb-1">Operator Dashboard</h2>
+            <h2 class="fw-bold mb-1" data-i18n="dashboard.operator_title">Operator Dashboard</h2>
             <p class="text-muted mb-0">
-                Welcome back, {{ current_user.full_name }}.
-                Here is your room rental overview.
+                <span data-i18n="dashboard.welcome_back">Welcome back,</span>
+                {{ current_user.full_name }}
+                <span data-i18n="dashboard.operator_description">Here is your room rental overview.</span>
             </p>
         </div>
+
+        <!-- Date Range Filter -->
+        <form method="GET"
+              action="{{ url_for('dashboard.index') }}"
+              id="dashboardDateFilter"
+              class="d-flex flex-wrap align-items-end gap-2">
+
+            <div>
+                <label for="date_range" class="form-label small fw-semibold mb-1"
+                       data-i18n="dashboard.date_range">
+                    Date Range
+                </label>
+
+                <select name="date_range"
+                        id="date_range"
+                        class="form-select"
+                        style="min-width: 160px;">
+
+                    <option value="today" {% if date_filter.date_range == 'today' %}selected{% endif %} data-i18n="dashboard.today">Today</option>
+                    <option value="last_7_days" {% if date_filter.date_range == 'last_7_days' %}selected{% endif %} data-i18n="dashboard.last_7_days">Last 7 Days</option>
+                    <option value="last_30_days" {% if date_filter.date_range == 'last_30_days' %}selected{% endif %} data-i18n="dashboard.last_30_days">Last 30 Days</option>
+                    <option value="this_month" {% if date_filter.date_range == 'this_month' %}selected{% endif %} data-i18n="dashboard.this_month">This Month</option>
+                    <option value="last_month" {% if date_filter.date_range == 'last_month' %}selected{% endif %} data-i18n="dashboard.last_month">Last Month</option>
+                    <option value="custom" {% if date_filter.date_range == 'custom' %}selected{% endif %} data-i18n="dashboard.custom_range">Custom Range</option>
+
+                </select>
+            </div>
+
+            <!-- Custom Date Range -->
+            <div id="customDateFields"
+                 class="d-flex flex-wrap align-items-end gap-2"
+                 {% if date_filter.date_range != 'custom' %}style="display: none !important;"{% endif %}>
+
+                <div>
+                    <label for="start_date" class="form-label small fw-semibold mb-1"
+                           data-i18n="dashboard.start_date">
+                        Start Date
+                    </label>
+                    <input type="date"
+                           name="start_date"
+                           id="start_date"
+                           class="form-control"
+                           value="{{ date_filter.start_date.isoformat() if date_filter.start_date else '' }}">
+                </div>
+
+                <div>
+                    <label for="end_date" class="form-label small fw-semibold mb-1"
+                           data-i18n="dashboard.end_date">
+                        End Date
+                    </label>
+                    <input type="date"
+                           name="end_date"
+                           id="end_date"
+                           class="form-control"
+                           value="{{ date_filter.end_date.isoformat() if date_filter.end_date else '' }}">
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel me-1"></i>
+                <span data-i18n="dashboard.apply">Apply</span>
+            </button>
+
+            <a href="{{ url_for('dashboard.index') }}"
+               class="btn btn-outline-secondary"
+               title="Reset date filter">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+
+        </form>
     </div>
 
-    <!-- Operator Overview -->
-    <div class="row g-3 mb-4">
 
-        <!-- Total Rooms -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="dashboard-stat">
-                <div class="stat-icon">
-                    <i class="bi bi-door-open"></i>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-label">Total Rooms</span>
-                    <h3 class="stat-value">
-                        {{ stats.total_rooms }}
-                    </h3>
-                    <small class="text-muted">My rooms</small>
-                </div>
+    <!-- 1. Room Status Overview -->
+    <div class="card operator-dashboard-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.room_status_overview">Room Status Overview</h5>
+                <small class="text-muted" data-i18n="dashboard.current_room_availability">Current room availability</small>
+            </div>
+
+            <div class="operator-card-icon text-primary">
+                <i class="bi bi-buildings"></i>
             </div>
         </div>
 
-        <!-- Available Rooms -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="dashboard-stat">
-                <div class="stat-icon">
-                    <i class="bi bi-check-circle"></i>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-label">Available Rooms</span>
-                    <h3 class="stat-value">
-                        {{ stats.available_rooms }}
-                    </h3>
-                    <small class="text-muted">My available rooms</small>
-                </div>
-            </div>
-        </div>
+        <div class="card-body">
 
-        <!-- Occupied Rooms -->
-        <div class="col-12 col-sm-6 col-xl-4">
-            <div class="dashboard-stat">
-                <div class="stat-icon">
-                    <i class="bi bi-people"></i>
-                </div>
-                <div class="stat-content">
-                    <span class="stat-label">Occupied Rooms</span>
-                    <h3 class="stat-value">
-                        {{ stats.occupied_rooms }}
-                    </h3>
-                    <small class="text-muted">My occupied rooms</small>
-                </div>
-            </div>
-        </div>
+            <div class="row g-3">
 
+                <!-- Total Rooms -->
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded border h-100">
+                        <div class="d-flex align-items-center gap-2 text-muted mb-2">
+                            <i class="bi bi-building"></i>
+                            <small data-i18n="dashboard.total_rooms">Total Rooms</small>
+                        </div>
+                        <h3 class="fw-bold mb-0">{{ stats.total_rooms }}</h3>
+                    </div>
+                </div>
+
+                <!-- Available Rooms -->
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded border h-100">
+                        <div class="d-flex align-items-center gap-2 text-success mb-2">
+                            <i class="bi bi-door-open"></i>
+                            <small data-i18n="dashboard.available">Available</small>
+                        </div>
+                        <h3 class="fw-bold text-success mb-0">
+                            {{ stats.available_rooms }}
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Occupied Rooms -->
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded border h-100">
+                        <div class="d-flex align-items-center gap-2 text-primary mb-2">
+                            <i class="bi bi-people"></i>
+                            <small data-i18n="dashboard.occupied">Occupied</small>
+                        </div>
+                        <h3 class="fw-bold text-primary mb-0">
+                            {{ stats.occupied_rooms }}
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Maintenance Rooms -->
+                <div class="col-6 col-md-3">
+                    <div class="p-3 rounded border h-100">
+                        <div class="d-flex align-items-center gap-2 text-warning mb-2">
+                            <i class="bi bi-tools"></i>
+                            <small data-i18n="dashboard.maintenance">Maintenance</small>
+                        </div>
+                        <h3 class="fw-bold text-warning mb-0">
+                            {{ stats.maintenance_rooms }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     </div>
+
+
+    <!-- 2. Payment Overview -->
+    {% set total_invoices = payment_overview.paid_count
+        + payment_overview.partial_count
+        + payment_overview.unpaid_count
+        + payment_overview.overdue_count %}
+
+    <div class="card operator-dashboard-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.payment_overview">Payment Overview</h5>
+                <small class="text-muted" data-i18n="dashboard.invoice_payment_summary">Invoice payment summary</small>
+            </div>
+
+            <div class="operator-card-icon text-success">
+                <i class="bi bi-wallet2"></i>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-6 col-md">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.total_invoices">Total Invoices</small>
+                        <h3 class="fw-bold mb-0 mt-2">{{ total_invoices }}</h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.paid">Paid</small>
+                        <h3 class="fw-bold text-success mb-0 mt-2">
+                            {{ payment_overview.paid_count }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.partially_paid">Partially Paid</small>
+                        <h3 class="fw-bold text-warning mb-0 mt-2">
+                            {{ payment_overview.partial_count }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.unpaid">Unpaid</small>
+                        <h3 class="fw-bold text-secondary mb-0 mt-2">
+                            {{ payment_overview.unpaid_count }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.overdue">Overdue</small>
+                        <h3 class="fw-bold text-danger mb-0 mt-2">
+                            {{ payment_overview.overdue_count }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-4 p-3 rounded bg-body-tertiary d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <small class="text-muted d-block" data-i18n="dashboard.total_outstanding_balance">Total Outstanding Balance</small>
+                    <h4 class="fw-bold text-danger mb-0">
+                        ${{ "%.2f"|format(payment_overview.outstanding_amount|float) }}
+                    </h4>
+                </div>
+
+                <i class="bi bi-exclamation-circle fs-3 text-danger"></i>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- 3. Revenue and Expenses -->
+
+    {% set total_revenue = financial_chart.revenue | sum %}
+    {% set total_expenses = financial_chart.expenses | sum %}
+    {% set net_income = total_revenue - total_expenses %}
+
+    {% set chart_max = ([0] + (financial_chart.revenue | map('float') | list) + (financial_chart.expenses | map('float') | list)) | max %}
+
+    <div class="card operator-dashboard-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.revenue_and_expenses">Revenue and Expenses</h5>
+                <small class="text-muted" data-i18n="dashboard.financial_performance_period">Financial performance for the selected period</small>
+            </div>
+
+            <div class="operator-card-icon text-success">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Financial Summary -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-12 col-md-4">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.revenue">Revenue</small>
+                        <h3 class="fw-bold text-success mb-0 mt-2">
+                            ${{ "%.2f"|format(total_revenue) }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.expenses">Expenses</small>
+                        <h3 class="fw-bold text-danger mb-0 mt-2">
+                            ${{ "%.2f"|format(total_expenses) }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="p-3 rounded border h-100">
+                        <small class="text-muted" data-i18n="dashboard.net_income">Net Income</small>
+                        <h3 class="fw-bold mb-0 mt-2 {% if net_income >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ${{ "%.2f"|format(net_income) }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Daily Financial Summary -->
+            <h6 class="fw-bold mb-3" data-i18n="dashboard.daily_financial_summary">Daily Financial Summary</h6>
+
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-success"
+                        style="width: 10px; height: 10px;"></span>
+                    <small class="text-muted" data-i18n="dashboard.revenue">Revenue</small>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <span class="rounded-circle bg-danger"
+                        style="width: 10px; height: 10px;"></span>
+                    <small class="text-muted" data-i18n="dashboard.expenses">Expenses</small>
+                </div>
+            </div>
+
+            {% if financial_chart.labels %}
+
+                <div class="d-flex flex-column gap-4">
+
+                    {% for label in financial_chart.labels %}
+
+                        {% set revenue = financial_chart.revenue[loop.index0] | float %}
+                        {% set expenses = financial_chart.expenses[loop.index0] | float %}
+
+                        {% set revenue_width = (revenue / chart_max * 100) if chart_max > 0 else 0 %}
+                        {% set expenses_width = (expenses / chart_max * 100) if chart_max > 0 else 0 %}
+
+                        <div>
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <small class="fw-semibold">{{ label }}</small>
+
+                                <small class="text-muted">
+                                    <span data-i18n="dashboard.revenue">Revenue</span>:
+                                    ${{ "%.2f"|format(revenue) }}
+                                    <span class="mx-1">|</span>
+                                    <span data-i18n="dashboard.expenses">Expenses</span>:
+                                    ${{ "%.2f"|format(expenses) }}
+                                </small>
+                            </div>
+
+                            <!-- Revenue Bar -->
+                            <div class="progress mb-2"
+                                style="height: 10px;"
+                                role="progressbar"
+                                aria-label="Revenue"
+                                aria-valuenow="{{ revenue_width }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+
+                                <div class="progress-bar bg-success"
+                                    style="width: {{ revenue_width | string }}%">
+                                </div>
+                            </div>
+
+                            <!-- Expenses Bar -->
+                            <div class="progress"
+                                style="height: 10px;"
+                                role="progressbar"
+                                aria-label="Expenses"
+                                aria-valuenow="{{ expenses_width }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+
+                                <div class="progress-bar bg-danger"
+                                    style="width: {{ expenses_width | string }}%">
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="operator-empty-state">
+                    <i class="bi bi-bar-chart"></i>
+                    <p data-i18n="dashboard.no_financial_data">No financial data available for this period.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+
+    <!-- 4. Upcoming Reminders and Alerts -->
+    <div class="card operator-dashboard-card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.upcoming_reminders_alerts">Upcoming Reminders and Alerts</h5>
+                <small class="text-muted" data-i18n="dashboard.payment_reminders_description">Upcoming and overdue payment reminders</small>
+            </div>
+
+            <div class="operator-card-icon text-warning">
+                <i class="bi bi-bell"></i>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            {% if payment_reminders %}
+
+                {% for reminder in payment_reminders %}
+
+                    <div class="operator-record-item">
+
+                        <div class="operator-record-info">
+
+                            <strong class="d-block text-break">
+                                {{ reminder.customer_name }}
+                            </strong>
+
+                            <div class="text-muted small">
+                                <span data-i18n="dashboard.invoice">Invoice</span>:
+                                {{ reminder.invoice_number }}
+                                <span class="mx-1">•</span>
+                                <span data-i18n="dashboard.room">Room</span>
+                                {{ reminder.room_number }}
+                            </div>
+
+                            <div class="text-muted small mt-1">
+                                <span data-i18n="dashboard.due_date">Due date</span>:
+                                {{ reminder.due_date.strftime('%d %b %Y') if reminder.due_date else '-' }}
+                            </div>
+
+                            <div class="text-muted small mt-1">
+                                <span data-i18n="dashboard.remaining_balance">Remaining balance</span>:
+                                <strong>
+                                    ${{ "%.2f"|format(reminder.remaining_balance|float) }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="text-end">
+
+                            {% if reminder.status == 'Overdue' %}
+                                <span class="badge bg-danger-subtle text-danger">
+                                    {{ reminder.status }}
+                                </span>
+
+                                <div class="small text-danger mt-1">
+                                    {{ reminder.days_until_due|abs }}
+                                    <span data-i18n="dashboard.days_overdue">day(s) overdue</span>
+                                </div>
+
+                            {% elif reminder.status == 'Due today' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">
+                                    {{ reminder.status }}
+                                </span>
+
+                            {% else %}
+                                <span class="badge bg-info-subtle text-info">
+                                    {{ reminder.status }}
+                                </span>
+
+                                <div class="small text-muted mt-1">
+                                    <span data-i18n="dashboard.in">In</span>
+                                    {{ reminder.days_until_due }}
+                                    <span data-i18n="dashboard.days">day(s)</span>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="operator-empty-state">
+                    <i class="bi bi-bell-slash"></i>
+                    <p data-i18n="dashboard.no_payment_reminders">No upcoming payment reminders.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
 
     <!-- Today's Check-ins & Check-outs -->
     <div class="row g-3 mb-4">
@@ -80,8 +499,8 @@
 
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
-                        <h5 class="mb-0 fw-bold">Today's Check-ins</h5>
-                        <small class="text-muted">Guests arriving today</small>
+                        <h5 class="mb-0 fw-bold" data-i18n="dashboard.todays_checkins">Today's Check-ins</h5>
+                        <small class="text-muted" data-i18n="dashboard.guests_arriving_today">Guests arriving today</small>
                     </div>
                     <div class="operator-card-icon text-success">
                         <i class="bi bi-box-arrow-in-right"></i>
@@ -95,7 +514,8 @@
                                 <div class="operator-record-info">
                                     <strong>{{ booking.customer_name }}</strong>
                                     <div class="text-muted small">
-                                        Room {{ booking.room_number }}
+                                        <span data-i18n="dashboard.room">Room</span>
+                                        {{ booking.room_number }}
                                     </div>
                                 </div>
 
@@ -107,7 +527,7 @@
                     {% else %}
                         <div class="operator-empty-state">
                             <i class="bi bi-calendar-check"></i>
-                            <p>No check-ins scheduled for today.</p>
+                            <p data-i18n="dashboard.no_checkins_today">No check-ins scheduled for today.</p>
                         </div>
                     {% endif %}
                 </div>
@@ -121,8 +541,8 @@
 
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
-                        <h5 class="mb-0 fw-bold">Today's Check-outs</h5>
-                        <small class="text-muted">Guests leaving today</small>
+                        <h5 class="mb-0 fw-bold" data-i18n="dashboard.todays_checkouts">Today's Check-outs</h5>
+                        <small class="text-muted" data-i18n="dashboard.guests_leaving_today">Guests leaving today</small>
                     </div>
                     <div class="operator-card-icon text-warning">
                         <i class="bi bi-box-arrow-right"></i>
@@ -136,7 +556,8 @@
                                 <div class="operator-record-info">
                                     <strong>{{ booking.customer_name }}</strong>
                                     <div class="text-muted small">
-                                        Room {{ booking.room_number }}
+                                        <span data-i18n="dashboard.room">Room</span>
+                                        {{ booking.room_number }}
                                     </div>
                                 </div>
 
@@ -148,7 +569,7 @@
                     {% else %}
                         <div class="operator-empty-state">
                             <i class="bi bi-calendar-x"></i>
-                            <p>No check-outs scheduled for today.</p>
+                            <p data-i18n="dashboard.no_checkouts_today">No check-outs scheduled for today.</p>
                         </div>
                     {% endif %}
                 </div>
@@ -158,13 +579,14 @@
 
     </div>
 
+
     <!-- Recent Bookings -->
     <div class="card operator-dashboard-card mb-4">
 
         <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <h5 class="mb-0 fw-bold">Recent Bookings</h5>
-                <small class="text-muted">My latest room bookings</small>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.recent_bookings">Recent Bookings</h5>
+                <small class="text-muted" data-i18n="dashboard.my_latest_bookings">My latest room bookings</small>
             </div>
 
             <div class="operator-card-icon text-primary">
@@ -187,11 +609,12 @@
                             <div class="text-muted small text-break">
                                 {{ booking.booking_code }}
                                 <span class="mx-1">•</span>
-                                Room {{ booking.room_number }}
+                                <span data-i18n="dashboard.room">Room</span>
+                                {{ booking.room_number }}
                             </div>
 
                             <div class="text-muted small mt-1">
-                                Check-in:
+                                <span data-i18n="dashboard.checkin">Check-in</span>:
                                 {{ booking.check_in.strftime('%d %b %Y') if booking.check_in else '-' }}
                             </div>
                         </div>
@@ -222,20 +645,21 @@
             {% else %}
                 <div class="operator-empty-state">
                     <i class="bi bi-calendar-x"></i>
-                    <p>No recent bookings.</p>
+                    <p data-i18n="dashboard.no_recent_bookings">No recent bookings.</p>
                 </div>
             {% endif %}
 
         </div>
     </div>
 
+
     <!-- Recent Payments -->
     <div class="card operator-dashboard-card">
 
         <div class="card-header d-flex justify-content-between align-items-center">
             <div>
-                <h5 class="mb-0 fw-bold">Recent Payments</h5>
-                <small class="text-muted">My latest invoices and payments</small>
+                <h5 class="mb-0 fw-bold" data-i18n="dashboard.recent_payments">Recent Payments</h5>
+                <small class="text-muted" data-i18n="dashboard.my_latest_invoices_payments">My latest invoices and payments</small>
             </div>
 
             <div class="operator-card-icon text-success">
@@ -296,7 +720,7 @@
             {% else %}
                 <div class="operator-empty-state">
                     <i class="bi bi-wallet"></i>
-                    <p>No recent payments.</p>
+                    <p data-i18n="dashboard.no_recent_payments">No recent payments.</p>
                 </div>
             {% endif %}
 
@@ -305,4 +729,54 @@
 
 </div>
 
+{% endblock %}
+
+
+{% block scripts %}
+{{ super() }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dateRange = document.getElementById("date_range");
+    const customFields = document.getElementById("customDateFields");
+    const startDate = document.getElementById("start_date");
+    const endDate = document.getElementById("end_date");
+    const filterForm = document.getElementById("dashboardDateFilter");
+
+    function toggleCustomDates() {
+
+        const isCustom = dateRange.value === "custom";
+
+        customFields.style.display = isCustom ? "flex" : "none";
+
+        startDate.required = isCustom;
+        endDate.required = isCustom;
+    }
+
+    dateRange.addEventListener("change", toggleCustomDates);
+
+    filterForm.addEventListener("submit", function (event) {
+
+        if (dateRange.value === "custom") {
+
+            if (!startDate.value || !endDate.value) {
+                event.preventDefault();
+                alert("Please select both start date and end date.");
+                return;
+            }
+
+            if (startDate.value > endDate.value) {
+                event.preventDefault();
+                alert("Start date cannot be later than end date.");
+                return;
+            }
+        }
+
+    });
+
+    toggleCustomDates();
+
+});
+</script>
 {% endblock %}
