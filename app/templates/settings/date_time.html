@@ -12,15 +12,16 @@
 
     <div class="settings-page-header">
         <div>
-            <h2 class="fw-bold mb-1">Date & Time Settings</h2>
-            <p class="text-muted mb-0">
+            <h2 class="fw-bold mb-1" data-i18n="date_time.title">Date & Time Settings</h2>
+            <p class="text-muted mb-0" data-i18n="date_time.description">
                 Configure the system date, time, and timezone preferences.
             </p>
         </div>
 
         <a href="{{ url_for('settings.index') }}"
            class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i>
+            <span data-i18n="date_time.back">Back</span>
         </a>
     </div>
 
@@ -34,14 +35,16 @@
 
             <div class="settings-section-heading">
                 <i class="bi bi-globe me-2"></i>
-                Regional Settings
+                <span data-i18n="date_time.regional_settings">Regional Settings</span>
             </div>
 
             <div class="row g-4">
 
                 <!-- Timezone -->
                 <div class="col-12 col-md-6">
-                    <label class="form-label fw-semibold">
+                    <label class="form-label fw-semibold"
+                           for="timezone"
+                           data-i18n="date_time.system_timezone">
                         System Timezone
                     </label>
 
@@ -71,14 +74,17 @@
 
                     </select>
 
-                    <small class="text-muted">
+                    <small class="text-muted"
+                           data-i18n="date_time.timezone_help">
                         Select the timezone used to display system dates and times.
                     </small>
                 </div>
 
                 <!-- Date Format -->
                 <div class="col-12 col-md-6">
-                    <label class="form-label fw-semibold">
+                    <label class="form-label fw-semibold"
+                           for="date_format"
+                           data-i18n="date_time.date_format">
                         Date Format
                     </label>
 
@@ -106,7 +112,9 @@
 
                 <!-- Time Format -->
                 <div class="col-12 col-md-6">
-                    <label class="form-label fw-semibold">
+                    <label class="form-label fw-semibold"
+                           for="time_format"
+                           data-i18n="date_time.time_format">
                         Time Format
                     </label>
 
@@ -115,12 +123,14 @@
                             class="form-select">
 
                         <option value="12"
-                            {% if settings.time_format == "12" %}selected{% endif %}>
+                            {% if settings.time_format == "12" %}selected{% endif %}
+                            data-i18n="date_time.twelve_hour">
                             12-hour
                         </option>
 
                         <option value="24"
-                            {% if settings.time_format == "24" %}selected{% endif %}>
+                            {% if settings.time_format == "24" %}selected{% endif %}
+                            data-i18n="date_time.twenty_four_hour">
                             24-hour
                         </option>
 
@@ -129,7 +139,9 @@
 
                 <!-- First Day of Week -->
                 <div class="col-12 col-md-6">
-                    <label class="form-label fw-semibold">
+                    <label class="form-label fw-semibold"
+                           for="first_day_of_week"
+                           data-i18n="date_time.first_day_of_week">
                         First Day of Week
                     </label>
 
@@ -138,12 +150,14 @@
                             class="form-select">
 
                         <option value="monday"
-                            {% if settings.first_day_of_week == 'monday' %}selected{% endif %}>
+                            {% if settings.first_day_of_week == 'monday' %}selected{% endif %}
+                            data-i18n="date_time.monday">
                             Monday
                         </option>
 
                         <option value="sunday"
-                            {% if settings.first_day_of_week == 'sunday' %}selected{% endif %}>
+                            {% if settings.first_day_of_week == 'sunday' %}selected{% endif %}
+                            data-i18n="date_time.sunday">
                             Sunday
                         </option>
 
@@ -157,27 +171,36 @@
             <!-- Live Preview -->
             <div class="settings-section-heading">
                 <i class="bi bi-eye me-2"></i>
-                Date & Time Preview
+                <span data-i18n="date_time.preview_title">Date & Time Preview</span>
             </div>
 
             <div class="settings-preview">
 
                 <div>
-                    <small class="text-muted">Current Date</small>
+                    <small class="text-muted"
+                           data-i18n="date_time.current_date">
+                        Current Date
+                    </small>
                     <h5 class="fw-bold mb-0" id="preview-date">
                         {{ preview.date }}
                     </h5>
                 </div>
 
                 <div>
-                    <small class="text-muted">Current Time</small>
+                    <small class="text-muted"
+                           data-i18n="date_time.current_time">
+                        Current Time
+                    </small>
                     <h5 class="fw-bold mb-0" id="preview-time">
                         {{ preview.time }}
                     </h5>
                 </div>
 
                 <div>
-                    <small class="text-muted">Timezone</small>
+                    <small class="text-muted"
+                           data-i18n="date_time.timezone">
+                        Timezone
+                    </small>
                     <h5 class="fw-bold mb-0" id="preview-timezone">
                         {{ preview.timezone }}
                     </h5>
@@ -185,22 +208,31 @@
 
             </div>
 
-            <small class="text-muted d-block mt-2">
+            <small class="text-muted d-block mt-2"
+                   data-i18n="date_time.preview_help">
                 Preview updates automatically when you change the settings.
                 Changes are applied to the system after saving.
             </small>
 
+            <!-- Translated JavaScript message -->
+            <span id="invalid-timezone-message"
+                  data-i18n="date_time.invalid_timezone"
+                  hidden>
+                Invalid timezone
+            </span>
+
             <div class="settings-form-actions">
 
                 <button type="reset"
-                        class="btn btn-light border">
+                        class="btn btn-light border"
+                        data-i18n="date_time.reset">
                     Reset
                 </button>
 
                 <button type="submit"
                         class="btn btn-primary settings-save-btn">
                     <i class="bi bi-check-lg me-1"></i>
-                    Save Settings
+                    <span data-i18n="date_time.save_settings">Save Settings</span>
                 </button>
 
             </div>
@@ -221,6 +253,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const previewDate = document.getElementById("preview-date");
     const previewTime = document.getElementById("preview-time");
     const previewTimezone = document.getElementById("preview-timezone");
+
+    const invalidTimezoneMessage =
+        document.getElementById("invalid-timezone-message");
 
     let previewTimer = null;
 
@@ -277,7 +312,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (error) {
 
-            previewDate.textContent = "Invalid timezone";
+            previewDate.textContent =
+                invalidTimezoneMessage.textContent.trim();
+
             previewTime.textContent = "--:--";
             previewTimezone.textContent = timezone;
 

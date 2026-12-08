@@ -630,8 +630,30 @@
         "status": "Status",
         "actions": "Actions",
         "no_backup_records": "No backup records available."
+    },
+
+    "date_time": {
+        "title": "Date & Time Settings",
+        "description": "Configure the system date, time, and timezone preferences.",
+        "back": "Back",
+        "regional_settings": "Regional Settings",
+        "system_timezone": "System Timezone",
+        "timezone_help": "Select the timezone used to display system dates and times.",
+        "date_format": "Date Format",
+        "time_format": "Time Format",
+        "twelve_hour": "12-hour",
+        "twenty_four_hour": "24-hour",
+        "first_day_of_week": "First Day of Week",
+        "monday": "Monday",
+        "sunday": "Sunday",
+        "preview_title": "Date & Time Preview",
+        "current_date": "Current Date",
+        "current_time": "Current Time",
+        "timezone": "Timezone",
+        "preview_help": "Preview updates automatically when you change the settings. Changes are applied to the system after saving.",
+        "invalid_timezone": "Invalid timezone",
+        "reset": "Reset",
+        "save_settings": "Save Settings"
     }
-
-
 
 }
