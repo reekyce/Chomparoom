@@ -12,6 +12,7 @@
         "invoice_templates": "Invoice Templates",
         "utilities": "Utility Management",
         "notifications": "Notifications",
+        "utility_expense_report": "Utility Expense Report",
         "administration": "Administration",
         "users": "User Management",
         "permissions": "Permission Management",
@@ -454,5 +455,32 @@
             "report_": "Reports",
             "settings_": "Settings"
         }
+    },
+
+    "utility_report": {
+        "title": "Utility Expense Report",
+        "subtitle": "Monthly water and electricity usage and charges",
+        "month": "Month",
+        "year": "Year",
+        "operator_id": "Operator ID",
+        "all_operators": "All Operators",
+        "generate_report": "Search",
+        "reset": "Reset",
+        "report_period_description": "Based on issued invoices dated within the selected month.",
+        "water_consumption": "Water Consumption",
+        "electricity_consumption": "Electricity Consumption",
+        "total_utility_charges": "Total Utility Charges",
+        "water_charges": "Water Charges",
+        "electricity_charges": "Electricity Charges",
+        "operator_comparison": "Operator Comparison",
+        "water_m3": "Water (m³)",
+        "electricity_kwh": "Electricity (kWh)",
+        "total_charges": "Total Charges",
+        "operator": "Operator",
+        "no_issued_invoices": "No issued invoices found for this month.",
+        "room_utility_details": "Room Utility Details",
+        "room_number": "Room Number",
+        "report_note": "Note: Charges are taken from issued invoice records. They are not recalculated using current utility rates. Paid and unpaid issued invoices are included."
     }
+
 }
