@@ -20,7 +20,7 @@
         "logout": "Logout"
     },
     "navbar": {
-        "search": "Search rooms, tenants, bookings...",
+        "search": "Search rooms, tenants, bookings, invoices...",
         "add_room": "Add room",
         "notifications": "Notifications",
         "unread": "unread",

@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const requestId = ++languageRequestId;
 
         const fileName = selected === "km" ? "kh" : "en";
-        const cacheKey = `room-rental-translations-${selected}`;
+        const cacheKey = `room-rental-translations-v2-${selected}`;
 
         // Save preference immediately.
         try {

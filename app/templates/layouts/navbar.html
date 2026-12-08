@@ -14,16 +14,32 @@
             <i class="bi bi-list" id="sidebarToggleIcon"></i>
         </button>
 
-        <!-- SEARCH -->
-        <div class="topbar-search d-none d-lg-flex">
+
+        <!-- LIVE GLOBAL SEARCH -->
+        <div class="topbar-search d-none d-lg-flex"
+            id="globalSearch">
+
             <i class="bi bi-search"></i>
+
             <input type="search"
-                   data-i18n-placeholder="navbar.search"
-                   placeholder="Search rooms, tenants, bookings..."
-                   aria-label="Global search"
-                   disabled>
-            <kbd>⌘ K</kbd>
+                id="globalSearchInput"
+                data-i18n-placeholder="navbar.search"
+                placeholder="Search rooms, tenants, bookings, invoices..."
+                aria-label="Search rooms, tenants, bookings and invoices"
+                aria-autocomplete="list"
+                aria-controls="globalSearchResults"
+                aria-expanded="false"
+                autocomplete="off">
+
+            <!-- SEARCH RESULTS -->
+            <div class="global-search-results"
+                id="globalSearchResults"
+                role="listbox"
+                hidden>
+            </div>
+
         </div>
+
 
     </div>
 

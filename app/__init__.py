@@ -94,6 +94,7 @@ def create_app():
     from app.routes.github_routes import github_bp
     from app.routes.profile_routes import profile_bp
     from app.routes.utility_report_routes import utility_report_bp
+    from app.routes.search_routes import search_bp
 
     from app.models.invoice_template import InvoiceTemplate
     from app.models.invoice_snapshot import InvoiceSnapshot
@@ -114,6 +115,7 @@ def create_app():
     app.register_blueprint(github_bp)
     app.register_blueprint(profile_bp)
     app.register_blueprint(utility_report_bp)
+    app.register_blueprint(search_bp)
     
     # Homepage
     @app.route("/")

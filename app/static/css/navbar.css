@@ -608,6 +608,182 @@
     display: none !important;
 }
 
+/* =========================================
+   LIVE GLOBAL SEARCH DROPDOWN
+========================================= */
+
+.topbar-search {
+    position: relative;
+    z-index: 1060;
+}
+
+.topbar-search:focus-within {
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 3px var(--app-primary-soft);
+}
+
+.global-search-results {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+
+    width: 480px;
+    max-width: min(480px, calc(100vw - 30px));
+    max-height: 480px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    background: var(--navbar-dropdown-bg);
+    color: var(--navbar-dropdown-text);
+
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+
+    box-shadow: 0 14px 38px rgba(25, 25, 45, 0.16);
+
+    padding: 8px;
+    z-index: 1100;
+}
+
+.global-search-results[hidden] {
+    display: none !important;
+}
+
+/* Category heading */
+
+.global-search-category {
+    padding: 10px 11px 6px;
+
+    color: var(--app-muted);
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+}
+
+/* Individual result */
+
+.global-search-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 10px 11px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--navbar-dropdown-text);
+
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.global-search-item:hover,
+.global-search-item:focus {
+    background: var(--navbar-hover);
+    color: var(--app-primary);
+    outline: none;
+}
+
+.global-search-item-icon {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: var(--app-primary-soft);
+    color: var(--app-primary);
+
+    font-size: 16px;
+}
+
+.global-search-item-content {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.global-search-item-content strong {
+    color: var(--navbar-text);
+    font-size: 12px;
+    font-weight: 600;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-search-item-content small {
+    color: var(--app-muted);
+    font-size: 11px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-search-item-arrow {
+    color: var(--app-muted);
+    font-size: 12px;
+}
+
+/* Loading, empty and error messages */
+
+.global-search-message {
+    padding: 25px 15px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    color: var(--app-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.global-search-message i {
+    font-size: 23px;
+}
+
+.global-search-divider {
+    height: 1px;
+    margin: 5px 8px;
+
+    background: var(--app-border);
+}
+
+/* Search result count */
+
+.global-search-count {
+    padding: 9px 11px 5px;
+
+    color: var(--app-muted);
+    font-size: 10px;
+    text-align: right;
+}
+
+
 
 /* =========================================
    SIDEBAR TOGGLE VISIBILITY
