@@ -45,8 +45,10 @@
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white border-0 py-3">
+
             <h5 class="fw-bold mb-3">Tenant List</h5>
 
+            <!-- Search and Filter -->
             <form method="GET"
                   action="{{ url_for('tenants.list_tenants') }}"
                   class="row g-2">
@@ -61,6 +63,7 @@
 
                 <div class="col-md-3">
                     <select name="status" class="form-select w-100">
+
                         <option value="">All Status</option>
 
                         <option value="Active"
@@ -72,6 +75,7 @@
                             {% if selected_status == 'Inactive' %}selected{% endif %}>
                             Inactive
                         </option>
+
                     </select>
                 </div>
 
@@ -92,8 +96,10 @@
                 </div>
 
             </form>
+
         </div>
 
+        <!-- Table -->
         <div class="card-body p-0">
 
             <div class="table-responsive">
@@ -104,9 +110,9 @@
                         <tr>
                             <th class="ps-4">Tenant Code</th>
                             <th>Full Name</th>
-                            <th>Gender</th>
-                            <th>Phone</th>
-                            <th>Email</th>
+                            <th>Phone Number</th>
+                            <th>Monthly Rent</th>
+                            <th>Check-in Date</th>
                             <th>Status</th>
                             <th class="text-center">Actions</th>
                         </tr>
@@ -116,57 +122,89 @@
 
                         {% for tenant in tenants %}
 
+                        {% set booking = current_bookings.get(tenant.tenant_id) %}
+
                         <tr>
 
+                            <!-- Tenant Code -->
                             <td class="ps-4 fw-semibold">
                                 {{ tenant.tenant_code }}
                             </td>
 
-                            <td>{{ tenant.full_name }}</td>
-
-                            <td>{{ tenant.gender }}</td>
-
-                            <td>{{ tenant.phone }}</td>
-
-                            <td>{{ tenant.email or '-' }}</td>
-
+                            <!-- Full Name -->
                             <td>
-                                {% if tenant.status == 'Active' %}
-                                    <span class="badge bg-success-subtle text-success">
-                                        Active
+                                {{ tenant.full_name }}
+                            </td>
+
+                            <!-- Phone Number -->
+                            <td>
+                                {{ tenant.phone }}
+                            </td>
+
+                            <!-- Monthly Rent -->
+                            <td>
+                                {% if booking %}
+                                    <span class="fw-semibold">
+                                        ${{ "%.2f"|format(booking.monthly_rent) }}
                                     </span>
                                 {% else %}
-                                    <span class="badge bg-secondary-subtle text-secondary">
-                                        Inactive
-                                    </span>
+                                    <span class="text-muted">-</span>
                                 {% endif %}
                             </td>
 
+                            <!-- Check-in Date -->
+                            <td>
+                                {% if booking and booking.actual_move_in_date %}
+                                    {{ booking.actual_move_in_date.strftime('%d/%m/%Y') }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                {% if tenant.status == 'Active' %}
+
+                                    <span class="badge bg-success-subtle text-success">
+                                        Active
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary-subtle text-secondary">
+                                        Inactive
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+                            <!-- Actions -->
                             <td class="text-center">
+
                                 <div class="d-flex justify-content-center gap-2">
-                                    
 
                                     <!-- View -->
                                     <a href="{{ url_for('tenants.tenant_detail', tenant_id=tenant.tenant_id) }}"
-                                    class="btn btn-sm btn-outline-info"
-                                    title="View Details">
+                                       class="btn btn-sm btn-outline-info"
+                                       title="View Details">
                                         <i class="bi bi-eye"></i>
                                     </a>
 
+                                    <!-- Edit -->
                                     <a href="{{ url_for('tenants.edit_tenant', tenant_id=tenant.tenant_id) }}"
-                                        class="btn btn-sm btn-outline-primary"
-                                        title="Edit Tenant">
-                                            <i class="bi bi-pencil"></i>
-                                        </a>
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit Tenant">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
 
                                     <!-- Delete -->
                                     <form method="POST"
-                                        action="{{ url_for('tenants.delete_tenant', tenant_id=tenant.tenant_id) }}"
-                                        onsubmit="return confirm('Are you sure you want to delete this tenant?');">
+                                          action="{{ url_for('tenants.delete_tenant', tenant_id=tenant.tenant_id) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this tenant?');">
 
                                         <input type="hidden"
-                                            name="csrf_token"
-                                            value="{{ csrf_token() }}">
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
 
                                         <button type="submit"
                                                 class="btn btn-sm btn-outline-danger"
@@ -177,19 +215,27 @@
                                     </form>
 
                                 </div>
+
                             </td>
 
                         </tr>
 
                         {% else %}
 
+                        <!-- Empty State -->
                         <tr>
                             <td colspan="7" class="text-center py-5">
+
                                 <i class="bi bi-people fs-1 text-muted"></i>
-                                <h6 class="fw-bold mt-3">No tenants found</h6>
+
+                                <h6 class="fw-bold mt-3">
+                                    No tenants found
+                                </h6>
+
                                 <p class="text-muted mb-0">
                                     Add your first tenant to get started.
                                 </p>
+
                             </td>
                         </tr>
 

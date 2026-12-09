@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models.tenant import Tenant
+from app.models.booking import Booking
 
 
 tenant_bp = Blueprint(
@@ -58,6 +59,10 @@ def list_tenants():
     search = request.args.get("search", "").strip()
     status = request.args.get("status", "").strip()
 
+    # =========================
+    # TENANT QUERY
+    # =========================
+
     query = Tenant.query
 
     if not current_user.is_admin():
@@ -79,6 +84,46 @@ def list_tenants():
         Tenant.created_at.desc()
     ).all()
 
+    # =========================
+    # CURRENT TENANT BOOKINGS
+    # =========================
+
+    tenant_ids = [
+        tenant.tenant_id for tenant in tenants
+    ]
+
+    current_bookings = {}
+
+    if tenant_ids:
+
+        booking_query = Booking.query.filter(
+            Booking.tenant_id.in_(tenant_ids),
+            Booking.is_active.is_(True),
+            Booking.booking_status == "Confirmed",
+            Booking.is_move_in_completed.is_(True),
+            Booking.actual_move_in_date.isnot(None),
+            Booking.move_out_date.is_(None)
+        )
+
+        # Operators can only access their own bookings.
+        if not current_user.is_admin():
+            booking_query = booking_query.filter_by(
+                created_by=current_user.user_id
+            )
+
+        bookings = booking_query.order_by(
+            Booking.actual_move_in_date.desc(),
+            Booking.booking_id.desc()
+        ).all()
+
+        for booking in bookings:
+            if booking.tenant_id not in current_bookings:
+                current_bookings[booking.tenant_id] = booking
+
+    # =========================
+    # TENANT STATISTICS
+    # =========================
+
     stats_query = Tenant.query
 
     if not current_user.is_admin():
@@ -94,9 +139,14 @@ def list_tenants():
         status="Inactive"
     ).count()
 
+    # =========================
+    # RENDER PAGE
+    # =========================
+
     return render_template(
         "tenants/list.html",
         tenants=tenants,
+        current_bookings=current_bookings,
         search=search,
         selected_status=status,
         total_tenants=stats_query.count(),
@@ -195,10 +245,32 @@ def add_tenant():
 def tenant_detail(tenant_id):
 
     tenant = get_accessible_tenant(tenant_id)
+    
+    # Find the tenant's current active booking
+    booking_query = Booking.query.filter(
+        Booking.tenant_id == tenant.tenant_id,
+        Booking.is_active.is_(True),
+        Booking.booking_status == "Confirmed",
+        Booking.is_move_in_completed.is_(True),
+        Booking.actual_move_in_date.isnot(None),
+        Booking.move_out_date.is_(None)
+    )
 
+    # Operator can only access their own bookings
+    if not current_user.is_admin():
+        booking_query = booking_query.filter_by(
+            created_by=current_user.user_id
+        )
+
+    current_booking = booking_query.order_by(
+        Booking.actual_move_in_date.desc(),
+        Booking.booking_id.desc()
+    ).first()
+    
     return render_template(
         "tenants/detail.html",
-        tenant=tenant
+        tenant=tenant,
+        current_booking=current_booking
     )
 
 
