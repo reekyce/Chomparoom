@@ -1016,6 +1016,11 @@ def index():
         total_operators = User.query.filter_by(
             role="Operator"
         ).count()
+        
+        stats = {
+            # Keep your existing statistics
+            "total_operators": total_operators,
+        }
 
         active_operators = User.query.filter(
             User.role == "Operator",
