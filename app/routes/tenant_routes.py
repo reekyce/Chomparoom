@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models.tenant import Tenant
 from app.models.booking import Booking
+from app.models.payment import Payment
 
 
 tenant_bp = Blueprint(
@@ -243,9 +244,8 @@ def add_tenant():
 @tenant_bp.route("/<int:tenant_id>")
 @login_required
 def tenant_detail(tenant_id):
-
     tenant = get_accessible_tenant(tenant_id)
-    
+
     # Find the tenant's current active booking
     booking_query = Booking.query.filter(
         Booking.tenant_id == tenant.tenant_id,
@@ -256,7 +256,6 @@ def tenant_detail(tenant_id):
         Booking.move_out_date.is_(None)
     )
 
-    # Operator can only access their own bookings
     if not current_user.is_admin():
         booking_query = booking_query.filter_by(
             created_by=current_user.user_id
@@ -266,14 +265,33 @@ def tenant_detail(tenant_id):
         Booking.actual_move_in_date.desc(),
         Booking.booking_id.desc()
     ).first()
-    
+
+    # Get all invoices belonging to this tenant's bookings
+    payment_query = (
+        Payment.query
+        .join(Booking, Payment.booking_id == Booking.booking_id)
+        .filter(Booking.tenant_id == tenant.tenant_id)
+    )
+
+    # Operators can only view their own booking invoices
+    if not current_user.is_admin():
+        payment_query = payment_query.filter(
+            Booking.created_by == current_user.user_id
+        )
+
+    payment_history = payment_query.order_by(
+        Payment.invoice_date.desc(),
+        Payment.payment_id.desc()
+    ).all()
+
     return render_template(
         "tenants/detail.html",
         tenant=tenant,
-        current_booking=current_booking
+        current_booking=current_booking,
+        payment_history=payment_history
     )
-
-
+    
+    
 # =========================
 # EDIT TENANT
 # =========================

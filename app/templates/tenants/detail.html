@@ -1,144 +1,132 @@
 
 {% extends "base.html" %}
 
+{% block title %}Tenant Details{% endblock %}
+
 {% block content %}
 
 <div class="container-fluid py-4">
 
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold mb-1">Tenant Details</h3>
             <p class="text-muted mb-0">
-                View tenant information and rental details.
+                View tenant information, rental details and payment history.
             </p>
         </div>
 
         <div class="d-flex gap-2">
-
             <a href="{{ url_for('tenants.edit_tenant', tenant_id=tenant.tenant_id) }}"
                class="btn btn-primary">
-                <i class="bi bi-pencil-square"></i>
+                <i class="bi bi-pencil-square me-1"></i>
                 Edit Tenant
             </a>
 
             <a href="{{ url_for('tenants.list_tenants') }}"
                class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i>
-                Back to Tenant List
+                <i class="bi bi-arrow-left me-1"></i>
+                Back
             </a>
-
         </div>
     </div>
 
-    <!-- Tenant Profile -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body p-4">
+    <div class="row g-4 align-items-start">
 
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <!-- LEFT COLUMN: TENANT INFORMATION -->
+        <div class="col-12 col-xl-5">
 
-                <div class="d-flex align-items-center gap-3">
+            <!-- Tenant Profile -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
 
-                    <div class="rounded-circle bg-primary-subtle text-primary p-3">
-                        <i class="bi bi-person-fill fs-2"></i>
-                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-primary-subtle text-primary
+                                    d-flex align-items-center justify-content-center"
+                             style="width:65px;height:65px;flex-shrink:0;">
+                            <i class="bi bi-person-fill fs-2"></i>
+                        </div>
 
-                    <div>
-                        <h4 class="fw-bold mb-1">
-                            {{ tenant.full_name }}
-                        </h4>
+                        <div class="flex-grow-1 min-width-0">
+                            <h4 class="fw-bold mb-1">
+                                {{ tenant.full_name }}
+                            </h4>
+                            <div class="text-muted small">
+                                Tenant Code: {{ tenant.tenant_code }}
+                            </div>
+                        </div>
 
-                        <p class="text-muted mb-0">
-                            Tenant Code: {{ tenant.tenant_code }}
-                        </p>
+                        {% if tenant.status == 'Active' %}
+                            <span class="badge bg-success-subtle text-success px-3 py-2">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary px-3 py-2">
+                                Inactive
+                            </span>
+                        {% endif %}
                     </div>
 
                 </div>
-
-                {% if tenant.status == 'Active' %}
-
-                    <span class="badge bg-success-subtle text-success px-3 py-2">
-                        Active
-                    </span>
-
-                {% else %}
-
-                    <span class="badge bg-secondary-subtle text-secondary px-3 py-2">
-                        Inactive
-                    </span>
-
-                {% endif %}
-
             </div>
 
-        </div>
-    </div>
+            <!-- Personal Information -->
+            <div class="card border-0 shadow-sm mb-4">
 
-    <div class="row g-4">
-
-        <!-- Personal Information -->
-        <div class="col-lg-8">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-header bg-white py-3">
+                <div class="card-header bg-white border-0 py-3">
                     <h5 class="fw-bold mb-0">
-                        <i class="bi bi-person-vcard me-2 text-primary"></i>
+                        <i class="bi bi-person-vcard text-primary me-2"></i>
                         Personal Information
                     </h5>
                 </div>
 
-                <div class="card-body p-4">
-
+                <div class="card-body px-4 pb-4">
                     <div class="row g-4">
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Full Name</small>
                             <div class="fw-semibold mt-1">
                                 {{ tenant.full_name }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Tenant Code</small>
                             <div class="fw-semibold mt-1">
                                 {{ tenant.tenant_code }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Gender</small>
                             <div class="fw-semibold mt-1">
-                                {{ tenant.gender }}
+                                {{ tenant.gender or '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Date of Birth</small>
                             <div class="fw-semibold mt-1">
-                                {% if tenant.date_of_birth %}
-                                    {{ tenant.date_of_birth.strftime('%d/%m/%Y') }}
-                                {% else %}
-                                    -
-                                {% endif %}
+                                {{ tenant.date_of_birth.strftime('%d/%m/%Y')
+                                   if tenant.date_of_birth else '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Phone Number</small>
                             <div class="fw-semibold mt-1">
-                                {{ tenant.phone }}
+                                {{ tenant.phone or '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-6">
                             <small class="text-muted">Email</small>
-                            <div class="fw-semibold mt-1">
+                            <div class="fw-semibold mt-1 text-break">
                                 {{ tenant.email or '-' }}
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-12">
                             <small class="text-muted">ID Card Number</small>
                             <div class="fw-semibold mt-1">
                                 {{ tenant.id_card_number or '-' }}
@@ -146,139 +134,286 @@
                         </div>
 
                         <div class="col-12">
-                            <hr>
-
+                            <hr class="my-0">
                             <small class="text-muted">Address</small>
-
-                            <p class="fw-semibold mt-2 mb-0">
+                            <div class="fw-semibold mt-2">
                                 {{ tenant.address or 'No address provided.' }}
-                            </p>
+                            </div>
                         </div>
 
                     </div>
-
                 </div>
             </div>
 
-        </div>
+            <!-- Record Information -->
+            <div class="card border-0 shadow-sm mb-4">
 
-        <!-- Record Information -->
-        <div class="col-lg-4">
-
-            <div class="card border-0 shadow-sm">
-
-                <div class="card-header bg-white py-3">
+                <div class="card-header bg-white border-0 py-3">
                     <h5 class="fw-bold mb-0">
-                        <i class="bi bi-clock-history me-2 text-primary"></i>
+                        <i class="bi bi-clock-history text-primary me-2"></i>
                         Record Information
                     </h5>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="card-body px-4 pb-4">
 
-                    <div class="mb-3">
-                        <small class="text-muted">Tenant ID</small>
-                        <div class="fw-semibold">
-                            #{{ tenant.tenant_id }}
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <small class="text-muted">Tenant ID</small>
+                            <div class="fw-semibold mt-1">
+                                #{{ tenant.tenant_id }}
+                            </div>
                         </div>
-                    </div>
 
-                    <div>
-                        <small class="text-muted">Registered At</small>
-                        <div class="fw-semibold">
-                            {{ tenant.created_at.strftime('%d/%m/%Y, %I:%M %p') }}
+                        <div class="col-6">
+                            <small class="text-muted">Registered At</small>
+                            <div class="fw-semibold mt-1">
+                                {{ tenant.created_at.strftime('%d/%m/%Y') }}
+                            </div>
                         </div>
                     </div>
 
                 </div>
+            </div>
 
+            <!-- Current Rental Information -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-house-door text-primary me-2"></i>
+                        Current Rental Information
+                    </h5>
+                </div>
+
+                <div class="card-body px-4 pb-4">
+
+                    {% if current_booking %}
+
+                        <div class="row g-3">
+
+                            <div class="col-6">
+                                <small class="text-muted">Booking Code</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ current_booking.booking_code }}
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <small class="text-muted">Room Number</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ current_booking.room.room_number
+                                       if current_booking.room else '-' }}
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <small class="text-muted">Monthly Rent</small>
+                                <div class="fw-bold text-primary mt-1">
+                                    ${{ "%.2f"|format(current_booking.monthly_rent) }}
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <small class="text-muted">Check-in Date</small>
+                                <div class="fw-semibold mt-1">
+                                    {{ current_booking.actual_move_in_date.strftime('%d/%m/%Y') }}
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <small class="text-muted">Booking Status</small>
+                                <div class="mt-1">
+                                    <span class="badge bg-success-subtle text-success">
+                                        {{ current_booking.booking_status }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <small class="text-muted">Move-in Status</small>
+                                <div class="mt-1">
+                                    <span class="badge bg-success-subtle text-success">
+                                        Moved In
+                                    </span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+                            <i class="bi bi-house-x fs-1 text-muted"></i>
+                            <h6 class="fw-bold mt-3">No Current Rental</h6>
+                            <p class="text-muted small mb-0">
+                                This tenant does not currently occupy a room.
+                            </p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
             </div>
 
         </div>
 
-    </div>
+        <!-- RIGHT COLUMN: PAYMENT HISTORY -->
+        <div class="col-12 col-xl-7">
 
-    <!-- Current Rental Information -->
-    <div class="card border-0 shadow-sm mt-4">
+            <div class="card border-0 shadow-sm">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">
-                <i class="bi bi-house-door me-2 text-primary"></i>
-                Current Rental Information
-            </h5>
-        </div>
+                <!-- Payment History Header -->
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-center gap-2">
 
-        <div class="card-body p-4">
-
-            {% if current_booking %}
-
-                <div class="row g-4">
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Booking Code</small>
-                        <div class="fw-semibold mt-1">
-                            {{ current_booking.booking_code }}
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-receipt text-primary me-2"></i>
+                                Payment History
+                            </h5>
+                            <small class="text-muted">
+                                All invoices from this tenant's rental history.
+                            </small>
                         </div>
-                    </div>
 
-                    <div class="col-md-4">
-                        <small class="text-muted">Room Number</small>
-                        <div class="fw-semibold mt-1">
-                            {{ current_booking.room.room_number if current_booking.room else '-' }}
-                        </div>
-                    </div>
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                            {{ payment_history|length }} Records
+                        </span>
 
-                    <div class="col-md-4">
-                        <small class="text-muted">Monthly Rent</small>
-                        <div class="fw-bold text-primary mt-1">
-                            ${{ "%.2f"|format(current_booking.monthly_rent) }}
-                        </div>
                     </div>
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Check-in Date</small>
-                        <div class="fw-semibold mt-1">
-                            {{ current_booking.actual_move_in_date.strftime('%d/%m/%Y') }}
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Booking Status</small>
-                        <div class="mt-1">
-                            <span class="badge bg-success-subtle text-success">
-                                {{ current_booking.booking_status }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <small class="text-muted">Move-in Status</small>
-                        <div class="mt-1">
-                            <span class="badge bg-success-subtle text-success">
-                                Moved In
-                            </span>
-                        </div>
-                    </div>
-
                 </div>
 
-            {% else %}
+                <div class="card-body p-0">
 
-                <div class="text-center py-4">
+                    {% if payment_history %}
 
-                    <i class="bi bi-house-x fs-1 text-muted"></i>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
 
-                    <h6 class="fw-bold mt-3">
-                        No Current Rental
-                    </h6>
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-3">Invoice</th>
+                                        <th>Room</th>
+                                        <th>Billing Period</th>
+                                        <th>Total</th>
+                                        <th>Paid</th>
+                                        <th>Balance</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
 
-                    <p class="text-muted mb-0">
-                        This tenant does not currently occupy a room.
-                    </p>
+                                <tbody>
+
+                                    {% for payment in payment_history %}
+
+                                        <tr>
+
+                                            <!-- Invoice Number -->
+                                            <td class="ps-3">
+                                                <div class="fw-semibold text-primary">
+                                                    {{ payment.invoice_number }}
+                                                </div>
+                                                <small class="text-muted">
+                                                    {{ payment.invoice_date.strftime('%d/%m/%Y')
+                                                       if payment.invoice_date else '-' }}
+                                                </small>
+                                            </td>
+
+                                            <!-- Room -->
+                                            <td>
+                                                {{ payment.booking.room.room_number
+                                                   if payment.booking and payment.booking.room
+                                                   else '-' }}
+                                            </td>
+
+                                            <!-- Billing Period -->
+                                            <td>
+                                                <small>
+                                                    {{ payment.period_start.strftime('%d/%m/%Y')
+                                                       if payment.period_start else '-' }}
+                                                </small>
+                                                <div class="text-muted small">
+                                                    to
+                                                    {{ payment.period_end.strftime('%d/%m/%Y')
+                                                       if payment.period_end else '-' }}
+                                                </div>
+                                            </td>
+
+                                            <!-- Total Amount -->
+                                            <td class="fw-semibold text-nowrap">
+                                                ${{ "%.2f"|format(payment.total_amount or 0) }}
+                                            </td>
+
+                                            <!-- Amount Paid -->
+                                            <td class="text-success fw-semibold text-nowrap">
+                                                ${{ "%.2f"|format(payment.amount_paid) }}
+                                            </td>
+
+                                            <!-- Remaining Balance -->
+                                            <td class="text-nowrap">
+                                                {% if payment.remaining_balance > 0 %}
+                                                    <span class="text-danger fw-semibold">
+                                                        ${{ "%.2f"|format(payment.remaining_balance) }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-success fw-semibold">
+                                                        $0.00
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                            <!-- Payment Status -->
+                                            <td>
+                                                {% if payment.payment_status == 'Paid' %}
+                                                    <span class="badge bg-success-subtle text-success">
+                                                        Paid
+                                                    </span>
+
+                                                {% elif payment.payment_status == 'Partial' %}
+                                                    <span class="badge bg-warning-subtle text-warning">
+                                                        Partial
+                                                    </span>
+
+                                                {% elif payment.payment_status == 'Overdue' %}
+                                                    <span class="badge bg-danger-subtle text-danger">
+                                                        Overdue
+                                                    </span>
+
+                                                {% else %}
+                                                    <span class="badge bg-secondary-subtle text-secondary">
+                                                        {{ payment.payment_status }}
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                    {% else %}
+
+                        <div class="text-center py-5 px-3">
+                            <i class="bi bi-receipt-cutoff fs-1 text-muted"></i>
+
+                            <h6 class="fw-bold mt-3">
+                                No Payment History
+                            </h6>
+
+                            <p class="text-muted mb-0">
+                                No invoices have been recorded for this tenant yet.
+                            </p>
+                        </div>
+
+                    {% endif %}
 
                 </div>
-
-            {% endif %}
+            </div>
 
         </div>
 
