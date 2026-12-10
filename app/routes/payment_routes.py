@@ -1,7 +1,8 @@
 
 from calendar import monthrange
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime, time
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from io import BytesIO
 
 from flask import (
     Blueprint,
@@ -16,12 +17,17 @@ from flask import (
 
 from flask_login import login_required, current_user
 from sqlalchemy.exc import IntegrityError
+from flask import send_file
+from sqlalchemy import or_
+
+from openpyxl import Workbook
 
 from app.extensions import db
 from app.models.payment import Payment, PaymentTransaction
 from app.models.booking import Booking
 from app.models.utility_rate import UtilityRate
 from app.models.user import User
+from app.models.tenant import Tenant
 
 from app.services.invoice_service import generate_invoice_number
 
@@ -39,6 +45,117 @@ payment_bp = Blueprint(
     url_prefix="/payments"
 )
 
+# ==================================================
+# PAYMENT HISTORY HELPERS
+# ==================================================
+
+def get_payment_history_data():
+
+    query = (
+        PaymentTransaction.query
+        .join(
+            Payment,
+            PaymentTransaction.payment_id == Payment.payment_id
+        )
+        .join(
+            Booking,
+            Payment.booking_id == Booking.booking_id
+        )
+        .join(
+            Tenant,
+            Booking.tenant_id == Tenant.tenant_id
+        )
+    )
+
+    # Operator sees only transactions from their bookings.
+    # Admin can see all operators' transactions.
+    if not current_user.is_admin():
+        query = query.filter(
+            Booking.created_by == current_user.user_id
+        )
+
+    # Read filters.
+    status = request.args.get("status", "").strip()
+    search = request.args.get("search", "").strip()
+    start_date = request.args.get("start_date", "").strip()
+    end_date = request.args.get("end_date", "").strip()
+
+    # Status filter.
+    allowed_statuses = {
+        "Confirmed",
+        "Pending",
+        "Reversed"
+    }
+
+    if status in allowed_statuses:
+        query = query.filter(
+            PaymentTransaction.status == status
+        )
+    else:
+        status = ""
+
+    # Date range filter.
+    start = None
+    end = None
+
+    try:
+        if start_date:
+            start = date.fromisoformat(start_date)
+
+        if end_date:
+            end = date.fromisoformat(end_date)
+
+        if start and end and start > end:
+            start, end = end, start
+
+        if start:
+            query = query.filter(
+                PaymentTransaction.received_at >= datetime.combine(
+                    start,
+                    time.min
+                )
+            )
+
+        if end:
+            query = query.filter(
+                PaymentTransaction.received_at < datetime.combine(
+                    end + timedelta(days=1),
+                    time.min
+                )
+            )
+
+    except ValueError:
+        start = None
+        end = None
+        start_date = ""
+        end_date = ""
+
+    # Search payment code, invoice, tenant and reference.
+    if search:
+        search_term = f"%{search}%"
+
+        query = query.filter(
+            or_(
+                PaymentTransaction.payment_code.ilike(search_term),
+                Payment.invoice_number.ilike(search_term),
+                Tenant.full_name.ilike(search_term),
+                Tenant.tenant_code.ilike(search_term),
+                PaymentTransaction.transaction_reference.ilike(search_term)
+            )
+        )
+
+    transactions = query.order_by(
+        PaymentTransaction.received_at.desc(),
+        PaymentTransaction.transaction_id.desc()
+    ).all()
+
+    return {
+        "transactions": transactions,
+        "status": status,
+        "search": search,
+        "start_date": start_date,
+        "end_date": end_date
+    }
 
 # ==================================================
 # ACCESS CONTROL
@@ -1579,4 +1696,55 @@ def payment_history():
     return render_template(
         "payments/history.html",
         payments=payments
+    )
+
+
+@payment_bp.route("/history/export")
+@login_required
+def export_payment_history():
+    history_data = get_payment_history_data()
+    transactions = history_data["transactions"]
+
+    workbook = Workbook()
+    worksheet = workbook.active
+    worksheet.title = "Payment History"
+
+    headers = [
+        "No.", "Payment Code", "Invoice Number", "Tenant Name",
+        "Tenant Code", "Room Number", "Date", "Amount", "Currency",
+        "Payment Method", "Reference", "Status"
+    ]
+    worksheet.append(headers)
+
+    for index, transaction in enumerate(transactions, start=1):
+        invoice = transaction.invoice
+        booking = invoice.booking if invoice else None
+        tenant = booking.tenant if booking else None
+        room = booking.room if booking else None
+
+        worksheet.append([
+            index,
+            transaction.payment_code or "",
+            invoice.invoice_number if invoice else "",
+            tenant.full_name if tenant else "",
+            tenant.tenant_code if tenant else "",
+            room.room_number if room else "",
+            transaction.received_at.strftime("%d/%m/%Y %H:%M")
+            if transaction.received_at else "",
+            float(transaction.amount or 0),
+            transaction.currency or "",
+            transaction.payment_method or "",
+            transaction.transaction_reference or "",
+            transaction.status or ""
+        ])
+
+    output = BytesIO()
+    workbook.save(output)
+    output.seek(0)
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name=f"payment_history_{date.today().strftime('%Y%m%d')}.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     )
