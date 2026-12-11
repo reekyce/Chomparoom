@@ -1,12 +1,17 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"
+      data-font-size="{{ current_user.preference.font_size if current_user.is_authenticated and current_user.preference else 'medium' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#800020">
 
     <title>{% block title %}Room Rental System{% endblock %}</title>
+
+    <link rel="icon"
+        type="image/png"
+        href="{{ url_for('static', filename='images/bglogo.png') }}">
 
     <!-- =====================================
          INITIALIZE THEME AND LANGUAGE
@@ -87,6 +92,10 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/booking.css') }}">
+    <link rel="icon"
+
+      type="image/png"
+      href="{{ url_for('static', filename='images/bglogo.png') }}">
 
     {% block extra_css %}{% endblock %}
 

@@ -551,6 +551,7 @@
     },
 
     "system_settings": {
+        "appearance_title": "Appearance",
         "title": "System Settings",
         "description": "Manage your Room Rental Management System configuration.",
         "date_time_title": "Date & Time Settings",
@@ -597,7 +598,7 @@
         "reports_expenses": "Reports & Expenses",
         "technologies_used": "Technologies Used",
         "academic_seminar_project": "Academic Seminar Project",
-        "lecturer": "Lecturer:",
+        "advisor": "Advisor:",
         "seminar_project_team": "Seminar Project Team",
         "team_description": "Meet the three members who worked on this seminar project.",
         "team_leader": "Team Leader",

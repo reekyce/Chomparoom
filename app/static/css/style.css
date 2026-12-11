@@ -65,6 +65,53 @@ html[lang="km"] textarea {
     --scrollbar-thumb: #cbd5e1;
 }
 
+/* =========================================
+   GLOBAL TEXT SIZE SETTINGS
+========================================= */
+
+:root {
+    --app-font-size: 16px;
+}
+
+html[data-font-size="small"] {
+    --app-font-size: 14px;
+}
+
+html[data-font-size="medium"] {
+    --app-font-size: 16px;
+}
+
+html[data-font-size="large"] {
+    --app-font-size: 18px;
+}
+
+/* Main website text */
+body {
+    font-size: var(--app-font-size);
+}
+
+/* Common text elements */
+body p,
+body label,
+body .form-label,
+body .form-check-label,
+body .form-control,
+body .form-select,
+body .table,
+body .dropdown-item,
+body .list-group-item,
+body .breadcrumb,
+body .alert,
+body .btn {
+    font-size: inherit;
+}
+
+/* Preserve relative text sizing */
+body small,
+body .small {
+    font-size: 0.875em;
+}
+
 /* DARK MODE */
 :root[data-theme="dark"] {
     color-scheme: dark;
@@ -575,5 +622,27 @@ body,
         animation-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+
+
+/* =========================================
+   GLOBAL FONT SIZE SETTINGS
+========================================= */
+
+html[data-font-size="small"] {
+    font-size: 14px;
+}
+
+html[data-font-size="medium"] {
+    font-size: 16px;
+}
+
+html[data-font-size="large"] {
+    font-size: 18px;
+}
+
+body {
+    font-size: 1rem;
 }
 

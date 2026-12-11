@@ -18,6 +18,7 @@ from app.models.audit_log import AuditLog
 from app.models.room_transfer import RoomTransfer
 from app.models.meter_reading import MeterReading
 from app.models.deposit_transaction import DepositTransaction
+from app.models.user_preference import UserPreference
 
 
 __all__ = [
@@ -41,4 +42,5 @@ __all__ = [
     "RoomTransfer",
     "MeterReading",
     "DepositTransaction",
+    "UserPreference",
 ]

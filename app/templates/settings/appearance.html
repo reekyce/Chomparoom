@@ -1,0 +1,230 @@
+
+{% extends "base.html" %}
+
+{% block title %}Appearance Settings{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Appearance Settings</h2>
+        <p class="text-muted mb-0">
+            Customize how text appears throughout your website.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Text Size Settings -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-1">Text Size</h5>
+                    <p class="text-muted small mb-4">
+                        Choose your preferred text size.
+                        This setting applies to your account.
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('settings.appearance') }}">
+
+                        {% if csrf_token is defined %}
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+                        {% endif %}
+
+                        <div class="d-flex flex-column gap-3">
+
+                            <!-- Small -->
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-3">
+                                <input
+                                    class="form-check-input mt-0"
+                                    type="radio"
+                                    name="font_size"
+                                    value="small"
+                                    {% if preference.font_size == 'small' %}checked{% endif %}
+                                    onchange="previewFontSize(this.value)"
+                                >
+
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Small</div>
+                                    <div class="text-muted small">
+                                        14px text size
+                                    </div>
+                                </div>
+
+                                <span style="font-size: 14px;">Aa</span>
+                            </label>
+
+                            <!-- Medium -->
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-3">
+                                <input
+                                    class="form-check-input mt-0"
+                                    type="radio"
+                                    name="font_size"
+                                    value="medium"
+                                    {% if preference.font_size == 'medium' %}checked{% endif %}
+                                    onchange="previewFontSize(this.value)"
+                                >
+
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Medium</div>
+                                    <div class="text-muted small">
+                                        16px text size (Default)
+                                    </div>
+                                </div>
+
+                                <span style="font-size: 16px;">Aa</span>
+                            </label>
+
+                            <!-- Large -->
+                            <label class="border rounded-3 p-3 d-flex align-items-center gap-3">
+                                <input
+                                    class="form-check-input mt-0"
+                                    type="radio"
+                                    name="font_size"
+                                    value="large"
+                                    {% if preference.font_size == 'large' %}checked{% endif %}
+                                    onchange="previewFontSize(this.value)"
+                                >
+
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold">Large</div>
+                                    <div class="text-muted small">
+                                        18px text size
+                                    </div>
+                                </div>
+
+                                <span style="font-size: 18px;">Aa</span>
+                            </label>
+
+                        </div>
+
+                        <!-- Live Preview -->
+                        <div class="mt-4">
+                            <h6 class="fw-bold mb-3">Preview</h6>
+
+                            <div class="border rounded-3 p-4"
+                                 id="fontPreview">
+
+                                <h5 class="fw-bold mb-2">
+                                    Room Rental Management
+                                </h5>
+
+                                <p class="mb-2">
+                                    This is how text will appear throughout
+                                    your website.
+                                </p>
+
+                                <div class="text-muted">
+                                    Dashboard · Tenants · Rooms · Payments
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Save Changes
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    onclick="resetFontSize()">
+                                Reset to Default
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Information -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-info-circle me-2"></i>
+                        About Text Size
+                    </h5>
+
+                    <p class="text-muted">
+                        Your selected text size will be saved to your
+                        account and applied whenever you use the system.
+                    </p>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold">Small</div>
+                        <p class="text-muted small mb-0">
+                            Suitable for users who prefer compact text.
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold">Medium</div>
+                        <p class="text-muted small mb-0">
+                            The default text size for everyday use.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="fw-semibold">Large</div>
+                        <p class="text-muted small mb-0">
+                            Suitable for users who prefer larger text.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function previewFontSize(size) {
+        const preview = document.getElementById("fontPreview");
+
+        const sizes = {
+            small: "14px",
+            medium: "16px",
+            large: "18px"
+        };
+
+        preview.style.fontSize = sizes[size] || "16px";
+    }
+
+    function resetFontSize() {
+        const mediumOption = document.querySelector(
+            'input[name="font_size"][value="medium"]'
+        );
+
+        mediumOption.checked = true;
+        previewFontSize("medium");
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const selected = document.querySelector(
+            'input[name="font_size"]:checked'
+        );
+
+        previewFontSize(selected ? selected.value : "medium");
+    });
+</script>
+
+{% endblock %}

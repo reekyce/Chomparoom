@@ -24,6 +24,35 @@
     <!-- SETTINGS CARDS -->
     <div class="row g-4">
 
+        <!-- APPEARANCE -->
+        <div class="col-12 col-md-6">
+            <a href="{{ url_for('settings.appearance') }}"
+               class="settings-card-link">
+
+                <div class="settings-card">
+                    <div class="settings-icon">
+                        <i class="bi bi-calendar2-week"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="fw-bold mb-2"
+                            data-i18n="system_settings.appearance_title">
+                            Appearance
+                        </h5>
+                        <p class="text-muted mb-0"
+                           data-i18n="system_settings.appearance_description">
+                            Configure the system timezone, date format,
+                            time format, and calendar preferences.
+                        </p>
+                    </div>
+
+                    <i class="bi bi-arrow-up-right settings-arrow"></i>
+                </div>
+
+            </a>
+        </div>
+
+
         <!-- DATE & TIME SETTINGS -->
         <div class="col-12 col-md-6">
             <a href="{{ url_for('settings.date_time') }}"

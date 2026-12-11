@@ -21,6 +21,7 @@ from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 
 from app.extensions import db
+from app.models import UserPreference
 
 
 settings_bp = Blueprint(
@@ -457,3 +458,44 @@ def backup():
 def about():
     admin_required()
     return render_template("settings/about.html")
+
+
+# appearance
+@settings_bp.route("/appearance", methods=["GET", "POST"])
+@login_required
+def appearance():
+    preference = UserPreference.query.filter_by(
+        user_id=current_user.user_id
+    ).first()
+
+    # Create default preference if not found
+    if preference is None:
+        preference = UserPreference(
+            user_id=current_user.user_id,
+            font_size="medium"
+        )
+        db.session.add(preference)
+        db.session.commit()
+
+    if request.method == "POST":
+
+        font_size = request.form.get("font_size", "medium").lower()
+
+        allowed_sizes = ["small", "medium", "large"]
+
+        if font_size not in allowed_sizes:
+            flash("Invalid text size selected.", "danger")
+            return redirect(url_for("settings.appearance"))
+
+        preference.font_size = font_size
+
+        db.session.commit()
+
+        flash("Text size updated successfully.", "success")
+
+        return redirect(url_for("settings.appearance"))
+
+    return render_template(
+        "settings/appearance.html",
+        preference=preference
+    )
