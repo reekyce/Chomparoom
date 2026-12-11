@@ -211,7 +211,6 @@ def get_backup_history():
 @settings_bp.route("/")
 @login_required
 def index():
-    admin_required()
     return render_template("settings/index.html")
 
 
@@ -219,7 +218,7 @@ def index():
 @settings_bp.route("/date-time", methods=["GET", "POST"])
 @login_required
 def date_time():
-    admin_required()
+
 
     settings = get_system_settings()
 
@@ -456,7 +455,6 @@ def backup():
 @settings_bp.route("/about")
 @login_required
 def about():
-    admin_required()
     return render_template("settings/about.html")
 
 

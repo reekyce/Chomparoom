@@ -53,38 +53,42 @@
         </div>
 
 
-        <!-- DATE & TIME SETTINGS -->
-        <div class="col-12 col-md-6">
-            <a href="{{ url_for('settings.date_time') }}"
-               class="settings-card-link">
+        <!-- DATE & TIME SETTINGS: ADMIN ONLY -->
+         {% if current_user.is_admin() %}
+            <div class="col-12 col-md-6">
+                <a href="{{ url_for('settings.date_time') }}"
+                class="settings-card-link">
 
-                <div class="settings-card">
-                    <div class="settings-icon">
-                        <i class="bi bi-calendar2-week"></i>
+                    <div class="settings-card">
+                        <div class="settings-icon">
+                            <i class="bi bi-calendar2-week"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-2"
+                                data-i18n="system_settings.date_time_title">
+                                Date &amp; Time Settings
+                            </h5>
+                            <p class="text-muted mb-0"
+                            data-i18n="system_settings.date_time_description">
+                                Configure the system timezone, date format,
+                                time format, and calendar preferences.
+                            </p>
+                        </div>
+
+                        <i class="bi bi-arrow-up-right settings-arrow"></i>
                     </div>
 
-                    <div>
-                        <h5 class="fw-bold mb-2"
-                            data-i18n="system_settings.date_time_title">
-                            Date &amp; Time Settings
-                        </h5>
-                        <p class="text-muted mb-0"
-                           data-i18n="system_settings.date_time_description">
-                            Configure the system timezone, date format,
-                            time format, and calendar preferences.
-                        </p>
-                    </div>
+                </a>
+            </div>
+        {% endif %}
 
-                    <i class="bi bi-arrow-up-right settings-arrow"></i>
-                </div>
 
-            </a>
-        </div>
-
-        <!-- BACKUP & RESTORE -->
+        <!-- BACKUP & RESTORE: ADMIN ONLY -->
+        {% if current_user.is_admin() %}
         <div class="col-12 col-md-6">
             <a href="{{ url_for('settings.backup') }}"
-               class="settings-card-link">
+            class="settings-card-link">
 
                 <div class="settings-card">
                     <div class="settings-icon">
@@ -96,8 +100,9 @@
                             data-i18n="system_settings.backup_title">
                             Backup &amp; Restore
                         </h5>
+
                         <p class="text-muted mb-0"
-                           data-i18n="system_settings.backup_description">
+                        data-i18n="system_settings.backup_description">
                             Create database backups and restore your
                             system data when needed.
                         </p>
@@ -108,6 +113,8 @@
 
             </a>
         </div>
+        {% endif %}
+
 
         <!-- ABOUT SYSTEM -->
         <div class="col-12 col-md-6">
