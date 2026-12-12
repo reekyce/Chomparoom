@@ -1,6 +1,19 @@
 
+import hashlib
 import os
-from flask import Flask, redirect, url_for, session, request
+
+from datetime import datetime, timedelta, timezone
+
+from flask import (
+    Flask,
+    redirect,
+    url_for,
+    session,
+    request,
+    g
+)
+
+from flask_login import current_user, login_user
 
 from config import Config
 from app.extensions import db, login_manager, migrate, csrf
@@ -22,8 +35,135 @@ def create_app():
     # Language settings
     SUPPORTED_LANGUAGES = ["en", "km"]
 
+    # ==========================================
+    # TRUSTED DEVICE AUTO LOGIN
+    # ==========================================
+
+    @app.before_request
+    def restore_trusted_device():
+
+        if current_user.is_authenticated:
+            return
+
+        token = request.cookies.get(
+            "chomparoom_trusted_device"
+        )
+
+        if not token:
+            return
+
+        from app.models.trusted_device import TrustedDevice
+        from app.models.user import User
+
+        token_hash = hashlib.sha256(
+            token.encode("utf-8")
+        ).hexdigest()
+
+        device = TrustedDevice.query.filter_by(
+            token_hash=token_hash,
+            is_revoked=False
+        ).first()
+
+        if not device:
+            g.clear_trusted_device_cookie = True
+            return
+
+        now = datetime.now(timezone.utc)
+
+        expires_at = device.expires_at
+
+        # Handle database datetimes returned without timezone info.
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(
+                tzinfo=timezone.utc
+            )
+
+        if expires_at <= now:
+            device.is_revoked = True
+            db.session.commit()
+
+            g.clear_trusted_device_cookie = True
+            return
+
+        user = db.session.get(
+            User,
+            device.user_id
+        )
+
+        if not user or not user.is_active:
+
+            device.is_revoked = True
+            db.session.commit()
+
+            g.clear_trusted_device_cookie = True
+            return
+
+        # Restore login without requiring password.
+        login_user(
+            user,
+            remember=False,
+            fresh=False
+        )
+
+        # Renew the device for another 30 days.
+        device.last_used_at = now
+        device.expires_at = (
+            now + timedelta(days=30)
+        )
+
+        db.session.commit()
+
+        g.refresh_trusted_device_token = token
+
+    @app.after_request
+    def update_trusted_device_cookie(response):
+
+        secure_cookie = app.config.get(
+            "SESSION_COOKIE_SECURE",
+            False
+        )
+
+        token = getattr(
+            g,
+            "refresh_trusted_device_token",
+            None
+        )
+
+        if token:
+
+            response.set_cookie(
+                "chomparoom_trusted_device",
+                token,
+                max_age=30 * 24 * 60 * 60,
+                httponly=True,
+                secure=secure_cookie,
+                samesite="Lax",
+                path="/"
+            )
+
+        if getattr(
+            g,
+            "clear_trusted_device_cookie",
+            False
+        ):
+
+            response.delete_cookie(
+                "chomparoom_trusted_device",
+                path="/",
+                secure=secure_cookie,
+                httponly=True,
+                samesite="Lax"
+            )
+
+        return response
+
+    # ==========================================
+    # LANGUAGE SETTINGS
+    # ==========================================
+
     @app.before_request
     def set_language():
+
         language = session.get("language", "en")
 
         if language not in SUPPORTED_LANGUAGES:
@@ -37,15 +177,20 @@ def create_app():
 
     @app.route("/set-language/<language>")
     def set_language_route(language):
+
         if language in SUPPORTED_LANGUAGES:
             session["language"] = language
 
-        return redirect(request.referrer or url_for("dashboard.index"))
+        return redirect(
+            request.referrer or url_for("dashboard.index")
+        )
 
-    # Navbar notifications
+    # ==========================================
+    # NAVBAR NOTIFICATIONS
+    # ==========================================
+
     @app.context_processor
     def inject_navbar_notifications():
-        from flask_login import current_user
 
         if not current_user.is_authenticated:
             return {
@@ -75,10 +220,20 @@ def create_app():
 
     login_manager.login_view = "auth.login"
 
-    # Import models
+    # ==========================================
+    # IMPORT MODELS
+    # ==========================================
+
     from app import models
 
-    # Import blueprints
+    from app.models.invoice_template import InvoiceTemplate
+    from app.models.invoice_snapshot import InvoiceSnapshot
+    from app.models.trusted_device import TrustedDevice
+
+    # ==========================================
+    # IMPORT BLUEPRINTS
+    # ==========================================
+
     from app.routes.user_routes import users_bp
     from app.routes.auth_routes import auth_bp
     from app.routes.dashboard_routes import dashboard_bp
@@ -96,10 +251,10 @@ def create_app():
     from app.routes.utility_report_routes import utility_report_bp
     from app.routes.search_routes import search_bp
 
-    from app.models.invoice_template import InvoiceTemplate
-    from app.models.invoice_snapshot import InvoiceSnapshot
+    # ==========================================
+    # REGISTER BLUEPRINTS
+    # ==========================================
 
-    # Register blueprints
     app.register_blueprint(users_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -116,8 +271,11 @@ def create_app():
     app.register_blueprint(profile_bp)
     app.register_blueprint(utility_report_bp)
     app.register_blueprint(search_bp)
-    
-    # Homepage
+
+    # ==========================================
+    # HOMEPAGE
+    # ==========================================
+
     @app.route("/")
     def home():
         return redirect(url_for("auth.login"))

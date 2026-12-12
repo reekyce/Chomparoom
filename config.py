@@ -12,6 +12,14 @@ load_dotenv(BASE_DIR / ".env", override=False)
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
+    
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    # Set COOKIE_SECURE=true on Render.
+    SESSION_COOKIE_SECURE = (
+        os.getenv("COOKIE_SECURE", "false").lower() == "true"
+    )
 
     SQLALCHEMY_DATABASE_URI = URL.create(
         drivername="postgresql+psycopg",

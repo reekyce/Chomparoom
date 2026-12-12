@@ -19,6 +19,7 @@ from app.models.room_transfer import RoomTransfer
 from app.models.meter_reading import MeterReading
 from app.models.deposit_transaction import DepositTransaction
 from app.models.user_preference import UserPreference
+from app.models.trusted_device import TrustedDevice
 
 
 __all__ = [
@@ -43,4 +44,5 @@ __all__ = [
     "MeterReading",
     "DepositTransaction",
     "UserPreference",
+    "TrustedDevice",
 ]
