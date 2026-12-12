@@ -1,9 +1,9 @@
-"""Add booking deposit and fee fields."""
+﻿"""Add booking deposit and fee fields."""
 
 from alembic import op
 import sqlalchemy as sa
 
-revision = "PUT_GENERATED_REVISION_ID_HERE"
+revision = "37641be625dd"
 down_revision = "746d8e130248"
 branch_labels = None
 depends_on = None
@@ -116,7 +116,7 @@ def upgrade():
                 "is_active",
                 sa.Boolean(),
                 nullable=False,
-                server_default=sa.text("1")
+                server_default=sa.true()
             )
         )
 

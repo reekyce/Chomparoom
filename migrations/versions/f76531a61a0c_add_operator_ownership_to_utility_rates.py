@@ -17,35 +17,18 @@ depends_on = None
 
 def upgrade():
 
-    # 1. Add operator_id index and foreign key to payment_transactions.
-    # Keep the existing unique constraint on (created_by, payment_code).
-    op.create_index(
-        "ix_payment_transactions_operator_id",
-        "payment_transactions",
-        ["operator_id"],
-        unique=False
-    )
-
-    op.create_foreign_key(
-        "fk_payment_transactions_operator_id_users",
-        "payment_transactions",
-        "users",
-        ["operator_id"],
-        ["user_id"]
-    )
-
-    # 2. Add created_by as nullable first.
+    # 1. Add created_by to utility_rates.
     op.add_column(
         "utility_rates",
         sa.Column("created_by", sa.Integer(), nullable=True)
     )
 
-    # 3. Assign existing utility rates to Admin (user_id=1).
+    # 2. Assign existing utility rates to Admin (user_id=1).
     op.execute(
         "UPDATE utility_rates SET created_by = 1 WHERE created_by IS NULL"
     )
 
-    # 4. Make created_by mandatory.
+    # 3. Make created_by mandatory.
     op.alter_column(
         "utility_rates",
         "created_by",
@@ -53,7 +36,7 @@ def upgrade():
         nullable=False
     )
 
-    # 5. Add index and foreign key.
+    # 4. Add index.
     op.create_index(
         "ix_utility_rates_created_by",
         "utility_rates",
@@ -61,6 +44,7 @@ def upgrade():
         unique=False
     )
 
+    # 5. Add foreign key to users.
     op.create_foreign_key(
         "fk_utility_rates_created_by_users",
         "utility_rates",
@@ -84,14 +68,3 @@ def downgrade():
     )
 
     op.drop_column("utility_rates", "created_by")
-
-    op.drop_constraint(
-        "fk_payment_transactions_operator_id_users",
-        "payment_transactions",
-        type_="foreignkey"
-    )
-
-    op.drop_index(
-        "ix_payment_transactions_operator_id",
-        table_name="payment_transactions"
-    )

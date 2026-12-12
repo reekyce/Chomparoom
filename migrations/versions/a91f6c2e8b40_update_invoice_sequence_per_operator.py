@@ -18,13 +18,12 @@ depends_on = None
 def upgrade():
     # Remove the old global yearly unique constraint.
     op.drop_constraint(
-        "year",
+        "uq_invoice_sequences_year",
         "invoice_sequences",
         type_="unique"
     )
 
     # Add the Operator owner.
-    # Existing table is empty, so this is safe.
     op.add_column(
         "invoice_sequences",
         sa.Column(
@@ -101,7 +100,7 @@ def downgrade():
     )
 
     op.create_unique_constraint(
-        "year",
+        "uq_invoice_sequences_year",
         "invoice_sequences",
         ["year"]
     )

@@ -4,7 +4,6 @@
 from alembic import op
 import sqlalchemy as sa
 
-
 revision = "30f7a8bc8cbe"
 down_revision = "c314eb8626ab"
 branch_labels = None
@@ -27,11 +26,10 @@ def upgrade():
                 "water_meter_reading",
                 sa.Numeric(10, 2),
                 nullable=False,
-                server_default="0"
+                server_default=sa.text("0")
             )
         )
 
-    # Refresh schema information after adding the first column.
     inspector = sa.inspect(bind)
 
     columns = {
@@ -46,13 +44,13 @@ def upgrade():
                 "electricity_meter_reading",
                 sa.Numeric(10, 2),
                 nullable=False,
-                server_default="0"
+                server_default=sa.text("0")
             )
         )
 
 
 def downgrade():
-    # Preserve existing meter readings.
+    # Preserve existing room meter readings.
     raise RuntimeError(
         "Downgrade blocked to protect existing room meter readings."
     )

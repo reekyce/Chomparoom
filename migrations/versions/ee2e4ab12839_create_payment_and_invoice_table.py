@@ -18,7 +18,6 @@ def upgrade():
     bind = op.get_bind()
     inspector = sa.inspect(bind)
 
-    # Preserve the existing payments table and its records.
     if not inspector.has_table("payments"):
         op.create_table(
             "payments",
@@ -52,8 +51,8 @@ def upgrade():
             sa.Column("updated_at", sa.DateTime(), nullable=False),
         )
 
-    # Create the unique invoice index only if it is missing.
     inspector = sa.inspect(bind)
+
     indexes = {
         index["name"]
         for index in inspector.get_indexes("payments")
@@ -69,7 +68,7 @@ def upgrade():
 
 
 def downgrade():
-    # Protect existing payment and invoice records.
+    # Preserve existing payment and invoice records.
     raise RuntimeError(
         "Downgrade blocked to protect existing payment records."
     )

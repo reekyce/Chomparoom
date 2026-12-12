@@ -1,4 +1,4 @@
-
+﻿
 """Add billing method to payments
 
 Revision ID: 724d19f8eeec
@@ -8,7 +8,6 @@ Create Date: 2026-12-02 12:34:24.114664
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects import mysql
 
 revision = '724d19f8eeec'
 down_revision = 'f5be184426ac'
@@ -24,7 +23,7 @@ def upgrade():
     with op.batch_alter_table('users', schema=None) as batch_op:
         batch_op.alter_column(
             'updated_at',
-            existing_type=mysql.DATETIME(),
+            existing_type=sa.DateTime(),
             nullable=False
         )
 
@@ -33,7 +32,7 @@ def downgrade():
     with op.batch_alter_table('users', schema=None) as batch_op:
         batch_op.alter_column(
             'updated_at',
-            existing_type=mysql.DATETIME(),
+            existing_type=sa.DateTime(),
             nullable=True
         )
 

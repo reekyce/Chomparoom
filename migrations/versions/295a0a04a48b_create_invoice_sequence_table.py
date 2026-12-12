@@ -28,15 +28,19 @@ def upgrade():
         sa.Column(
             "year",
             sa.Integer(),
-            nullable=False,
-            unique=True
+            nullable=False
         ),
 
         sa.Column(
             "last_number",
             sa.Integer(),
             nullable=False,
-            server_default="0"
+            server_default=sa.text("0")
+        ),
+
+        sa.UniqueConstraint(
+            "year",
+            name="uq_invoice_sequences_year"
         )
     )
 

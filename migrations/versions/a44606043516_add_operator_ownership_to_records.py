@@ -15,11 +15,14 @@ branch_labels = None
 depends_on = None
 
 
+def get_inspector():
+    return sa.inspect(op.get_bind())
+
+
 def add_ownership(table):
     """Add created_by and its users foreign key if missing."""
 
-    bind = op.get_bind()
-    inspector = sa.inspect(bind)
+    inspector = get_inspector()
 
     columns = {
         column["name"]
@@ -29,10 +32,14 @@ def add_ownership(table):
     if "created_by" not in columns:
         op.add_column(
             table,
-            sa.Column("created_by", sa.Integer(), nullable=True)
+            sa.Column(
+                "created_by",
+                sa.Integer(),
+                nullable=True
+            )
         )
 
-    inspector = sa.inspect(bind)
+    inspector = get_inspector()
 
     foreign_keys = inspector.get_foreign_keys(table)
 
@@ -53,27 +60,49 @@ def add_ownership(table):
         )
 
 
-def drop_global_unique_index(table, index_name):
-    """Remove an existing global unique index if present."""
+def drop_global_unique(table, column):
+    """
+    Remove single-column global unique constraints or indexes.
+    Preserve unrelated indexes and constraints.
+    """
 
-    inspector = sa.inspect(op.get_bind())
+    inspector = get_inspector()
 
-    indexes = {
-        index["name"]: index
-        for index in inspector.get_indexes(table)
-    }
+    # Drop unique constraints first.
+    for constraint in inspector.get_unique_constraints(table):
+        if constraint.get("column_names") == [column]:
+            name = constraint.get("name")
 
-    if index_name in indexes:
-        op.drop_index(index_name, table_name=table)
+            if name:
+                op.drop_constraint(
+                    name,
+                    table,
+                    type_="unique"
+                )
+
+    inspector = get_inspector()
+
+    # Drop standalone unique indexes if they remain.
+    for index in inspector.get_indexes(table):
+        if (
+            index.get("unique")
+            and index.get("column_names") == [column]
+            and not index.get("duplicates_constraint")
+        ):
+            op.drop_index(
+                index["name"],
+                table_name=table
+            )
 
 
 def has_unique_columns(table, columns):
-    """Check whether a unique index already exists for these columns."""
-
-    inspector = sa.inspect(op.get_bind())
+    inspector = get_inspector()
 
     for index in inspector.get_indexes(table):
-        if index.get("unique") and index.get("column_names") == columns:
+        if (
+            index.get("unique")
+            and index.get("column_names") == columns
+        ):
             return True
 
     for constraint in inspector.get_unique_constraints(table):
@@ -85,32 +114,34 @@ def has_unique_columns(table, columns):
 
 def add_unique_constraint_if_missing(table, name, columns):
     if not has_unique_columns(table, columns):
-        op.create_unique_constraint(name, table, columns)
+        op.create_unique_constraint(
+            name,
+            table,
+            columns
+        )
 
 
 def upgrade():
 
     # 1. Add operator ownership.
-    # rooms.created_by already exists, so it will not be duplicated.
-
-    for table in ["rooms", "tenants", "bookings", "payments"]:
+    for table in [
+        "rooms",
+        "tenants",
+        "bookings",
+        "payments"
+    ]:
         add_ownership(table)
 
-    # 2. Remove global booking code uniqueness.
+    # 2. Remove global uniqueness.
+    drop_global_unique("bookings", "booking_code")
+    drop_global_unique("payments", "invoice_number")
+    drop_global_unique("tenants", "tenant_code")
 
-    drop_global_unique_index("bookings", "booking_code")
-
+    # 3. Add operator-specific uniqueness.
     add_unique_constraint_if_missing(
         "bookings",
         "uq_booking_operator_code",
         ["created_by", "booking_code"]
-    )
-
-    # 3. Remove global invoice number uniqueness.
-
-    drop_global_unique_index(
-        "payments",
-        "ix_payments_invoice_number"
     )
 
     add_unique_constraint_if_missing(
@@ -119,17 +150,25 @@ def upgrade():
         ["created_by", "invoice_number"]
     )
 
-    # 4. Remove global tenant code uniqueness.
-
-    drop_global_unique_index("tenants", "tenant_code")
-
     add_unique_constraint_if_missing(
         "tenants",
         "uq_tenant_operator_code",
         ["created_by", "tenant_code"]
     )
 
-    # 5. Tenant ID card uniqueness within each operator.
+    # 4. Add tenant ID card uniqueness per operator.
+    inspector = get_inspector()
+
+    tenant_columns = {
+        column["name"]
+        for column in inspector.get_columns("tenants")
+    }
+
+    if "id_card_number" not in tenant_columns:
+        raise RuntimeError(
+            "tenants.id_card_number does not exist. "
+            "Apply its migration before this migration."
+        )
 
     add_unique_constraint_if_missing(
         "tenants",

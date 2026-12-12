@@ -1,11 +1,11 @@
-
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 
 from flask import Blueprint, render_template, request, abort
 from flask_login import login_required, current_user
-from sqlalchemy import func, case
+
+from sqlalchemy import case, extract, func, cast, Date
 
 from app.extensions import db
 from app.models import (
@@ -433,201 +433,7 @@ def get_payment_reminders(operator_id, today):
     return reminders[:8]
 
 
-# ================================================
-# ADMIN FINANCIAL CHART
-# ================================================
-
-def get_financial_chart(operator_id, today):
-
-    current_month = today.replace(day=1)
-
-    first_month = shift_month(
-        current_month,
-        -5
-    )
-
-    next_month = get_next_month(current_month)
-
-    start_datetime = datetime.combine(
-        first_month,
-        time.min
-    )
-
-    end_datetime = datetime.combine(
-        next_month,
-        time.min
-    )
-
-    # --------------------------------------------
-    # TRANSACTION USD VALUE
-    # --------------------------------------------
-
-    fallback_usd = case(
-        (
-            PaymentTransaction.currency == "USD",
-            PaymentTransaction.amount
-        ),
-        (
-            PaymentTransaction.currency == "KHR",
-            (
-                PaymentTransaction.amount
-                / func.nullif(
-                    PaymentTransaction.exchange_rate_khr,
-                    0
-                )
-            )
-        ),
-        else_=0
-    )
-
-    transaction_usd = func.coalesce(
-        PaymentTransaction.amount_usd,
-        fallback_usd
-    )
-
-    transaction_date = func.coalesce(
-        PaymentTransaction.confirmed_at,
-        PaymentTransaction.received_at
-    )
-
-    # --------------------------------------------
-    # REVENUE BY MONTH
-    # --------------------------------------------
-
-    revenue_query = (
-        db.session.query(
-            func.year(transaction_date).label("year"),
-            func.month(transaction_date).label("month"),
-            func.sum(transaction_usd).label("total")
-        )
-        .join(
-            Payment,
-            PaymentTransaction.payment_id
-            == Payment.payment_id
-        )
-        .join(
-            Booking,
-            Payment.booking_id == Booking.booking_id
-        )
-        .filter(
-            PaymentTransaction.status == "Confirmed",
-            transaction_date >= start_datetime,
-            transaction_date < end_datetime
-        )
-    )
-
-    if operator_id is not None:
-        revenue_query = revenue_query.filter(
-            Payment.created_by == operator_id,
-            Booking.created_by == operator_id
-        )
-
-    revenue_rows = (
-        revenue_query
-        .group_by(
-            func.year(transaction_date),
-            func.month(transaction_date)
-        )
-        .all()
-    )
-
-    revenue_by_month = {
-        (row.year, row.month): money(row.total)
-        for row in revenue_rows
-    }
-
-    # --------------------------------------------
-    # EXPENSES BY MONTH
-    # --------------------------------------------
-
-    expense_query = (
-        db.session.query(
-            func.year(Expense.expense_date).label("year"),
-            func.month(Expense.expense_date).label("month"),
-            func.sum(Expense.amount_usd).label("total")
-        )
-        .filter(
-            Expense.expense_date >= first_month,
-            Expense.expense_date < next_month
-        )
-    )
-
-    if operator_id is not None:
-        expense_query = expense_query.filter(
-            Expense.created_by == operator_id
-        )
-
-    expense_rows = (
-        expense_query
-        .group_by(
-            func.year(Expense.expense_date),
-            func.month(Expense.expense_date)
-        )
-        .all()
-    )
-
-    expenses_by_month = {
-        (row.year, row.month): money(row.total)
-        for row in expense_rows
-    }
-
-    # --------------------------------------------
-    # BUILD SIX-MONTH CHART
-    # --------------------------------------------
-
-    labels = []
-    revenue_values = []
-    expense_values = []
-
-    for offset in range(6):
-
-        month_date = shift_month(
-            first_month,
-            offset
-        )
-
-        key = (
-            month_date.year,
-            month_date.month
-        )
-
-        revenue = revenue_by_month.get(
-            key,
-            Decimal("0.00")
-        )
-
-        expense = expenses_by_month.get(
-            key,
-            Decimal("0.00")
-        )
-
-        labels.append(
-            month_date.strftime("%b %Y")
-        )
-
-        revenue_values.append(float(revenue))
-        expense_values.append(float(expense))
-
-    current_key = (
-        current_month.year,
-        current_month.month
-    )
-
-    monthly_revenue = revenue_by_month.get(
-        current_key,
-        Decimal("0.00")
-    )
-
-    monthly_expenses = expenses_by_month.get(
-        current_key,
-        Decimal("0.00")
-    )
-
-    return {
-        "labels": labels,
-        "revenue": revenue_values,
-        "expenses": expense_values
-    }, monthly_revenue, monthly_expenses
+from sqlalchemy import case, extract, func, cast, Date
 
 
 # ================================================
@@ -654,6 +460,14 @@ def get_operator_financial_chart(
     # TRANSACTION USD CONVERSION
     # --------------------------------------------
 
+    khr_usd = (
+        PaymentTransaction.amount
+        / func.nullif(
+            PaymentTransaction.exchange_rate_khr,
+            0
+        )
+    )
+
     fallback_usd = case(
         (
             PaymentTransaction.currency == "USD",
@@ -661,13 +475,7 @@ def get_operator_financial_chart(
         ),
         (
             PaymentTransaction.currency == "KHR",
-            (
-                PaymentTransaction.amount
-                / func.nullif(
-                    PaymentTransaction.exchange_rate_khr,
-                    0
-                )
-            )
+            func.coalesce(khr_usd, 0)
         ),
         else_=0
     )
@@ -682,13 +490,18 @@ def get_operator_financial_chart(
         PaymentTransaction.received_at
     )
 
+    transaction_day = cast(
+        transaction_date,
+        Date
+    )
+
     # --------------------------------------------
     # REVENUE BY DAY
     # --------------------------------------------
 
     revenue_rows = (
         db.session.query(
-            func.date(transaction_date).label("day"),
+            transaction_day.label("day"),
             func.sum(transaction_usd).label("total")
         )
         .join(
@@ -708,7 +521,7 @@ def get_operator_financial_chart(
             transaction_date < end_datetime
         )
         .group_by(
-            func.date(transaction_date)
+            transaction_day
         )
         .all()
     )
@@ -789,6 +602,190 @@ def get_operator_financial_chart(
     return chart, total_revenue, total_expenses
 
 
+
+# ================================================
+# ADMIN FINANCIAL CHART
+# ================================================
+
+def get_financial_chart(operator_id, today):
+
+    current_month = today.replace(day=1)
+
+    first_month = shift_month(current_month, -5)
+    next_month = get_next_month(current_month)
+
+    start_datetime = datetime.combine(first_month, time.min)
+    end_datetime = datetime.combine(next_month, time.min)
+
+    # --------------------------------------------
+    # TRANSACTION USD VALUE
+    # --------------------------------------------
+
+    khr_usd = (
+        PaymentTransaction.amount
+        / func.nullif(
+            PaymentTransaction.exchange_rate_khr,
+            0
+        )
+    )
+
+    fallback_usd = case(
+        (
+            PaymentTransaction.currency == "USD",
+            PaymentTransaction.amount
+        ),
+        (
+            PaymentTransaction.currency == "KHR",
+            func.coalesce(khr_usd, 0)
+        ),
+        else_=0
+    )
+
+    transaction_usd = func.coalesce(
+        PaymentTransaction.amount_usd,
+        fallback_usd
+    )
+
+    transaction_date = func.coalesce(
+        PaymentTransaction.confirmed_at,
+        PaymentTransaction.received_at
+    )
+
+    year_expression = extract("year", transaction_date)
+    month_expression = extract("month", transaction_date)
+
+    # --------------------------------------------
+    # REVENUE BY MONTH
+    # --------------------------------------------
+
+    revenue_query = (
+        db.session.query(
+            year_expression.label("year"),
+            month_expression.label("month"),
+            func.sum(transaction_usd).label("total")
+        )
+        .join(
+            Payment,
+            PaymentTransaction.payment_id == Payment.payment_id
+        )
+        .join(
+            Booking,
+            Payment.booking_id == Booking.booking_id
+        )
+        .filter(
+            PaymentTransaction.status == "Confirmed",
+            transaction_date >= start_datetime,
+            transaction_date < end_datetime
+        )
+    )
+
+    if operator_id is not None:
+        revenue_query = revenue_query.filter(
+            Payment.created_by == operator_id,
+            Booking.created_by == operator_id
+        )
+
+    revenue_rows = (
+        revenue_query
+        .group_by(
+            year_expression,
+            month_expression
+        )
+        .all()
+    )
+
+    revenue_by_month = {
+        (int(row.year), int(row.month)): money(row.total)
+        for row in revenue_rows
+    }
+
+    # --------------------------------------------
+    # EXPENSES BY MONTH
+    # --------------------------------------------
+
+    expense_year = extract("year", Expense.expense_date)
+    expense_month = extract("month", Expense.expense_date)
+
+    expense_query = (
+        db.session.query(
+            expense_year.label("year"),
+            expense_month.label("month"),
+            func.sum(Expense.amount_usd).label("total")
+        )
+        .filter(
+            Expense.expense_date >= first_month,
+            Expense.expense_date < next_month
+        )
+    )
+
+    if operator_id is not None:
+        expense_query = expense_query.filter(
+            Expense.created_by == operator_id
+        )
+
+    expense_rows = (
+        expense_query
+        .group_by(
+            expense_year,
+            expense_month
+        )
+        .all()
+    )
+
+    expenses_by_month = {
+        (int(row.year), int(row.month)): money(row.total)
+        for row in expense_rows
+    }
+
+    # --------------------------------------------
+    # BUILD SIX-MONTH CHART
+    # --------------------------------------------
+
+    labels = []
+    revenue_values = []
+    expense_values = []
+
+    for offset in range(6):
+
+        month_date = shift_month(first_month, offset)
+
+        key = (month_date.year, month_date.month)
+
+        revenue = revenue_by_month.get(
+            key,
+            Decimal("0.00")
+        )
+
+        expense = expenses_by_month.get(
+            key,
+            Decimal("0.00")
+        )
+
+        labels.append(month_date.strftime("%b %Y"))
+
+        revenue_values.append(float(revenue))
+        expense_values.append(float(expense))
+
+    current_key = (current_month.year, current_month.month)
+
+    monthly_revenue = revenue_by_month.get(
+        current_key,
+        Decimal("0.00")
+    )
+
+    monthly_expenses = expenses_by_month.get(
+        current_key,
+        Decimal("0.00")
+    )
+
+    return {
+        "labels": labels,
+        "revenue": revenue_values,
+        "expenses": expense_values
+    }, monthly_revenue, monthly_expenses
+
+
+
 # ================================================
 # RECENT CONFIRMED TRANSACTIONS
 # ================================================
@@ -798,6 +795,11 @@ def get_recent_transactions(
     start_date=None,
     end_date=None
 ):
+
+    transaction_date = func.coalesce(
+        PaymentTransaction.confirmed_at,
+        PaymentTransaction.received_at
+    )
 
     query = (
         PaymentTransaction.query
@@ -820,11 +822,6 @@ def get_recent_transactions(
             Payment.created_by == operator_id,
             Booking.created_by == operator_id
         )
-
-    transaction_date = func.coalesce(
-        PaymentTransaction.confirmed_at,
-        PaymentTransaction.received_at
-    )
 
     if start_date is not None:
         query = query.filter(
@@ -853,8 +850,6 @@ def get_recent_transactions(
         prepare_transaction(transaction)
         for transaction in records
     ]
-
-
 # ================================================
 # DASHBOARD
 # ================================================

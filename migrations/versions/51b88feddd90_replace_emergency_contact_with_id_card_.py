@@ -15,12 +15,31 @@ depends_on = None
 
 
 def upgrade():
-    # Add the new field without deleting existing tenant data.
-    op.add_column(
-        "tenants",
-        sa.Column("id_card_number", sa.String(150), nullable=True)
-    )
+    inspector = sa.inspect(op.get_bind())
+
+    columns = {
+        column["name"]
+        for column in inspector.get_columns("tenants")
+    }
+
+    if "id_card_number" not in columns:
+        op.add_column(
+            "tenants",
+            sa.Column(
+                "id_card_number",
+                sa.String(length=150),
+                nullable=True
+            )
+        )
 
 
 def downgrade():
-    op.drop_column("tenants", "id_card_number")
+    inspector = sa.inspect(op.get_bind())
+
+    columns = {
+        column["name"]
+        for column in inspector.get_columns("tenants")
+    }
+
+    if "id_card_number" in columns:
+        op.drop_column("tenants", "id_card_number")

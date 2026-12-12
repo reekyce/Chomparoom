@@ -17,14 +17,14 @@ depends_on = None
 
 def upgrade():
     bind = op.get_bind()
-    inspector = sa.inspect(bind)
 
     # ------------------------------------------------
     # CREATE CHECKOUTS TABLE IF MISSING
     # ------------------------------------------------
 
-    if not inspector.has_table("checkouts"):
+    inspector = sa.inspect(bind)
 
+    if not inspector.has_table("checkouts"):
         op.create_table(
             "checkouts",
 
@@ -93,7 +93,7 @@ def upgrade():
         )
 
     # ------------------------------------------------
-    # ADD MOVE-IN METER READINGS ONLY IF MISSING
+    # ADD MOVE-IN METER READINGS IF MISSING
     # ------------------------------------------------
 
     inspector = sa.inspect(bind)
@@ -113,6 +113,7 @@ def upgrade():
             )
         )
 
+    # Refresh schema information.
     inspector = sa.inspect(bind)
 
     booking_columns = {
@@ -132,7 +133,7 @@ def upgrade():
 
 
 def downgrade():
-    # Preserve checkout records and meter readings.
+    # Preserve existing checkout records and meter readings.
     raise RuntimeError(
         "Downgrade blocked to protect existing checkout records "
         "and booking meter readings."

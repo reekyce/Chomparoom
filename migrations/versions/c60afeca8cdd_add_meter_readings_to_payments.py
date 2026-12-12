@@ -9,8 +9,6 @@ Create Date: 2026-11-04 16:14:07.260040
 from alembic import op
 import sqlalchemy as sa
 
-
-# Revision identifiers
 revision = 'c60afeca8cdd'
 down_revision = '295a0a04a48b'
 branch_labels = None
@@ -18,47 +16,58 @@ depends_on = None
 
 
 def upgrade():
-    with op.batch_alter_table('payments', schema=None) as batch_op:
-        batch_op.add_column(
-            sa.Column(
-                'water_previous',
-                sa.Numeric(precision=10, scale=3),
-                nullable=False,
-                server_default='0.000'
-            )
-        )
+    inspector = sa.inspect(op.get_bind())
 
-        batch_op.add_column(
-            sa.Column(
-                'water_current',
-                sa.Numeric(precision=10, scale=3),
-                nullable=False,
-                server_default='0.000'
-            )
-        )
+    columns = {
+        column["name"]
+        for column in inspector.get_columns("payments")
+    }
 
-        batch_op.add_column(
-            sa.Column(
-                'electricity_previous',
-                sa.Numeric(precision=10, scale=2),
-                nullable=False,
-                server_default='0.00'
-            )
+    new_columns = [
+        sa.Column(
+            "water_previous",
+            sa.Numeric(10, 3),
+            nullable=False,
+            server_default=sa.text("0.000")
+        ),
+        sa.Column(
+            "water_current",
+            sa.Numeric(10, 3),
+            nullable=False,
+            server_default=sa.text("0.000")
+        ),
+        sa.Column(
+            "electricity_previous",
+            sa.Numeric(10, 2),
+            nullable=False,
+            server_default=sa.text("0.00")
+        ),
+        sa.Column(
+            "electricity_current",
+            sa.Numeric(10, 2),
+            nullable=False,
+            server_default=sa.text("0.00")
         )
+    ]
 
-        batch_op.add_column(
-            sa.Column(
-                'electricity_current',
-                sa.Numeric(precision=10, scale=2),
-                nullable=False,
-                server_default='0.00'
-            )
-        )
+    for column in new_columns:
+        if column.name not in columns:
+            op.add_column("payments", column)
 
 
 def downgrade():
-    with op.batch_alter_table('payments', schema=None) as batch_op:
-        batch_op.drop_column('electricity_current')
-        batch_op.drop_column('electricity_previous')
-        batch_op.drop_column('water_current')
-        batch_op.drop_column('water_previous')
+    inspector = sa.inspect(op.get_bind())
+
+    columns = {
+        column["name"]
+        for column in inspector.get_columns("payments")
+    }
+
+    for column_name in [
+        "electricity_current",
+        "electricity_previous",
+        "water_current",
+        "water_previous"
+    ]:
+        if column_name in columns:
+            op.drop_column("payments", column_name)
