@@ -8,9 +8,9 @@ from flask import (
     flash
 )
 from flask_login import login_required
+from sqlalchemy import func
 
 from app.extensions import db
-from app.models.user import User
 from app.models.permission import Permission
 from app.models.user_permission import UserPermission
 from app.utils.decorators import admin_required
@@ -27,144 +27,187 @@ permission_bp = Blueprint(
 # PERMISSION MANAGEMENT
 # ==================================================
 
-@permission_bp.route("/", methods=["GET", "POST"])
+@permission_bp.route("/")
 @login_required
 @admin_required
 def index():
-
-    # ==================================================
-    # SAVE OPERATOR PERMISSIONS
-    # ==================================================
-
-    if request.method == "POST":
-
-        user_id = request.form.get("user_id", type=int)
-        selected_ids = request.form.getlist("permission_ids")
-
-        if not user_id:
-            flash("Please select an Operator.", "danger")
-            return redirect(url_for("permissions.index"))
-
-        operator = db.session.get(User, user_id)
-
-        if not operator or not operator.is_operator():
-            flash("Invalid Operator account.", "danger")
-            return redirect(url_for("permissions.index"))
-
-        try:
-            permission_ids = set()
-
-            for permission_id in selected_ids:
-                try:
-                    permission_ids.add(int(permission_id))
-                except (ValueError, TypeError):
-                    raise ValueError("Invalid permission selection.")
-
-            valid_permissions = (
-                Permission.query.filter(
-                    Permission.permission_id.in_(permission_ids)
-                ).all()
-                if permission_ids else []
-            )
-
-            if len(valid_permissions) != len(permission_ids):
-                raise ValueError(
-                    "One or more selected permissions do not exist."
-                )
-
-            # Delete only this Operator's previous assignments.
-            UserPermission.query.filter_by(
-                user_id=operator.user_id
-            ).delete(synchronize_session=False)
-
-            # Save only the permissions selected for this Operator.
-            assignments = [
-                UserPermission(
-                    user_id=operator.user_id,
-                    permission_id=permission.permission_id
-                )
-                for permission in valid_permissions
-            ]
-
-            if assignments:
-                db.session.add_all(assignments)
-
-            db.session.commit()
-
-            flash(
-                f"Permissions updated successfully for {operator.full_name}.",
-                "success"
-            )
-
-        except ValueError as error:
-            db.session.rollback()
-            flash(str(error), "danger")
-
-        except Exception:
-            db.session.rollback()
-            flash(
-                "Unable to update permissions. Please try again.",
-                "danger"
-            )
-
-        return redirect(
-            url_for("permissions.index", user_id=operator.user_id)
-        )
-
-    # ==================================================
-    # LOAD OPERATORS
-    # ==================================================
-
-    operators = User.query.filter_by(
-        role="Operator"
-    ).order_by(
-        User.full_name.asc()
-    ).all()
-
-    # Get selected Operator from URL.
-    selected_user_id = request.args.get("user_id", type=int)
-
-    user = None
-
-    if selected_user_id:
-        user = next(
-            (
-                operator for operator in operators
-                if operator.user_id == selected_user_id
-            ),
-            None
-        )
-
-        if user is None:
-            flash("Selected Operator was not found.", "danger")
-
-    # If no Operator is selected, select the first one.
-    if user is None and operators:
-        user = operators[0]
-
-    # ==================================================
-    # LOAD PERMISSIONS
-    # ==================================================
 
     permissions = Permission.query.order_by(
         Permission.permission_id.asc()
     ).all()
 
-    # Load assignments belonging only to the selected Operator.
-    assigned_ids = set()
-
-    if user:
-        assigned_ids = {
-            assignment.permission_id
-            for assignment in UserPermission.query.filter_by(
-                user_id=user.user_id
-            ).all()
-        }
-
     return render_template(
         "permissions/index.html",
-        operators=operators,
-        user=user,
-        permissions=permissions,
-        assigned_ids=assigned_ids
+        permissions=permissions
     )
+
+
+# ==================================================
+# ADD PERMISSION
+# ==================================================
+
+@permission_bp.route("/add", methods=["GET", "POST"])
+@login_required
+@admin_required
+def add():
+
+    if request.method == "POST":
+
+        permission_name = request.form.get(
+            "permission_name", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
+        if not permission_name:
+            flash("Permission name is required.", "danger")
+            return render_template("permissions/add.html")
+
+        if len(permission_name) > 100:
+            flash("Permission name cannot exceed 100 characters.", "danger")
+            return render_template("permissions/add.html")
+
+        if len(description) > 255:
+            flash("Description cannot exceed 255 characters.", "danger")
+            return render_template("permissions/add.html")
+
+        existing = Permission.query.filter(
+            func.lower(Permission.permission_name) ==
+            permission_name.lower()
+        ).first()
+
+        if existing:
+            flash("This permission already exists.", "warning")
+            return render_template("permissions/add.html")
+
+        try:
+            permission = Permission(
+                permission_name=permission_name,
+                description=description or None
+            )
+
+            db.session.add(permission)
+            db.session.commit()
+
+            flash("Permission created successfully.", "success")
+
+            return redirect(url_for("permissions.index"))
+
+        except Exception:
+            db.session.rollback()
+            flash("Unable to create permission.", "danger")
+
+    return render_template("permissions/add.html")
+
+
+# ==================================================
+# EDIT PERMISSION
+# ==================================================
+
+@permission_bp.route(
+    "/edit/<int:permission_id>",
+    methods=["GET", "POST"]
+)
+@login_required
+@admin_required
+def edit(permission_id):
+
+    permission = db.session.get(
+        Permission,
+        permission_id
+    )
+
+    if not permission:
+        flash("Permission not found.", "danger")
+        return redirect(url_for("permissions.index"))
+
+    if request.method == "POST":
+
+        permission_name = request.form.get(
+            "permission_name", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
+        if not permission_name:
+            flash("Permission name is required.", "danger")
+
+        elif len(permission_name) > 100:
+            flash("Permission name cannot exceed 100 characters.", "danger")
+
+        elif len(description) > 255:
+            flash("Description cannot exceed 255 characters.", "danger")
+
+        else:
+
+            existing = Permission.query.filter(
+                func.lower(Permission.permission_name) ==
+                permission_name.lower(),
+                Permission.permission_id != permission_id
+            ).first()
+
+            if existing:
+                flash("This permission name already exists.", "warning")
+
+            else:
+                try:
+                    permission.permission_name = permission_name
+                    permission.description = description or None
+
+                    db.session.commit()
+
+                    flash("Permission updated successfully.", "success")
+
+                    return redirect(url_for("permissions.index"))
+
+                except Exception:
+                    db.session.rollback()
+                    flash("Unable to update permission.", "danger")
+
+    return render_template(
+        "permissions/edit.html",
+        permission=permission
+    )
+
+
+# ==================================================
+# DELETE PERMISSION
+# ==================================================
+
+@permission_bp.route(
+    "/delete/<int:permission_id>",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def delete(permission_id):
+
+    permission = db.session.get(
+        Permission,
+        permission_id
+    )
+
+    if not permission:
+        flash("Permission not found.", "danger")
+        return redirect(url_for("permissions.index"))
+
+    try:
+        # Remove operator assignments first.
+        UserPermission.query.filter_by(
+            permission_id=permission_id
+        ).delete(synchronize_session=False)
+
+        db.session.delete(permission)
+        db.session.commit()
+
+        flash("Permission deleted successfully.", "success")
+
+    except Exception:
+        db.session.rollback()
+        flash("Unable to delete permission.", "danger")
+
+    return redirect(url_for("permissions.index"))

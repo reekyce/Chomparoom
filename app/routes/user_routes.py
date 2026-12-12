@@ -195,6 +195,7 @@ def toggle_user_status(user_id):
     )
 
 
+
 # --------------------------------------------------
 # MANAGE USER PERMISSIONS
 # --------------------------------------------------
@@ -211,15 +212,84 @@ def manage_permissions(user_id):
 
     if not user:
         flash("Operator account not found.", "danger")
+        return redirect(url_for("users.list_users"))
 
-        return redirect(
-            url_for("users.list_users")
-        )
+    if not user.is_operator():
+        flash("Permissions can only be assigned to Operators.", "danger")
+        return redirect(url_for("users.list_users"))
 
+    if request.method == "POST":
+
+        selected_ids = request.form.getlist("permission_ids")
+
+        try:
+            # Validate permission IDs.
+            permission_ids = set()
+
+            for permission_id in selected_ids:
+                try:
+                    permission_ids.add(int(permission_id))
+                except (ValueError, TypeError):
+                    raise ValueError("Invalid permission selection.")
+
+            # Confirm all selected permissions exist.
+            selected_permissions = (
+                Permission.query.filter(
+                    Permission.permission_id.in_(permission_ids)
+                ).all()
+                if permission_ids else []
+            )
+
+            if len(selected_permissions) != len(permission_ids):
+                raise ValueError(
+                    "One or more selected permissions do not exist."
+                )
+
+            # Remove previous assignments.
+            UserPermission.query.filter_by(
+                user_id=user.user_id
+            ).delete(synchronize_session=False)
+
+            # Save new assignments.
+            assignments = [
+                UserPermission(
+                    user_id=user.user_id,
+                    permission_id=permission.permission_id
+                )
+                for permission in selected_permissions
+            ]
+
+            if assignments:
+                db.session.add_all(assignments)
+
+            db.session.commit()
+
+            flash(
+                f"Permissions updated successfully for {user.full_name}.",
+                "success"
+            )
+
+            return redirect(
+                url_for("users.view_user", user_id=user.user_id)
+            )
+
+        except ValueError as error:
+            db.session.rollback()
+            flash(str(error), "danger")
+
+        except Exception:
+            db.session.rollback()
+            flash(
+                "Unable to update permissions. Please try again.",
+                "danger"
+            )
+
+    # Load all permission definitions.
     permissions = Permission.query.order_by(
         Permission.permission_name.asc()
     ).all()
 
+    # Load permissions already assigned to this Operator.
     assigned_ids = {
         assignment.permission_id
         for assignment in UserPermission.query.filter_by(
@@ -227,35 +297,45 @@ def manage_permissions(user_id):
         ).all()
     }
 
-    if request.method == "POST":
+    # Group permissions by their name prefix.
+    category_labels = {
+        "room": "Room Management",
+        "tenant": "Tenant Management",
+        "booking": "Booking Management",
+        "payment": "Payment Management",
+        "invoice": "Invoice Management",
+        "invoice_template": "Invoice Template Management",
+        "expense": "Expense Management",
+        "utility": "Utility Management",
+        "report": "Report Management",
+        "settings": "System Settings"
+    }
 
-        selected_ids = request.form.getlist(
-            "permissions"
+    permission_groups = {}
+
+    for permission in permissions:
+
+        name_parts = permission.permission_name.split("_", 1)
+
+        prefix = name_parts[0] if name_parts else "other"
+
+        # Handle invoice_template separately.
+        if permission.permission_name.startswith("invoice_template_"):
+            prefix = "invoice_template"
+
+        category = category_labels.get(
+            prefix,
+            "Other Permissions"
         )
 
-        success, message = UserService.update_user_permissions(
-            user,
-            selected_ids
-        )
-
-        flash(
-            message,
-            "success" if success else "danger"
-        )
-
-        if success:
-            return redirect(
-                url_for(
-                    "users.manage_permissions",
-                    user_id=user.user_id
-                )
-            )
+        permission_groups.setdefault(category, []).append(permission)
 
     return render_template(
-        "permissions/index.html",
+        "users/manage_permissions.html",
         user=user,
         permissions=permissions,
-        assigned_ids=assigned_ids
+        assigned_ids=assigned_ids,
+        permission_groups=permission_groups
     )
 
 

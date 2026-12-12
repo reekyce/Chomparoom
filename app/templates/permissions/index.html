@@ -1,206 +1,272 @@
 
 {% extends "base.html" %}
 
-{% block title %}Manage Operator Permissions{% endblock %}
+{% block title %}Permission Management{% endblock %}
 
 {% block content %}
 
-<div class="container-fluid">
+<div class="container-fluid py-4">
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="mb-1" data-i18n="users.manage_permissions">
-                Manage Permissions
-            </h2>
-            <p class="text-muted mb-0"
-               data-i18n="users.manage_permissions_subtitle">
-                Control which features this Operator can access.
+            <h2 class="fw-bold mb-1">Permission Management</h2>
+            <p class="text-muted mb-0">
+                Create, edit, and manage system permissions.
             </p>
         </div>
 
-        <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i>
-            <span data-i18n="users.back_to_operator">Back to Operator</span>
+        <a href="{{ url_for('permissions.add') }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Permission
         </a>
     </div>
 
-    <!-- Operator Information -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <div class="d-flex align-items-center gap-3">
-
-                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
-                     style="width: 50px; height: 50px;">
-                    <i class="bi bi-person fs-4 text-secondary"></i>
-                </div>
-
-                <div>
-                    <h5 class="mb-1">{{ user.full_name }}</h5>
-                    <div class="text-muted small">
-                        <span>@{{ user.username }}</span>
-                        <span class="mx-2">|</span>
-                        <span>
-                            <span data-i18n="users.operator_id">Operator ID</span>
-                            {{ user.user_id }}
-                        </span>
+    <!-- Statistics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3">
+                            <i class="bi bi-shield-lock fs-4 text-primary"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-1 small">
+                                Total Permissions
+                            </p>
+                            <h3 class="fw-bold mb-0">
+                                {{ permissions|length }}
+                            </h3>
+                        </div>
                     </div>
                 </div>
-
-                <div class="ms-auto">
-                    {% if user.is_active %}
-                        <span class="badge bg-success"
-                              data-i18n="users.active">Active</span>
-                    {% else %}
-                        <span class="badge bg-secondary"
-                              data-i18n="users.inactive">Inactive</span>
-                    {% endif %}
-                </div>
-
             </div>
         </div>
     </div>
 
-    <!-- Permission Form -->
-    <form method="POST"
-          action="{{ url_for('users.manage_permissions', user_id=user.user_id) }}">
+    <!-- Permission Table -->
+    <div class="card border-0 shadow-sm">
 
-        <input type="hidden"
-               name="csrf_token"
-               value="{{ csrf_token() }}">
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="bi bi-list-check me-2"></i>
+                    Available Permissions
+                </h5>
 
-        {% if permissions %}
+                <div class="input-group" style="max-width: 280px;">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text"
+                           class="form-control"
+                           id="permissionSearch"
+                           placeholder="Search permissions...">
+                </div>
+            </div>
+        </div>
 
-            {% set categories = [
-                ('room_', 'Room Management', 'bi-door-open'),
-                ('tenant_', 'Tenant Management', 'bi-people'),
-                ('booking_', 'Booking Management', 'bi-calendar-check'),
-                ('payment_', 'Payment Management', 'bi-cash-stack'),
-                ('invoice_', 'Invoice Management', 'bi-receipt'),
-                ('invoice_template_', 'Invoice Template Management', 'bi-file-earmark-richtext'),
-                ('expense_', 'Expense Management', 'bi-wallet2'),
-                ('utility_', 'Water & Electricity', 'bi-lightning-charge'),
-                ('report_', 'Reports', 'bi-bar-chart'),
-                ('settings_', 'Settings', 'bi-gear')
-            ] %}
+        <div class="card-body p-0">
 
-            {% for category_prefix, category_name, category_icon in categories %}
+            {% if permissions %}
 
-                {% set category_count = namespace(value=0) %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0"
+                       id="permissionTable">
 
-                {% for permission in permissions %}
-                    {% if permission.permission_name.startswith(category_prefix) %}
-                        {% set category_count.value = category_count.value + 1 %}
-                    {% endif %}
-                {% endfor %}
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">#</th>
+                            <th>Permission Name</th>
+                            <th>Description</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
 
-                {% if category_count.value > 0 %}
+                    <tbody>
 
-                    <div class="card border-0 shadow-sm mb-4">
+                        {% for permission in permissions %}
 
-                        <div class="card-header bg-white py-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <i class="bi {{ category_icon }} text-primary fs-5"></i>
+                        <tr>
+                            <td class="ps-4 text-muted">
+                                {{ loop.index }}
+                            </td>
 
-                                <h5 class="mb-0"
-                                    data-i18n="users.permission_categories.{{ category_prefix }}">
-                                    {{ category_name }}
-                                </h5>
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ permission.permission_name }}
+                                </div>
+                            </td>
 
-                                <span class="badge bg-light text-secondary ms-auto">
-                                    {{ category_count.value }}
-                                    <span data-i18n="users.permissions_count">permissions</span>
+                            <td>
+                                <span class="text-muted">
+                                    {{ permission.description or 'No description' }}
                                 </span>
-                            </div>
-                        </div>
+                            </td>
 
-                        <div class="card-body">
-                            <div class="row g-3">
+                            <td class="text-end pe-4">
 
-                                {% for permission in permissions %}
+                                <div class="d-flex justify-content-end gap-2">
 
-                                    {% if permission.permission_name.startswith(category_prefix) %}
+                                    <a href="{{ url_for(
+                                        'permissions.edit',
+                                        permission_id=permission.permission_id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Edit Permission">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
 
-                                        <div class="col-md-6 col-lg-4">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal{{ permission.permission_id }}"
+                                            title="Delete Permission">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
 
-                                            <label class="border rounded p-3 d-flex align-items-start gap-2 w-100 h-100"
-                                                   for="permission_{{ permission.permission_id }}"
-                                                   style="cursor: pointer;">
+                                </div>
 
-                                                <input
-                                                    class="form-check-input mt-1"
-                                                    type="checkbox"
-                                                    name="permissions"
-                                                    value="{{ permission.permission_id }}"
-                                                    id="permission_{{ permission.permission_id }}"
-                                                    {% if permission.permission_id in assigned_ids %}
-                                                        checked
-                                                    {% endif %}
-                                                >
+                            </td>
+                        </tr>
 
-                                                <span>
-                                                    <strong class="d-block">
-                                                        {{ permission.permission_name
-                                                            |replace(category_prefix, '', 1)
-                                                            |replace('_', ' ')
-                                                            |title
-                                                        }}
-                                                    </strong>
+                        <!-- Delete Confirmation Modal -->
+                        <div class="modal fade"
+                             id="deleteModal{{ permission.permission_id }}"
+                             tabindex="-1"
+                             aria-hidden="true">
 
-                                                    {% if permission.description %}
-                                                        <small class="text-muted">
-                                                            {{ permission.description }}
-                                                        </small>
-                                                    {% endif %}
-                                                </span>
+                            <div class="modal-dialog modal-dialog-centered">
 
-                                            </label>
+                                <div class="modal-content border-0 shadow">
 
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            Delete Permission
+                                        </h5>
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal">
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+
+                                        <div class="text-center mb-3">
+                                            <i class="bi bi-exclamation-triangle text-danger"
+                                               style="font-size: 3rem;"></i>
                                         </div>
 
-                                    {% endif %}
+                                        <p class="text-center mb-2">
+                                            Are you sure you want to delete:
+                                        </p>
 
-                                {% endfor %}
+                                        <h6 class="text-center fw-bold">
+                                            {{ permission.permission_name }}
+                                        </h6>
+
+                                        <p class="text-muted small text-center mb-0">
+                                            This will also remove this permission
+                                            from all assigned operators.
+                                        </p>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'permissions.delete',
+                                                  permission_id=permission.permission_id
+                                              ) }}">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="btn btn-danger">
+                                                <i class="bi bi-trash me-1"></i>
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
 
                             </div>
                         </div>
 
-                    </div>
+                        {% endfor %}
 
-                {% endif %}
+                    </tbody>
 
-            {% endfor %}
+                </table>
+            </div>
 
-            <!-- Save Actions -->
-            <div class="d-flex justify-content-end gap-2 mb-4">
+            {% else %}
 
-                <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
-                   class="btn btn-outline-secondary">
-                    <span data-i18n="users.cancel">Cancel</span>
+            <div class="text-center py-5">
+
+                <i class="bi bi-shield-lock text-muted"
+                   style="font-size: 3rem;"></i>
+
+                <h5 class="mt-3">No Permissions Found</h5>
+
+                <p class="text-muted">
+                    Start by creating your first system permission.
+                </p>
+
+                <a href="{{ url_for('permissions.add') }}"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add Permission
                 </a>
 
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save me-1"></i>
-                    <span data-i18n="users.save_permissions">Save Permissions</span>
-                </button>
-
             </div>
 
-        {% else %}
+            {% endif %}
 
-            <div class="alert alert-warning">
-                <i class="bi bi-exclamation-triangle me-2"></i>
-                <span data-i18n="users.no_permissions_created">
-                    No permissions have been created yet.
-                    Please create the permissions first.
-                </span>
-            </div>
-
-        {% endif %}
-
-    </form>
+        </div>
+    </div>
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("permissionSearch");
+    const tableRows = document.querySelectorAll("#permissionTable tbody tr");
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.toLowerCase();
+
+        tableRows.forEach(function (row) {
+
+            const text = row.textContent.toLowerCase();
+
+            row.style.display = text.includes(searchValue)
+                ? ""
+                : "none";
+
+        });
+
+    });
+
+});
+</script>
 
 {% endblock %}

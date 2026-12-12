@@ -1,0 +1,205 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Permission{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Create Permission</h3>
+            <p class="text-muted mb-0">
+                Add a new permission to the system.
+            </p>
+        </div>
+
+        <a href="{{ url_for('permissions.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- Create Permission Card -->
+    <div class="row">
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Permission Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST"
+                          action="{{ url_for('permissions.add') }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <!-- Permission Name -->
+                        <div class="mb-4">
+                            <label for="permission_name"
+                                   class="form-label fw-semibold">
+                                Permission Name
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="permission_name"
+                                   name="permission_name"
+                                   placeholder="e.g. room_view"
+                                   maxlength="100"
+                                   value="{{ request.form.get('permission_name', '') }}"
+                                   required>
+
+                            <div class="form-text">
+                                Use lowercase letters and underscores.
+                                Example: room_view, tenant_create.
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description"
+                                   class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea class="form-control"
+                                      id="description"
+                                      name="description"
+                                      rows="4"
+                                      maxlength="255"
+                                      placeholder="Describe what this permission allows users to do.">{{ request.form.get('description', '') }}</textarea>
+
+                            <div class="d-flex justify-content-between mt-1">
+                                <small class="text-muted">
+                                    Optional. Maximum 255 characters.
+                                </small>
+                                <small class="text-muted">
+                                    <span id="descriptionCount">0</span>/255
+                                </small>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a href="{{ url_for('permissions.index') }}"
+                               class="btn btn-light border">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Create Permission
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Information Card -->
+        <div class="col-lg-4 col-xl-5 mt-4 mt-lg-0">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-3 p-3 bg-light me-3">
+                            <i class="bi bi-info-circle fs-4"></i>
+                        </div>
+
+                        <h6 class="fw-bold mb-0">
+                            Permission Guidelines
+                        </h6>
+                    </div>
+
+                    <p class="text-muted small">
+                        Permissions control which features an Operator
+                        can access in Chomparoom.
+                    </p>
+
+                    <h6 class="fw-semibold small">Naming Examples</h6>
+
+                    <div class="d-flex flex-column gap-2">
+
+                        <div class="p-2 rounded bg-light">
+                            <code>room_view</code>
+                            <small class="text-muted d-block">
+                                View room information
+                            </small>
+                        </div>
+
+                        <div class="p-2 rounded bg-light">
+                            <code>room_create</code>
+                            <small class="text-muted d-block">
+                                Create new rooms
+                            </small>
+                        </div>
+
+                        <div class="p-2 rounded bg-light">
+                            <code>tenant_edit</code>
+                            <small class="text-muted d-block">
+                                Edit tenant information
+                            </small>
+                        </div>
+
+                        <div class="p-2 rounded bg-light">
+                            <code>payment_delete</code>
+                            <small class="text-muted d-block">
+                                Delete payment records
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning mt-3 mb-0 small">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        Permission names must match the names used in
+                        your application's authorization checks.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const description = document.getElementById("description");
+    const counter = document.getElementById("descriptionCount");
+
+    function updateCount() {
+        counter.textContent = description.value.length;
+    }
+
+    description.addEventListener("input", updateCount);
+
+    updateCount();
+
+});
+</script>
+
+{% endblock %}

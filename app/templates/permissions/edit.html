@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Permission{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Edit Permission</h2>
+            <p class="text-muted mb-0">
+                Update the permission information.
+            </p>
+        </div>
+
+        <a href="{{ url_for('permissions.index') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Permissions
+        </a>
+
+    </div>
+
+    <!-- Form Card -->
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8 col-xl-7">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-pencil-square text-primary fs-5"></i>
+                        <h5 class="mb-0 fw-semibold">
+                            Update Permission Information
+                        </h5>
+                    </div>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'permissions.edit',
+                              permission_id=permission.permission_id
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <!-- Permission ID -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Permission ID
+                            </label>
+
+                            <input type="text"
+                                   class="form-control bg-light"
+                                   value="{{ permission.permission_id }}"
+                                   readonly>
+
+                        </div>
+
+                        <!-- Permission Name -->
+                        <div class="mb-4">
+
+                            <label for="permission_name"
+                                   class="form-label fw-semibold">
+                                Permission Name
+                                <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="permission_name"
+                                   name="permission_name"
+                                   value="{{ request.form.get('permission_name', permission.permission_name) }}"
+                                   placeholder="Example: room_view"
+                                   maxlength="100"
+                                   required
+                                   autofocus>
+
+                            <div class="form-text">
+                                Use a consistent permission key, such as
+                                <code>room_view</code> or
+                                <code>tenant_edit</code>.
+                            </div>
+
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+
+                            <label for="description"
+                                   class="form-label fw-semibold">
+                                Description
+                            </label>
+
+                            <textarea class="form-control"
+                                      id="description"
+                                      name="description"
+                                      rows="4"
+                                      maxlength="255"
+                                      placeholder="Describe what this permission allows users to do...">{{ request.form.get('description', permission.description or '') }}</textarea>
+
+                            <div class="d-flex justify-content-between mt-1">
+                                <small class="text-muted">
+                                    Optional. Maximum 255 characters.
+                                </small>
+
+                                <small class="text-muted">
+                                    <span id="descriptionCount">0</span>/255
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <!-- Warning -->
+                        <div class="alert alert-warning border-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-exclamation-triangle fs-5"></i>
+                                <div>
+                                    <strong>Changing permission names</strong>
+                                    <p class="mb-0 small">
+                                        If you change this name, update any
+                                        permission checks in your application
+                                        that use the old name. Existing
+                                        operator assignments will remain linked
+                                        to this permission.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-end gap-2 pt-3">
+
+                            <a href="{{ url_for('permissions.index') }}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i>
+                                Save Changes
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const description = document.getElementById("description");
+    const counter = document.getElementById("descriptionCount");
+
+    function updateCounter() {
+        counter.textContent = description.value.length;
+    }
+
+    description.addEventListener("input", updateCounter);
+    updateCounter();
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,328 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Permissions{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">Manage Permissions</h3>
+            <p class="text-muted mb-0">
+                Assign or remove permissions for this Operator.
+            </p>
+        </div>
+
+        <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Details
+        </a>
+
+    </div>
+
+    <!-- Operator Information -->
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <div class="rounded-circle bg-primary-subtle text-primary
+                            d-flex align-items-center justify-content-center"
+                     style="width:55px;height:55px;font-size:23px;">
+
+                    <i class="bi bi-person-fill"></i>
+
+                </div>
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        {{ user.full_name }}
+                    </h5>
+
+                    <div class="text-muted small">
+                        @{{ user.username }}
+                        <span class="mx-2">|</span>
+                        Operator
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Permission Form -->
+    <form method="POST"
+          action="{{ url_for('users.manage_permissions', user_id=user.user_id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <!-- Permission Summary -->
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-body">
+
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-3">
+
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi bi-shield-lock text-primary me-2"></i>
+                            Available Permissions
+                        </h5>
+
+                        <p class="text-muted small mb-0">
+                            Select the permissions this Operator can access.
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                id="selectAll">
+                            Select All
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                id="clearAll">
+                            Clear All
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <span class="fw-semibold">
+                        Selected:
+                    </span>
+
+                    <span class="badge bg-primary px-3 py-2"
+                          id="selectedCount">
+                        {{ assigned_ids|length }} Selected
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Permission Categories -->
+        {% if permission_groups %}
+
+            {% for category, category_permissions in permission_groups.items() %}
+
+                <div class="card border-0 shadow-sm mb-4">
+
+                    <div class="card-header bg-white py-3">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <h6 class="fw-bold mb-0">
+                                <i class="bi bi-folder2-open text-primary me-2"></i>
+                                {{ category }}
+                            </h6>
+
+                            <span class="badge bg-light text-dark">
+                                {{ category_permissions|length }} Permissions
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row g-3">
+
+                            {% for permission in category_permissions %}
+
+                                <div class="col-md-6 col-xl-4">
+
+                                    <label class="permission-option
+                                                  d-flex align-items-start gap-3
+                                                  border rounded-3 p-3 h-100">
+
+                                        <input
+                                            type="checkbox"
+                                            class="form-check-input permission-checkbox mt-1"
+                                            name="permission_ids"
+                                            value="{{ permission.permission_id }}"
+                                            {% if permission.permission_id in assigned_ids %}
+                                                checked
+                                            {% endif %}
+                                        >
+
+                                        <div>
+
+                                            <div class="fw-semibold">
+                                                {{ permission.permission_name }}
+                                            </div>
+
+                                            <small class="text-muted">
+                                                {{ permission.description or
+                                                   'No description available.' }}
+                                            </small>
+
+                                        </div>
+
+                                    </label>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+
+                    <i class="bi bi-shield-lock fs-1 text-muted"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Permissions Available
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        Create permission definitions before assigning
+                        them to Operators.
+                    </p>
+
+                    <a href="{{ url_for('permissions.add') }}"
+                       class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create Permission
+                    </a>
+
+                </div>
+            </div>
+
+        {% endif %}
+
+        <!-- Save Actions -->
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body d-flex flex-wrap
+                        justify-content-between align-items-center gap-3">
+
+                <div>
+                    <div class="fw-semibold">
+                        Save Operator Permissions
+                    </div>
+
+                    <small class="text-muted">
+                        Changes will replace the Operator's current assignments.
+                    </small>
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <a href="{{ url_for('users.view_user', user_id=user.user_id) }}"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Permissions
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+.permission-option {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--bs-body-bg);
+}
+
+.permission-option:hover {
+    border-color: var(--bs-primary) !important;
+    background: var(--bs-tertiary-bg);
+}
+
+.permission-checkbox {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const checkboxes = document.querySelectorAll(
+        ".permission-checkbox"
+    );
+
+    const selectedCount = document.getElementById("selectedCount");
+
+    function updateCount() {
+
+        const count = document.querySelectorAll(
+            ".permission-checkbox:checked"
+        ).length;
+
+        selectedCount.textContent = count + " Selected";
+    }
+
+    document.getElementById("selectAll").addEventListener("click", function () {
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = true;
+        });
+
+        updateCount();
+    });
+
+    document.getElementById("clearAll").addEventListener("click", function () {
+
+        checkboxes.forEach(function (checkbox) {
+            checkbox.checked = false;
+        });
+
+        updateCount();
+    });
+
+    checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateCount);
+    });
+
+    updateCount();
+
+});
+</script>
+
+{% endblock %}

@@ -16,7 +16,7 @@
         "administration": "Administration",
         "users": "User Management",
         "permissions": "Permission Management",
-        "settings": "System Settings",
+        "settings": "Settings",
         "logout": "Logout"
     },
     "navbar": {
@@ -552,7 +552,7 @@
 
     "system_settings": {
         "appearance_title": "Appearance",
-        "title": "System Settings",
+        "title": "Settings",
         "description": "Manage your Room Rental Management System configuration.",
         "date_time_title": "Date & Time Settings",
         "date_time_description": "Configure the system timezone, date format, time format, and calendar preferences.",
