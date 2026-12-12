@@ -21,6 +21,8 @@ from app.extensions import db
 from app.models.room import Room
 from app.models.booking import Booking
 from app.models.tenant import Tenant
+from app.models.meter_reading import MeterReading
+from app.models.user import User
 from app.utils.decorators import permission_required
 
 
@@ -666,9 +668,9 @@ def export_rooms():
 # ADD ROOM
 # --------------------------------------------------
 
+
 @room_bp.route("/add", methods=["GET", "POST"])
 @login_required
-@permission_required("room_create")
 def add_room():
 
     if request.method == "POST":
@@ -681,15 +683,13 @@ def add_room():
             "room_name", ""
         ).strip()
 
-        floor = request.form.get(
-            "floor",
-            type=int
-        )
+        floor_input = request.form.get(
+            "floor", ""
+        ).strip()
 
-        capacity = request.form.get(
-            "capacity",
-            type=int
-        )
+        capacity_input = request.form.get(
+            "capacity", ""
+        ).strip()
 
         rent_input = request.form.get(
             "monthly_rent", ""
@@ -711,61 +711,43 @@ def add_room():
             "status", "Available"
         ).strip()
 
-        allowed_statuses = [
-            "Available",
-            "Occupied",
-            "Maintenance"
-        ]
-
-        if status not in allowed_statuses:
-
-            flash(
-                "Please select a valid room status.",
-                "danger"
-            )
-
-            return render_template(
-                "rooms/add.html"
-            )
-
-        if not all([
-            room_number,
-            room_name,
-            rent_input
-        ]):
-
-            flash(
-                "Please complete all required fields.",
-                "warning"
-            )
-
-            return render_template(
-                "rooms/add.html"
-            )
-
-        if floor is None or floor < 0:
-
-            flash(
-                "Floor must be zero or greater.",
-                "danger"
-            )
-
-            return render_template(
-                "rooms/add.html"
-            )
-
-        if capacity is None or capacity < 1:
-
-            flash(
-                "Capacity must be at least 1.",
-                "danger"
-            )
-
-            return render_template(
-                "rooms/add.html"
-            )
-
         try:
+
+            # =========================
+            # VALIDATE ROOM INFORMATION
+            # =========================
+
+            if not room_number or not room_name:
+                raise ValueError(
+                    "Please enter the room number and room name."
+                )
+
+            if status not in [
+                "Available",
+                "Occupied",
+                "Maintenance"
+            ]:
+                raise ValueError(
+                    "Please select a valid room status."
+                )
+
+            try:
+                floor = int(floor_input)
+                capacity = int(capacity_input)
+            except (ValueError, TypeError):
+                raise ValueError(
+                    "Floor and capacity must be valid numbers."
+                )
+
+            if floor < 0:
+                raise ValueError(
+                    "Floor cannot be negative."
+                )
+
+            if capacity < 1:
+                raise ValueError(
+                    "Capacity must be at least 1."
+                )
 
             monthly_rent = validate_decimal(
                 rent_input,
@@ -773,46 +755,385 @@ def add_room():
                 allow_zero=False
             )
 
-            water_meter_reading = validate_decimal(
-                water_input,
+            water_reading = validate_decimal(
+                water_input or "0",
                 "Water meter reading"
             )
 
-            electricity_meter_reading = validate_decimal(
-                electricity_input,
+            electricity_reading = validate_decimal(
+                electricity_input or "0",
                 "Electricity meter reading"
             )
 
-        except ValueError as error:
+            # =========================
+            # CREATE ROOM
+            # =========================
 
-            flash(str(error), "danger")
-
-            return render_template(
-                "rooms/add.html"
+            room = Room(
+                room_number=room_number,
+                room_name=room_name,
+                floor=floor,
+                capacity=capacity,
+                monthly_rent=monthly_rent,
+                water_meter_reading=water_reading,
+                electricity_meter_reading=electricity_reading,
+                description=description or None,
+                status=status,
+                created_by=current_user.user_id
             )
-
-        room = Room(
-            room_number=room_number,
-            room_name=room_name,
-            floor=floor,
-            capacity=capacity,
-            monthly_rent=monthly_rent,
-            description=description,
-            status=status,
-            water_meter_reading=water_meter_reading,
-            electricity_meter_reading=electricity_meter_reading,
-            created_by=current_user.user_id
-        )
-
-        try:
 
             db.session.add(room)
+
+            # Generate room ID.
+            db.session.flush()
+
+            # =========================
+            # HANDLE OCCUPIED ROOM
+            # =========================
+
+            if status == "Occupied":
+
+                # Tenant information.
+                full_name = request.form.get(
+                    "tenant_full_name", ""
+                ).strip()
+
+                gender = request.form.get(
+                    "tenant_gender", ""
+                ).strip()
+
+                phone = request.form.get(
+                    "tenant_phone", ""
+                ).strip()
+
+                id_card_number = request.form.get(
+                    "tenant_id_card_number", ""
+                ).strip()
+
+                email = request.form.get(
+                    "tenant_email", ""
+                ).strip()
+
+                address = request.form.get(
+                    "tenant_address", ""
+                ).strip()
+
+                # Occupancy dates.
+                original_move_in_input = request.form.get(
+                    "original_move_in_date", ""
+                ).strip()
+
+                previous_date_input = request.form.get(
+                    "previous_reading_date", ""
+                ).strip()
+
+                current_date_input = request.form.get(
+                    "current_reading_date", ""
+                ).strip()
+
+                if not all([
+                    full_name,
+                    gender,
+                    phone,
+                    original_move_in_input,
+                    previous_date_input,
+                    current_date_input
+                ]):
+                    raise ValueError(
+                        "Please complete all required occupied-room information."
+                    )
+
+                if gender not in [
+                    "Male",
+                    "Female",
+                    "Other"
+                ]:
+                    raise ValueError(
+                        "Please select a valid tenant gender."
+                    )
+
+                # =========================
+                # VALIDATE DATES
+                # =========================
+
+                try:
+                    original_move_in_date = date.fromisoformat(
+                        original_move_in_input
+                    )
+
+                    previous_reading_date = date.fromisoformat(
+                        previous_date_input
+                    )
+
+                    current_reading_date = date.fromisoformat(
+                        current_date_input
+                    )
+
+                except (ValueError, TypeError):
+                    raise ValueError(
+                        "Please enter valid occupancy and meter reading dates."
+                    )
+
+                if original_move_in_date > date.today():
+                    raise ValueError(
+                        "Original move-in date cannot be in the future."
+                    )
+
+                if previous_reading_date > date.today():
+                    raise ValueError(
+                        "Previous reading date cannot be in the future."
+                    )
+
+                if current_reading_date > date.today():
+                    raise ValueError(
+                        "Current reading date cannot be in the future."
+                    )
+
+                if previous_reading_date < original_move_in_date:
+                    raise ValueError(
+                        "Previous reading date cannot be before the original move-in date."
+                    )
+
+                if current_reading_date < previous_reading_date:
+                    raise ValueError(
+                        "Current reading date cannot be before the previous reading date."
+                    )
+
+                # =========================
+                # VALIDATE METER READINGS
+                # =========================
+
+                previous_water = validate_decimal(
+                    request.form.get(
+                        "previous_water_reading", ""
+                    ),
+                    "Previous water reading"
+                )
+
+                previous_electricity = validate_decimal(
+                    request.form.get(
+                        "previous_electricity_reading", ""
+                    ),
+                    "Previous electricity reading"
+                )
+
+                if previous_water > water_reading:
+                    raise ValueError(
+                        "Current water reading cannot be lower than the previous reading."
+                    )
+
+                if previous_electricity > electricity_reading:
+                    raise ValueError(
+                        "Current electricity reading cannot be lower than the previous reading."
+                    )
+
+                # =========================
+                # VALIDATE TENANT ID CARD
+                # =========================
+
+                record_owner_id = (
+                    room.created_by or current_user.user_id
+                )
+
+                if id_card_number:
+
+                    duplicate_id = Tenant.query.filter_by(
+                        created_by=record_owner_id,
+                        id_card_number=id_card_number
+                    ).first()
+
+                    if duplicate_id:
+                        raise ValueError(
+                            "This ID card number is already registered."
+                        )
+
+                # =========================
+                # GENERATE TENANT / BOOKING CODES
+                # =========================
+
+                user = User.query.filter_by(
+                    user_id=record_owner_id
+                ).with_for_update().first()
+
+                if user is None:
+                    raise ValueError(
+                        "Unable to identify the record owner."
+                    )
+
+                def generate_code(model, prefix, field_name):
+
+                    records = model.query.filter_by(
+                        created_by=record_owner_id
+                    ).with_entities(
+                        getattr(model, field_name)
+                    ).all()
+
+                    highest_number = 100
+
+                    for record in records:
+
+                        code = record[0]
+
+                        if not code:
+                            continue
+
+                        code = str(code).strip()
+
+                        if code.startswith(prefix):
+
+                            suffix = code[len(prefix):]
+
+                            if suffix.isdigit():
+                                highest_number = max(
+                                    highest_number,
+                                    int(suffix)
+                                )
+
+                        elif code.isdigit():
+
+                            highest_number = max(
+                                highest_number,
+                                int(code)
+                            )
+
+                    return f"{prefix}{highest_number + 1}"
+
+                tenant_code = generate_code(
+                    Tenant,
+                    "T",
+                    "tenant_code"
+                )
+
+                booking_code = generate_code(
+                    Booking,
+                    "B",
+                    "booking_code"
+                )
+
+                # =========================
+                # CREATE ACTIVE TENANT
+                # =========================
+
+                tenant = Tenant(
+                    tenant_code=tenant_code,
+                    full_name=full_name,
+                    gender=gender,
+                    phone=phone,
+                    id_card_number=id_card_number or None,
+                    email=email or None,
+                    address=address or None,
+                    status="Active",
+                    created_by=record_owner_id
+                )
+
+                db.session.add(tenant)
+
+                db.session.flush()
+
+                # =========================
+                # CREATE COMPLETED MOVE-IN BOOKING
+                # =========================
+
+                booking = Booking(
+                    booking_code=booking_code,
+
+                    tenant_id=tenant.tenant_id,
+                    room_id=room.room_id,
+
+                    # This booking is registered today.
+                    start_date=date.today(),
+
+                    # Preserve historical move-in date.
+                    move_in_date=original_move_in_date,
+                    actual_move_in_date=original_move_in_date,
+
+                    is_move_in_completed=True,
+
+                    move_out_date=None,
+
+                    monthly_rent=monthly_rent,
+                    total_amount=Decimal("0.00"),
+
+                    deposit_amount=Decimal("0.00"),
+
+                    booking_status="Confirmed",
+                    is_active=True,
+
+                    created_by=record_owner_id,
+
+                    # Use previous readings as the
+                    # starting meter baseline.
+                    move_in_water_reading=previous_water,
+                    move_in_electricity_reading=previous_electricity,
+
+                    notes="Existing occupied room registered in the system."
+                )
+
+                db.session.add(booking)
+
+                db.session.flush()
+
+                # =========================
+                # SAVE PREVIOUS METER HISTORY
+                # =========================
+
+                previous_meter = MeterReading(
+                    booking_id=booking.booking_id,
+                    room_id=room.room_id,
+
+                    reading_date=previous_reading_date,
+
+                    water_reading=previous_water,
+                    electricity_reading=previous_electricity,
+
+                    reading_type="Legacy Previous",
+
+                    recorded_by=current_user.user_id
+                )
+
+                # =========================
+                # SAVE CURRENT METER HISTORY
+                # =========================
+
+                current_meter = MeterReading(
+                    booking_id=booking.booking_id,
+                    room_id=room.room_id,
+
+                    reading_date=current_reading_date,
+
+                    water_reading=water_reading,
+                    electricity_reading=electricity_reading,
+
+                    reading_type="Legacy Current",
+
+                    recorded_by=current_user.user_id
+                )
+
+                db.session.add_all([
+                    previous_meter,
+                    current_meter
+                ])
+
+            # =========================
+            # COMMIT ALL RECORDS
+            # =========================
+
             db.session.commit()
 
-            flash(
-                "Room added successfully.",
-                "success"
-            )
+            if status == "Occupied":
+
+                flash(
+                    "Occupied room, active tenant, completed booking, "
+                    "and meter history created successfully.",
+                    "success"
+                )
+
+            else:
+
+                flash(
+                    "Room added successfully.",
+                    "success"
+                )
 
             return redirect(
                 url_for("rooms.list_rooms")
@@ -823,7 +1144,24 @@ def add_room():
             db.session.rollback()
 
             flash(
-                "This room number already exists for your account.",
+                "A duplicate room number, tenant ID card, "
+                "or record code was detected. Please check your information.",
+                "danger"
+            )
+
+        except (ValueError, TypeError) as error:
+
+            db.session.rollback()
+
+            flash(str(error), "danger")
+
+        except Exception:
+
+            db.session.rollback()
+
+            flash(
+                "An unexpected error occurred while adding the room. "
+                "No records were saved.",
                 "danger"
             )
 
